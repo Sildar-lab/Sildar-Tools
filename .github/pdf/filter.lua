@@ -14,6 +14,14 @@ function Meta(meta)
   if meta.ref then ref = pandoc.utils.stringify(meta.ref) end
 end
 
+-- The styled box: icon and bold title on the first line, then the box's own blocks.
+function alert_box(kind, body)
+  local icon = pandoc.Image({}, "images/icons/" .. icons[kind] .. ".svg", "", pandoc.Attr("", { "alert-icon" }))
+  local blocks = { pandoc.Para({ icon, pandoc.Space(), pandoc.Strong({ pandoc.Str(titles[kind]) }) }) }
+  for _, b in ipairs(body) do blocks[#blocks + 1] = b end
+  return pandoc.Div(blocks, pandoc.Attr("", { "alert", "alert-" .. kind:lower() }))
+end
+
 function BlockQuote(el)
   local first = el.content[1]
   if not first or first.t ~= "Para" or not first.content[1] or first.content[1].t ~= "Str" then return nil end
@@ -25,11 +33,26 @@ function BlockQuote(el)
   while #rest > 0 and (rest[1].t == "SoftBreak" or rest[1].t == "LineBreak" or rest[1].t == "Space") do
     table.remove(rest, 1)
   end
-  local icon = pandoc.Image({}, "images/icons/" .. icons[kind] .. ".svg", "", pandoc.Attr("", { "alert-icon" }))
-  local blocks = { pandoc.Para({ icon, pandoc.Space(), pandoc.Strong({ pandoc.Str(titles[kind]) }) }) }
-  if #rest > 0 then blocks[#blocks + 1] = pandoc.Para(rest) end
-  for i = 2, #el.content do blocks[#blocks + 1] = el.content[i] end
-  return pandoc.Div(blocks, pandoc.Attr("", { "alert", "alert-" .. kind:lower() }))
+  local body = {}
+  if #rest > 0 then body[#body + 1] = pandoc.Para(rest) end
+  for i = 2, #el.content do body[#body + 1] = el.content[i] end
+  return alert_box(kind, body)
+end
+
+-- Newer pandoc (3.1.11 and later, as on the GitHub runner) reads "> [!NOTE]" itself, as a Div with the class "note"
+-- and a first Div with the class "title" ("Note"), so BlockQuote above never sees it: st-0.1.1 PDFs showed a plain
+-- "Note" line with no box. This handles that form the same way. Pandoc 3.1.3 (no alerts) still goes through BlockQuote.
+function Div(el)
+  local kind
+  for _, c in ipairs(el.classes) do
+    if titles[c:upper()] and c == c:lower() then kind = c:upper() end
+  end
+  if not kind then return nil end
+  local body = {}
+  for _, b in ipairs(el.content) do
+    if not (b.t == "Div" and b.classes:includes("title")) then body[#body + 1] = b end
+  end
+  return alert_box(kind, body)
 end
 
 local function rewrite(target)
@@ -130,4 +153,4 @@ function Pandoc(doc)
   return doc
 end
 
-return { { Meta = Meta }, { BlockQuote = BlockQuote, Link = Link }, { Pandoc = Pandoc } }
+return { { Meta = Meta }, { BlockQuote = BlockQuote, Div = Div, Link = Link }, { Pandoc = Pandoc } }

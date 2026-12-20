@@ -2,9 +2,10 @@
 
 ## Lucide icons
 
-The small button and row icons (`Core/LucideIcons.cs`, generated data in `Core/LucideIconData.cs`) are Lucide icons
-(https://lucide.dev), converted to path data. Lucide is ISC licensed; the icons that Lucide derived from Feather are MIT
-licensed (Cole Bemis). Both notices are kept here.
+Lucide (https://lucide.dev), by Lucide Contributors: ISC License.
+Feather, by Cole Bemis: MIT License (some Lucide icons come from Feather).
+
+Both licence texts are kept below, as the licences ask.
 
 ISC License
 
@@ -20,7 +21,7 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
-MIT License (Feather-derived icons: crosshair, trash, x)
+MIT License (Feather)
 
 Copyright (c) 2013-present Cole Bemis
 

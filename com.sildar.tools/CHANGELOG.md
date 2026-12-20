@@ -4,6 +4,11 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.1.2 (2026-12-20)
+
+- Licence files: `LICENSE` and the package's `LICENSE.md` are the plain MIT text, so GitHub shows the licence as MIT (the notes on third-party parts and on the name and logo are in the README and `BRANDING.md`). `THIRD-PARTY-NOTICES.md` names Lucide and Feather with their licence texts, without a list of icons. No change in the tools. No saved-data change.
+- Guide PDFs: the Note, Tip and Warning boxes show as coloured boxes with their icon again; the 0.1.1 PDFs (built on GitHub with a newer pandoc) showed them as a plain "Note" line. No change in the tools. No saved-data change.
+
 ## 0.1.1 (2026-12-20)
 
 - Guide pages on GitHub: the icons, the Toggle Tweak demo GIF and the guide PDFs (on the Release of each version) now go out with the release; in 0.1.0 they were missing, so the README and the guides showed broken pictures and the PDF links led nowhere. No change in the tools. No saved-data change.
