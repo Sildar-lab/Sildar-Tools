@@ -1,0 +1,28 @@
+name: Suggestion
+description: An idea or a change you would like in a Sildar tool.
+title: "[Idea] "
+labels: ["suggestion"]
+body:
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool
+      options:
+        - Toggle Tweak
+        - Component Tweak
+        - Texture Extractor
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: What would you like the tool to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What are you trying to do that is hard now?

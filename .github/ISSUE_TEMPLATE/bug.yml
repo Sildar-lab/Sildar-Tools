@@ -1,0 +1,63 @@
+name: Bug report
+description: Something in a Sildar tool does not work.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool
+      options:
+        - Toggle Tweak
+        - Component Tweak
+        - Texture Extractor
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: tool_version
+    attributes:
+      label: Tool version
+      description: Shown in the tool window header.
+      placeholder: "0.0.5"
+    validations:
+      required: true
+  - type: input
+    id: unity_version
+    attributes:
+      label: Unity version
+      placeholder: "2022.3.22f1"
+    validations:
+      required: true
+  - type: input
+    id: vrchat_sdk_version
+    attributes:
+      label: VRChat Avatars SDK version
+      placeholder: "3.10.0"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: What you did, in order.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console error
+      description: In the Console, right-click the error > Copy, then paste it here.
+      render: text
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Optional. Drag an image into this box.

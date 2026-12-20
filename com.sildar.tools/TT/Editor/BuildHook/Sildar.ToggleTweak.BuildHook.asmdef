@@ -1,0 +1,14 @@
+{
+  "name": "Sildar.ToggleTweak.BuildHook",
+  "rootNamespace": "Sildar.ToggleTweak",
+  "references": ["Sildar.Core", "Sildar.ToggleTweak", "VRCSDKBase-Editor", "VRC.SDKBase.Editor", "VRC.SDK3A.Editor"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": ["TT_VRC_AVATARS_3_10"],
+  "versionDefines": [{"name": "com.vrchat.avatars", "expression": "3.10.0", "define": "TT_VRC_AVATARS_3_10"}],
+  "noEngineReferences": false
+}

@@ -1,0 +1,19 @@
+# Claude Code: personal files
+.claude/*.local.*
+.claude/settings.local.json
+.claude/worktrees/
+.claude/multi-plan-data/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local screenshots and icon sheets
+Captures/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# PDF build output
+build/

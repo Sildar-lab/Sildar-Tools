@@ -1,0 +1,43 @@
+# Builds one PDF per guide page (docs/*.md) and puts them on the GitHub Release of the tag.
+# Runs when a tag like st-1.0.0 is pushed. You can also run it by hand from the Actions tab:
+# then the PDFs are only kept as a download of that run.
+name: Guide PDFs
+
+on:
+  push:
+    tags:
+      - "st-*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pandoc and WeasyPrint
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core
+          python3 -m pip install --user weasyprint
+
+      - name: Build the PDFs
+        run: bash .github/pdf/build.sh build/pdf "${GITHUB_REF_NAME}"
+
+      - name: Keep the PDFs as a download of this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: guide-pdfs
+          path: build/pdf/*.pdf
+
+      - name: Put the PDFs on the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "See com.sildar.tools/CHANGELOG.md for what changed."
+          gh release upload "$TAG" build/pdf/*.pdf --clobber

@@ -1,0 +1,14 @@
+{
+  "name": "Sildar.ToggleTweak",
+  "rootNamespace": "Sildar.ToggleTweak",
+  "references": ["Sildar.Core", "VRCSDK3A", "VRCSDKBase"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
