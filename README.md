@@ -34,6 +34,15 @@ Sildar Tools is one Unity package with three tools. They open from the Unity men
 
 New here? Read the [user guide](docs/user-guide.md) first ([PDF](https://github.com/Sildar-lab/Sildar-Tools/releases/latest/download/Sildar-Tools-User-Guide.pdf)). It covers install, the first steps and which tool to open for which job.
 
+<a id="why-sildar-tools"></a>
+
+## <img src="docs/images/icons/zap.svg" width="22" height="22" alt=""> Why Sildar Tools
+
+- **No wait when you press Play.** **Toggle Tweak** writes the animations, parameters and menu into your avatar when you press **Apply**. Build tools like VRCFury and Modular Avatar make their changes each time you enter Play mode or upload. Sildar Tools has no such step, so Play mode starts like on any avatar.
+- **What you see is what you upload.** The layers and menus are real files in your project. You can open them in the Animator or the menu editor at any time. Forgot to press **Apply**? **Toggle Tweak** applies the rest when you upload (you can switch this off).
+- **Nothing extra to install.** You only need the VRChat Avatars SDK, and **Texture Extractor** works even without it.
+- **Works next to VRCFury and Modular Avatar.** **Toggle Tweak** never changes the toggles of outfits and add-ons, so they keep working as usual.
+
 <a id="toggle-tweak"></a>
 
 ## <img src="docs/images/icons/toggle-right.svg" width="22" height="22" alt=""> Toggle Tweak
@@ -101,7 +110,7 @@ You need a Unity 2022.3 VRChat avatar project with the VRChat Avatars SDK 3.10 o
 3. Paste this line and click **Add**. It always installs the **latest update**:
 
    ```
-   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.3
+   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.4
    ```
 
    Release notes and the PDF guides of the latest update are on the [latest release](https://github.com/Sildar-lab/Sildar-Tools/releases/latest) page.

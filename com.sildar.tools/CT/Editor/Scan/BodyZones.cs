@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Sildar.ComponentTweak.Editor
 {
     // The body map data: which body part every PhysBone and collider belongs to, from the Humanoid rig.
-    // Rules (ClaudeNotes/plans/ct-plan-bodymap.md, never in git, versions 5 and 6):
+    // Rules:
     // - every bone takes the part of its nearest Humanoid parent (toes -> Foot, fingers -> Wrist, eyes -> Head, tummy -> Hip);
     // - PhysBones on the head are Hair, unless they are ears / elf ears / horns (extras) or face parts;
     // - keywords only for extras, Boobs / Butt (then left / right by position) and clothes / accessories (off the map);

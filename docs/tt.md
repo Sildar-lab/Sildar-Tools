@@ -174,7 +174,7 @@ Many avatars come with a menu made by the creator. **Toggle Tweak** can read it 
 6. Press the **Import ...** button at the bottom.
 7. Look at the new cards in the **Menus** tab and press **Apply All**.
 
-The window also lists toggles that VRCFury and Modular Avatar add. You can import those too. Their components are then removed from the avatar, because those tools do not skip a disabled component. Ctrl+Z brings them back.
+At the end, the window also lists the toggles that VRCFury and Modular Avatar add. Toggles of outfits and add-ons are greyed out: **Toggle Tweak** never imports them, and they keep working through VRCFury or Modular Avatar. Your avatar's own VRCFury or Modular Avatar toggles are not checked at first. Check one only if you want it as a card. Its component is then removed from the avatar, because those tools do not skip a disabled component. Ctrl+Z brings it back.
 
 <a id="make-menu-icons"></a>
 
@@ -555,12 +555,12 @@ The FX controller, Expression Parameters and Menu of the avatar.
 1. The menu to import
 2. **Avatar menu**: use the avatar's own menu
 3. What happens to each row: New, Warnings, No actions, In Toggle Tweak, Kept
-4. VRCFury and Modular Avatar toggles: read only until you import them
+4. VRCFury and Modular Avatar toggles: outfit and add-on toggles are greyed out; the avatar's own are imported only if you check them
 
 Pick a menu with **Menu** or **Avatar menu**, or drop one anywhere on the window. **Rescan** reads it again. See [Take over a creator's menu](#take-over-a-creators-menu) for the steps.
 
 - A slider made with Motion Time imports every key position as a point of the Radial.
-- Toggles of add-on prefabs are never imported. They keep working through VRCFury or Modular Avatar.
+- Toggles of outfits and add-on prefabs are greyed out and never imported. They keep working through VRCFury or Modular Avatar.
 
 ### Shader templates
 

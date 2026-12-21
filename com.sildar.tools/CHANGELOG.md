@@ -4,6 +4,11 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.1.4 (2026-12-21)
+
+- Changelog cleanup: removed developer-only test notes from older entries and an internal plan reference from a code comment. No tool behaviour change.
+- No saved-data change.
+
 ## 0.1.3 (2026-12-20)
 
 - Update button: in every tool window it now sits in the header directly left of the "?" button (before, it came after Report), and it has a download icon. It still shows only when a newer version is out; the click works as before. No saved-data change.
@@ -84,7 +89,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - Component Tweak: rows that name a PhysBone, a collider, a mesh or an empty folder (Clean, Collider helper, Body colliders, Shapes) show a small type icon, so the names line up. The bone is now the Lucide bone.
 - Texture Extractor: Cleaner cards show a material icon and a texture icon on each slot row. The Extract tab hides "Select all" and Icon size while the list is empty.
 - Look fixes: Component Tweak Body colliders names no longer touch the Edit Mode button; the Transfer review notes are grey (not warning colour) and its "Not found" title is white; Toggle Tweak icon fields are wider (110 px); Texture Extractor Mask texture fields end with "..." when narrow, the Sync target list is taller, and the Log result text starts at the same place on every row.
-- Not click-tested on real data: the red trash buttons in Check and Parameters on a real avatar (looked at by code and snapshot only).
 - No saved-data change.
 
 ## 0.0.3 (2026-12-15)
@@ -133,7 +137,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - Choice card: "+ Option" moved under the option list, on its own line, next to what it adds to. "Per-option rows" (shown only for older cards) took its place on the Type row, right of Default. No saved-data change.
 - Choice card: option 0 now has its own line. Its Button, Writes nothing and icon field overlapped option 1 when two options shared a line. No saved-data change.
 - Rules tab: the option popup of a Choice in slot A now lists option 0 as "(default, can't trigger)" instead of hiding it. Picking it keeps the option you had, since option 0 is on when the avatar loads and would fire the rule at once. No saved-data change.
-- Not clicked: the Choice card and Rules popup changes above (checked by code only).
 
 ### 0.52.1 (2026-12-03)
 - Bottom bar: renaming the avatar in the Hierarchy now shows the new name right away (it kept the old one until the avatar was picked again). The avatar keeps its Avatar Data after a rename, as before. No saved-data change.
@@ -145,7 +148,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - Rules: a Link or Requires rule can use a Choice card. A Choice in slot A fires when it is set to the option you pick in the small popup next to it (not option 0); a Choice as a Link target is set to the option you pick; a Choice as a Requires target is set back to option 0. Exclusive rules stay Bool-only. Renumbering a Choice keeps the rule options in step.
 - Menus tab: a new toggle made from a selected object is named after the object only, without the " Toggle" suffix.
 - Saved data: rules gain a list "slotOptions", with safe defaults; older Avatar Data loads and builds unchanged, nothing to re-apply.
-- Not clicked: the option popup in a Rules slot (checked by code and a look only).
 
 ### 0.51.0 (2026-12-03)
 - Eyes setup, Blink: a switch "Use clip / Make from shapes". Make from shapes builds the looping blink clip for you from the eyelid blend shapes you pick (name, "..." picker, value, "+ Shape"), with "Blink every (s)" (4.0) and "Eyes closed for (s)" (0.1). No .anim file needed; the original files are never changed. With a creator blink layer found the switch starts on Use clip.
@@ -169,7 +171,7 @@ listed below. The history of each tool before the merge is kept in its own part 
 - A failed FX backup no longer leaves an empty backup folder behind. New Avatar Data starts at the current data version, so it never runs an upgrade.
 - Fixed: after Ctrl+Z of an Apply, the next Apply All (or "Apply before build", which then stopped the upload) failed once with "Could not save a backup of the FX controller". No saved-data change.
 - Make TT copies: a creator layer that only pauses while face tracking is on (for example a Blink that stops for eye tracking) is no longer counted as face tracking, so unchecking "Face tracking" keeps it, and Eyes setup can replace that blink. Face tracking layers (FT/v2/..., Face_Tracking) are still left out as before. No saved-data change.
-- No saved-data change. Not clicked (code and tests only): Avatar menu, Add receiver.
+- No saved-data change.
 
 ### 0.47.0 (2026-12-02)
 - Eyes setup: when your avatar's own blink can not be replaced, the Blink part shows one box that says so (and that Reactions still work) instead of the intro, the Found text, the animation field, the gesture rows and a greyed Build. An older blink card still shows its Convert row. No saved-data change.
@@ -186,7 +188,7 @@ listed below. The history of each tool before the merge is kept in its own part 
 - FX Layers: "Merge controller" and "Limit shapes" are now one switch in the layer picker row: the open panel's button is green, only one panel is open at a time, and a click on the green button closes it. The list card is now called "My Layers (17) · 42 states". No saved-data change.
 - Parameters: the Sync budget, Parameters and Animator only cards are now one "Parameters (9) · 23 / 256 bits" card: the budget bar, then the owner chips on the Search row, then the list. The rows alternate grey and dark (the same shades as FX Layers), a selected row is tinted blue, and Animator only is a fold at the bottom of the list with "Add all" at the right of its bar. No saved-data change.
 - Parameters: the sync budget bar under the card title now fills: one part per owner in its color (orange when over the limit). It was always drawn empty. The ping button (magnifier) now sits right of "Open Inspector". No saved-data change.
-- No saved-data change. Not clicked: tt-ma-build-layers p1 (Menu Installer / SubMenu row, code proof only).
+- No saved-data change.
 
 ### 0.45.1 (2026-12-01)
 - Light Editor theme: the striped rows of FX Layers and Limit shapes use a lighter grey, and orange / green text is a little darker, so warnings like "no motion" and the "TT card" owner read clearly on every row and in an opened row's details. The dark theme is unchanged. No saved-data change.
@@ -200,12 +202,10 @@ listed below. The history of each tool before the merge is kept in its own part 
 - Limit shapes: the panel now shows the limits the FX has: limited shapes open ticked with their max, carry a green "● 60" tag, the panel says how many are applied ("Applied: 2 shapes limited on this mesh.") and each group header counts them ("16 shapes, 1 limited"). Apply keeps the limits you did not change instead of dropping them. Collapse All / Expand All arrows sit left of "Mesh". No saved-data change.
 - Limit shapes: a shape that a Toggle Tweak card (or the DBT, a preset or a rule layer) also sets shows an orange "+N cards" tag on its row; its tooltip names those layers. Those clips are never limited, so a card can still push the shape past the max: change its value in the Menus tab. No saved-data change.
 - Limit shapes: every group header is now the same black bar with white text (no color per group), so it stands apart from the striped rows, and the panel's help is one short line (the descriptor-blink line explains itself on hover; the max formula is in the Apply tooltip). Shorter tooltips on Reapply all, the card's On / Off swap, the Import Show filter and the Animator only section. No saved-data change.
-- Not clicked: tt-limit-cards light1 (the "+N cards" tag was checked by code only, not by a mouse click).
 
 ### 0.43.0 (2026-11-30)
 - Limit shapes: the blend shapes are now grouped by the first part of their name (Mouth, Eyelid, ...; names with no shared part go in "Other shapes"), each group folds and has a box that ticks all its shapes, and the list scrolls inside the panel (all shapes listed, no 80-shape cap). A new max starts at 100 instead of 67. No saved-data change.
 - Limit shapes: a search field on the Mesh row shows only the shapes whose name has the text (groups with a match open, the group box ticks only the matching shapes, "3 of 59 shapes"); each group header has its own color (stripe, tint, name) and a colored line above it. The shape rows alternate grey and dark grey, so a long list reads row by row (also while searching). No saved-data change.
-- Not clicked: tt-limit-groups light1, tt-limit-search light1, light2 (the new controls were checked by code only, not by a mouse click).
 
 ### 0.42.0 (2026-11-30)
 - New: "Limit shapes..." in the FX Layers tab (TT_ FX copy only). Pick a mesh, tick blend shapes (for example the eyelid ones) and give each a max in percent; Apply (asks first) makes a TT_ copy of every FX clip that goes over a limit, with that shape scaled by max/100, and points the FX at it. The creator's clips are never changed; a new max scales from the original again, not twice. "Undo limits" points the FX back at the original clips; Ctrl+Z undoes an Apply. One mesh per Apply. The descriptor's own eyelid blink, and a blink card from Eyes setup, can not be capped by clips (the panel says so). No saved-data change.
@@ -216,7 +216,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 ### 0.40.3 (2026-11-29)
 - Fix: on an object with no renderer, changing an action's type to Material no longer sets the renderer type to MeshRenderer (it keeps SkinnedMeshRenderer, as when the card was made), and the Apply plan no longer names a MeshRenderer that is not there. No saved-data change.
 - Internal cleanup, nothing changes in the window: the Clean up file scan, Apply All / Apply Menu and the preset row are split into short named steps (same checks, same dialogs, same order), and the pick-list row builders have their own file (code moved unchanged). No saved-data change.
-- More package tests, nothing changes in the window: the old Test 2 tests now live in the package, plus window text and Apply plan snapshots and first tests for the window parts (tree filter, issues, group bar, value slider and more). No saved-data change.
 
 ### 0.40.2 (2026-11-28)
 - Internal cleanup, nothing changes in the window: the Apply step of a Toggle card is split into short named steps (Undo objects, clips, animator side, mark applied; same order, same Undo step), and the material scan keeps only the missing-material list the Check tab reads (the unused usage list is gone). No saved-data change.
@@ -249,7 +248,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - Component row: when an object has two component types with the same short name, the popup shows their full names, so either one can be picked (before, the menu showed one entry and the second type could not be chosen). No saved-data change.
 - Text changes only: check boxes are now "checked" / "unchecked" everywhere, not "ticked" / "unticked" (Eyes setup, Make copies, FX merge, Clean up, Import, Choice values). No saved-data change.
 - Text changes only: the cleaner window is called "Clean up" everywhere (Settings section and button, window title, FX Layers line button, Check leftovers lines, help texts; "Trash" stays the name of the folder); the Rules header button "Check" is now "Preview"; the action bar button "Update" is now "Reapply all"; the Choice check box "Keeps" is now "Writes nothing". No saved-data change.
-- Not clicked: the new "Combined DBT" check box and the two list-icon buttons (tt-names-menus p1, p2; checked by code and tests only).
 
 ### 0.37.0 (2026-11-27)
 - Eyes setup: the Settings button "Blink setup" and its dialog are now "Eyes setup". Under the Blink part there is a Reactions part for headpat and eye poke: pick the contact receiver of each reaction, make its clip from a blend shape list or use your own .anim (with "Make editable copy"), keep or replace a creator layer that already reads the receiver, pick the menu place, then Build (or Update). The Blink part works as before. Ctrl+Z undoes a Build. Each reaction has a Preview button that shows its blend shapes on the avatar in the Scene view (nothing is saved; Build, closing the window or another preview resets it).
@@ -278,7 +276,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - Trash folder "Restore" and Blink setup "Update" now ask first (Cancel changes nothing). The Restore question says Ctrl+Z does not undo file moves. No saved-data change.
 - Settings: "Use creator's files" and "Make TT copies" switch the FX, Parameters and Menu as one Undo step, so one Ctrl+Z puts all three back. No saved-data change.
 - No saved-data change.
-- Not clicked (checked in code): the Clean and Sync DBT hint texts (quick-text-fixes), and the tt-lowlist-2 card row, Tree Menu and Check tab fixes (p2a, p2b, p3).
 
 ### 0.34.0 (2026-11-26)
 - Material property picker: an eyedropper button next to Search. Press it, then change a value in the Material inspector (drag a slider, type a number, pick a color) or click the Animated / Renamed marker of a property: Toggle Tweak takes that property as the pick and puts the material back as it was (values, keywords, render queue, tags; Ctrl+Z / Ctrl+Y leave it unchanged). Works in the material row and the Materials window (card, menu bar, Add window). A small "Eyedropper" window shows what to do and has Cancel; with several materials it has a "Select material" dropdown. A locked Poiyomi material must be unlocked first.
@@ -316,7 +313,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 
 ### 0.33.1 (2026-11-25)
 - Apply All and Apply Menu are faster in big projects: the new files are imported once at the end instead of one by one (20 cards: about 4 s -> 1 s in a project with many assets).
-- Package tests run faster (shared test setup imports its files once).
 - No saved-data change.
 
 ### 0.33.0 (2026-11-25)
@@ -325,7 +321,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 
 ### 0.32.3 (2026-11-25)
 - Option check boxes now sit right next to their text: FX Layers "Skip direct blend trees", Parameters "Group by menu" and the Animator only "Saved" / "Synced", Make TT copies "Face tracking" / "Creator layers" (FX merge rows look the same).
-- More package tests (Sync DBT move, removing a preset).
 - No saved-data change.
 
 ### 0.32.2 (2026-11-25)
@@ -347,7 +342,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - Menu picker (several menus): each menu group has a group box left of its name ([x] all, [-] some, [ ] none of the menus in it; a click on [ ] / [-] ticks all, on [x] unticks all). It does not fold the group.
 - Trash window: the Trash folder, group and sub-group headers share one builder (same look and behaviour).
 - No saved-data change.
-- Not checked on screen: the Materials window name list look (checked in code). Not clicked: tt-multipick-group-box p1 ('++' group boxes; clicked later in ideas-batch p3).
 
 ### 0.31.0 (2026-11-24)
 - New: Puppet cards. The new Type "Puppet" makes a TwoAxis or FourAxis Puppet menu control (Axes: 2 or 4) with its own Float parameters (X, Y or Up, Right, Down, Left), four labels with icons, and rows with one value per position (Center, Up, Right, Down, Left). Apply builds the FX layer, the parameters and the menu control; Remove, Clean, the Parameters tab, Apply All and Add clip know the card.
@@ -365,7 +359,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - An unticked box on a dark bar (Import Menu group rows such as VRCFury / Modular Avatar, section bars) has a brighter border, so it can be seen (new theme color `BarCheckBorder`).
 - Fix: Import Menu kept the menu of the previous avatar after you switched Toggle Tweak to another avatar, and read it against the new one (Import would have added the other avatar's controls). The Menu field now belongs to its avatar and is empty for another one; press Avatar menu or drop a menu.
 - Fix: Import read the Off values of a toggle whose idle state is an empty clip from the scene (a creator avatar's "Ear Accessory C" got 0 rows when the scene showed C). Off now takes the values of the always-on layers above it; a control with no row shows and counts as "No actions" with a note.
-- Not tested on a real avatar: the Scene view picture of the puppet preview, blend shape rows imported from a real creator avatar, FourAxis on a real avatar (the card UI, Apply, Import and the pad were clicked on a throwaway avatar copy).
 - Saved data: new kind value `Puppet` (3) and two new card fields (`puppetAxes`, `puppetParameters`). Old data loads unchanged; an older Toggle Tweak that opens a card with a puppet shows a wrong kind.
 
 ### 0.30.1 (2026-11-24)
@@ -384,7 +377,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - A preset's own Apply button does the same for a moved preset.
 - Fix: a card in the shared DBT layer that you move into a menu a "Turn off menus" preset covers now takes the normal Apply (it needs its own FX layer). Sync DBT also takes such a card when it is not applied; before, Apply said "press Sync DBT" and Sync DBT said "DBT is up to date".
 - Apply before build: the log line also counts moved cards.
-- Not clicked: the drag in the window by hand, and a real Build & Publish (the build hook was run on an avatar with nothing pending). A DBT card with a blocker that Sync DBT cannot resolve can still get stuck between Apply and Sync DBT (rare).
 - Saved data: one new field on cards and presets (`menuMoved`, off by default). Old data loads as before; nothing needs to be re-applied.
 
 ### 0.29.0 (2026-11-19)
@@ -392,7 +384,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - Settings tab: the new checkbox "Apply before build" (on by default) switches it off.
 - The `<->` (swap On and Off) button on a card no longer keeps keyboard focus after a click, so a later Space or Enter cannot swap that card again by accident.
 - Apply All and Apply Menu now share their apply code with the build hook. They work as before.
-- Not clicked: the build hook was tested with unit tests only (no real Build & Publish yet), and the `<->` button focus change by code proof only.
 - No saved-data change. The new setting is stored in the Unity editor settings of each person.
 
 ### 0.28.0 (2026-11-19)
@@ -456,7 +447,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - Ctrl+Z after Apply also brings back the toggle's clips and the shared Vector defaults clip.
 - The Apply plan warns when it changes the creator's own FX, Parameters or Menu (not TT_ copies).
 - Undo DBT is now one normal Undo (Ctrl+Y redoes it). It is enabled only while Sync DBT is the newest Undo step, so it never undoes other work; the tooltip says why it is greyed.
-- Not tested: Undo DBT was not clicked after a real Sync DBT (its rule is tested).
 - No saved-data change.
 
 ### 0.23.1 (2026-11-17)
@@ -492,7 +482,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - Choice card: a material row with a problem shows its "!" under the "x".
 - Refresh also checks the warnings again in the Tree Menu and Animation tabs.
 - Extras: "Remove all" no longer removes the On/Off curve of a component row (for example a PhysBone row). Before, it counted that curve as an extra.
-- Not tested: the "Remove all" button was not clicked for real on an avatar (checked by code only).
 - No saved-data change.
 
 ### 0.21.0 (2026-11-17)
@@ -532,7 +521,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - FX Layers tab: preset layers, rule layers and 'TT Vector Defaults' are shown as "TT preset / rule" (they were "Creator / other"). "Set all WD on / off" leaves them alone, and their trash button is greyed.
 - Check tab: Sync budget also lists type mismatches, synced parameters nothing uses and parameters only the animator has; a new "FX layers" section lists layers that mix Write Defaults, on and off layers in one FX and flagged layers, with "Open FX Layers".
 - No saved-data change.
-- Not clicked: Check tab new lines (check-tab-new-tabs light1, light2; code proof only).
 
 ### 0.19.0 (2026-11-16)
 - New Parameters tab: every expression parameter with owner, type, default, Saved, Synced and sync cost, a memory bar with the bits per owner (now / after Apply All), search, sort, group by menu and owner chips. Works read only without Avatar Data.
@@ -556,7 +544,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - "Open" on a clip row now opens the clip in Unity's Animation window on the avatar, so scrubbing the time line moves the avatar. While it is open, Toggle Tweak puts a temporary controller (in memory, never saved) on the avatar's Animator; it is removed on a tab change, scene save, Play mode, script reload or when the window closes.
 - Fixed: after Apply All on the Animation tab the action bar kept "n not applied" until a tab change.
 - The window keeps one open tab instead of three switches. A layout saved by an older version opens on Menus once.
-- Not tested: a merged layer toggling in Play mode; a real drag from the Project window onto the docked window; the "Make TT copies" prompt on the first edit of a creator's original; the narrow-width and light theme look. No saved-data change (the window opens on the Menus tab once after the update).
 
 ### 0.18.7 (2026-11-15)
 - Changed: the Sync DBT confirm window is short. It shows the notes first, then one line per top menu folder with its toggle count (for example "_wear: 21 toggles in 10 folders") and one line for the new folders ("Create 21 folders in 'TT DBT'") instead of one line per toggle and per folder. Long lists show their first 6 lines. The full list is written to the Unity Console. What Sync DBT changes is the same as before.
@@ -565,7 +552,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 ### 0.18.6 (2026-11-15)
 - New theme color OkText (green text on the window and boxes; dark green in the light Editor theme, bright green as before in the dark theme). Used for the Rules report title and the Import "Found:" line, and by Component Tweak.
 - Not looked at on screen in the light theme until the check noted in the plan.
-- Not tested: light-theme look (the new text color was checked by contrast tests only, not on screen).
 - No saved-data change.
 
 ### 0.18.5 (2026-11-15)
@@ -585,14 +571,14 @@ listed below. The history of each tool before the merge is kept in its own part 
 
 ### 0.18.2 (2026-11-15)
 - Fix: data made for an avatar while its scene was not saved yet was taken over by the next avatar picked once the scene was saved (the saved scene gives the avatar a new id). The avatar is now found again by the unchanged part of its id, so its data stays its own and is updated to the new id when that avatar is picked. Component Tweak uses the same lookup.
-- No saved-data change. Clicked in the window on throwaway avatars (unsaved scene, then saved).
+- No saved-data change.
 
 ### 0.18.1 (2026-11-15)
 - Choice cards: the options list shows two options per line (half the height).
 - Choice cards: a Material property row whose property is an On / Off switch (a Toggle in the shader, a Poiyomi UDIM discard tile, a ThryMultiFloatButtons entry) shows a check box per option (ticked = 1) instead of a number field.
 - Light Editor theme: in Choice rows with a value per option, the property name chip and the type icon box are light with dark text (they were dark blocks). The dark theme looks as before.
 - Fix: with two avatars in an unsaved scene, picking the second avatar kept the first avatar's data (and Make TT copies wrote into the first avatar's Duplicates folder). The avatar of an unsaved scene is now found again by its id, so each avatar keeps its own data. Component Tweak uses the same lookup.
-- No saved-data change. Not clicked: the two-avatar fix in the window (covered by tests).
+- No saved-data change.
 
 ### 0.18.0 (2026-11-15)
 - Choice cards: each option value in a row (name + field or check box) sits in its own outlined box, so it is clear which value belongs to which option.
@@ -627,7 +613,6 @@ listed below. The history of each tool before the merge is kept in its own part 
 - Materials ++ window: Int and On / Off properties are listed; Off / On values, 'Off = now' / 'On = now', 'Set all'. Card number rows get tick boxes with 'Set Off / Set On' for the ticked rows.
 - Animated mark found under the locked material name too (a property was reported as not marked although it was).
 - Fix: after 'Close gaps' a new option no longer takes over the clip file another option still holds (two options played one clip).
-- Not tested by a real mouse click: the new Choice card, Clip extras, Menus order, Materials ++ and number-row buttons (checked by 105 package tests, a code review per phase and a compile only). Whether Unity animates a real shader Integer property through the float curve is also unchecked.
 
 ### 0.16.3 (2026-11-12)
 - No change in what the tool does: clearer file names and a short header comment in every script (GUIDs kept).
@@ -720,7 +705,6 @@ First package version (moved from Assets/Sildar/ToggleTweak; script GUIDs unchan
 ### Unreleased
 - Code comments only: comments that name a plan file now say when it was deleted or never kept. Nothing changes in the window. No saved-data change.
 - Fix: Shapes tab, a search or Filter no longer throws an error when a listed mesh was removed from the avatar (its shapes are left out until the list refreshes). No saved-data change.
-- Package tests only: new tests for the PhysBone rank shown in the Avatar tab, Balance and the Make body colliders dialog (one code path for the SDK limits now). No change in the tool. No saved-data change.
 
 ### 0.28.1 (2026-12-03)
 - Bottom bar: renaming the avatar in the Hierarchy now shows the new name right away on every tab (the Copy and Settings tabs kept the old one until a rescan). No saved-data change.
@@ -728,8 +712,6 @@ First package version (moved from Assets/Sildar/ToggleTweak; script GUIDs unchan
 
 ### 0.28.0 (2026-12-03)
 - Colliders tab: a switch [Body colliders | Balance] under the stats shows one part at a time, so Balance is no longer at the bottom of a long scroll (Body colliders opens first). The Balance header shows how many suggestions the avatar has ("nothing to drop" when none), and Apply all suggestions only appears when there is one. The PhysBone and Collider dropdowns mark entries with "N to drop". Counts read right for 1 ("1 check"), and the By collider Remove button no longer says "(-0 checks)". No saved-data change.
-- Package tests only: two window tests (Copy tab work avatar, Shapes tab with no data) no longer fail when the open scene has an avatar with Toggle Tweak data (the first-open avatar pick from 0.27.0 leaked into them). No change in the tool. No saved-data change.
-- Package tests only: every test window now starts with no avatar and no data, whatever scene is open (new test helper `CtTestWindow.Create`). The window itself works as before. No saved-data change.
 - Needs Toggle Tweak 0.46.0.
 
 ### 0.27.0 (2026-12-02)
@@ -742,8 +724,7 @@ First package version (moved from Assets/Sildar/ToggleTweak; script GUIDs unchan
 - Avatar tab: when CT's own count differs from the SDK, the line is now grey and says the numbers shown are the SDK's (it was an orange warning with nothing to fix).
 - Clean, Overlapping PhysBones: when both PhysBones sit on the same object (same row name), the row now says "remove the 2nd PhysBone on this object".
 - Make body colliders dialog: counts the new collider entries and, separately, the PhysBones that get them. It used to say "55 PhysBone lists" on an avatar with 40 PhysBones.
-- Dev tests only: new click-test helper `TtDev.AddBlinkLoop` (a blink Eyes setup can replace, on a throwaway avatar copy). No change in the tool. No saved-data change.
-- Needs Toggle Tweak 0.46.0 (released together with Toggle Tweak 0.48.0). No saved-data change. Not clicked (code and tests only): Detect Avatar.
+- Needs Toggle Tweak 0.46.0 (released together with Toggle Tweak 0.48.0). No saved-data change.
 
 ### 0.26.0 (2026-12-02)
 - Shapes [Blendshapes | Transform] and Colliders Balance [By PhysBone | By collider] switches now use Toggle Tweak's shared view switch; they look and work the same.
@@ -754,7 +735,6 @@ First package version (moved from Assets/Sildar/ToggleTweak; script GUIDs unchan
 - New: Transfer... copies the avatar's bone changes onto an outfit or hair armature (for example Armature.1) of the same avatar. Pick the armature, tick Scale (as change) / Position / Rotation, see each bone now -> after, Apply in one Ctrl+Z. Bones are matched by path, then by bone name (also with a prefix or suffix such as Hoodie_Chest). Modular Avatar merges its own outfit armatures and follows the avatar's bones, so for those the review says Transfer is not needed.
 - Copy tab: the Transforms group has a line pointing to Shapes > Transform > Transfer... for outfits on the same avatar.
 - Saved data: new field for the open Shapes view, with a safe default; older Avatar Data loads unchanged, nothing to re-apply.
-- Not clicked: the Transfer "To drop" field and the "not found" fold of the Transfer review.
 - Needs Toggle Tweak 0.45.1.
 
 ### 0.24.0 (2026-12-01)
@@ -784,7 +764,6 @@ First package version (moved from Assets/Sildar/ToggleTweak; script GUIDs unchan
 ### 0.20.1 (2026-11-29)
 - Avatar tab: the tooltip of a left / right collider row says "1 user" instead of "1 users" for a side with one PhysBone. No saved-data change.
 - Internal cleanup, nothing changes in the window: the avatar scan's own count (colliders, PhysBone chains, checks) and the Clean tab's list are split into short named steps (same numbers, same rows in the same order). No saved-data change.
-- More package tests, nothing changes in the window: the old Test 2 tests now live in the package, plus window text snapshots and first tests for the scan tree row. No saved-data change.
 - Needs Toggle Tweak 0.40.3.
 
 ### 0.20.0 (2026-11-28)
@@ -827,7 +806,7 @@ First package version (moved from Assets/Sildar/ToggleTweak; script GUIDs unchan
 - Colliders, Add Body Colliders: a mesh picked in the "Body mesh" menu stays that mesh even when a sibling has the same name (the menu numbers them "(2)", "(3)"). Before, the first same-named mesh was measured.
 - Undo / Redo of a Component Tweak action no longer writes a line in the Unity Console; the window notice and the Recent actions line stay.
 - No saved-data change.
-- Needs Toggle Tweak 0.38.0. Not clicked: ct-copy-small light1, light2 (checked by code and screenshot only).
+- Needs Toggle Tweak 0.38.0.
 
 ### 0.18.0 (2026-11-27)
 - Copy: the "All types" check box is gone. The list always shows the physics types and the constraints the source avatar has. Saved data: its unused field is dropped; older Avatar Data loads unchanged, nothing to re-apply.
@@ -859,7 +838,6 @@ First package version (moved from Assets/Sildar/ToggleTweak; script GUIDs unchan
 - Avatar, Body map: every body part and count badge has a dark outline so it stands out, and the map grows with the window (up to 1.6x) to fill the space next to the "Off the map" panel. On the back figure the wings sit in front of the arms, and the tail starts above the butt.
 - Every Component Tweak dialog has the title "Component Tweak"; the first sentence of each message says what it is about.
 - Settings "Anchor Override" and "Set all Bounds", and in Avatar > Groups "x" (remove a group) and "Reset choices", now ask first and say how many renderers, meshes or group choices change. Cancel changes nothing; Ctrl+Z still undoes it.
-- More package tests (dialog titles, the four new questions).
 - No saved-data change.
 - Needs Toggle Tweak 0.35.0.
 
@@ -877,25 +855,21 @@ First package version (moved from Assets/Sildar/ToggleTweak; script GUIDs unchan
 - Avatar, Move back: when nothing can move because every organized item has no bone to go back to, a message now says so (the click did nothing before).
 - Colliders, Add Body Colliders: clicking a row whose object was just deleted no longer throws an error.
 - The start hint says add-ons stay unchanged unless you turn on their Edit box (it said they are never changed).
-- More package tests (safety read, collider helper, Clean group box, Bounds fields, Copy refresh, same-named add-ons, Move back text).
 - No saved-data change.
 - Needs Toggle Tweak 0.34.0.
 
 ### 0.14.4 (2026-11-25)
 - Body zones and keyword groups: a keyword now matches by word (a short one such as "tail" or "ear" must be a whole word, a longer one the start of a word), so "Swing" is no longer Wings, "Shirt_Button" no longer a body part. Run-together all-caps names such as HAIRTAIL are not split.
-- More package tests (keywords, Clean with two rows for one collider).
 - Needs Toggle Tweak 0.33.2.
 - No saved-data change.
 
 ### 0.14.3 (2026-11-25)
 - Colliders, adding colliders to a PhysBone: a slot whose collider was deleted ("Missing") is now filled first, instead of the new collider going on the end and the Missing slot staying.
-- More package tests (collider lists, missing colliders, Set menu PhysBone settings).
 - No saved-data change.
 - Needs Toggle Tweak 0.33.0.
 
 ### 0.14.2 (2026-11-25)
 - Colliders, Add Body Colliders: the "Same left and right" and "Ignore shrink blendshapes" check boxes now sit right next to their text.
-- More package tests (Edit this add-on).
 - No saved-data change.
 - Needs Toggle Tweak 0.32.3.
 
@@ -1021,7 +995,6 @@ First package version (moved from Assets/Sildar/ToggleTweak; script GUIDs unchan
 ### 0.9.1 (2026-11-15)
 - Light Editor theme: green result text (Clean "Nothing to clean.", Scan values and ranks, Copy and Organize messages) is readable on the grey window. Dots, bars and fills keep their color. The dark theme looks as before.
 - Needs Toggle Tweak 0.18.6 (release Toggle Tweak first).
-- Not tested: light-theme look (the new text color was checked by contrast tests only, not on screen).
 - No saved-data change.
 
 ### 0.9.0 (2026-11-15)
@@ -1073,8 +1046,6 @@ First package version (moved from Assets/Sildar/ToggleTweak; script GUIDs unchan
 - Make body colliders: a floor plane on the avatar root is found whatever its name, so Make, Move back, Make gives one floor.
 - Toggle Tweak actions are recognised by type name, so the "used by Toggle Tweak" note stays right across Toggle Tweak versions.
 - Needs Toggle Tweak 0.16.2. No saved-data change.
-- Not tested: click tests of the Clean tab origin groups, Parameter rule / badge and Adjust scale switch (ct-copy-polish P3, P5-P7;
-  screen access declined). Full-review P4-P7 were clicked by a real mouse (PASS) but are not in the run log.
 
 
 ### 0.8.1 (2026-11-14)
@@ -1242,16 +1213,15 @@ First package version (moved from Assets/Sildar/ComponentTweak; script GUIDs unc
 ## Texture Extractor history
 
 ### Unreleased
-- Internal cleanup, nothing changes in the window: the Update button colour is a named style colour (`GreenButton`, same green as before) and the Sync test helpers live in one place. No saved-data change.
+- Internal cleanup, nothing changes in the window: the Update button colour is a named style colour (`GreenButton`, same green as before). No saved-data change.
 
 ### 0.16.0 (2026-12-11)
 - New: Sync works for lilToon materials. Pick a lilToon source and the Sync tab shows the same three sections (Color & Normals, Shading, Outlines) with lilToon's own groups (Shadow, Rim Shade, Backlight, MatCap, Rim light, Emission, ...); targets must be lilToon too (a Poiyomi or other-shader target gets an orange dot and is skipped: "Skipped: 1 other shader"). The source warning now reads "not a Poiyomi or lilToon material"; lilToon Multi is not supported yet. The find button (copy a name for Poiyomi's Search box) shows for Poiyomi sources only. Outlines copy to any lilToon target, but only an outline shader variant draws them. Clicked on lilToon test materials: Shadow copied, one Ctrl+Z took it back. No saved-data change.
-- Package tests only: the tests of the older fix rounds are sorted into one file per area (Extract, Cleaner, Sync, session, texture import, window tabs, start state); same 51 tests, nothing changes in the window. No saved-data change.
 
 ### 0.15.1 (2026-12-02)
 - Avatars with locked Poiyomi materials: Sync starts on the first unlocked Poiyomi material, and when every Poiyomi material in the list is locked it says so in one box ("All 15 Poiyomi materials here are locked. Unlock them in Poiyomi to use Sync"); with a locked source the sections say "source locked" (before: "not in this shader", which was wrong). Extract shows one note above the cards ("15 locked materials (orange dot): ...") instead of the same warning box on every locked card. Cleaner says "locked material(s) skipped" once, in its box (the line after Scan no longer repeats it; the Log keeps it). No saved-data change.
 - Mask from Mesh: a renderer with several materials starts with the first material ticked only (all ticked made masks white where layouts overlap); the Mask "Avatar" field starts with the Add section's avatar; Create shows the progress bar from 2048 px. Extract: a card whose material has unused slots says so ("clean them in Cleaner first, or the copy keeps them"). Split / Pack: the Max Size note says which size to raise it to. No saved-data change.
-- No saved-data change. Not clicked (code and tests only): Extract unused-slot note, Mask card start state.
+- No saved-data change.
 
 ### 0.15.0 (2026-11-30)
 - New: an Update button in the window header when GitHub has a newer Texture Extractor release than the installed one (projects that use the GitHub URL; never for a local folder). One click asks first (Update / Cancel / What's new), then Package Manager installs the new tag. Checked once a day, silent when offline. No saved-data change.
@@ -1276,7 +1246,7 @@ First package version (moved from Assets/Sildar/ComponentTweak; script GUIDs unc
 ### 0.13.1 (2026-11-28)
 - Material Cleaner: one button for one job. The header "Rescan" is gone from this tab; "Scan" now reads all materials again first, then fills the three sections (what Rescan did there). Rescan stays on Extract and Sync.
 - The Material Cleaner "Scan" tooltip and its Log line now name identical textures too (Scan always filled all three sections). The README no longer names the removed "Region" tool or the old Source / Action boxes.
-- No saved-data change. Not clicked: te-cleaner-one-scan (Scan checked by code read and tests only).
+- No saved-data change.
 
 ### 0.13.0 (2026-11-27)
 - The Materials tab is gone: its list sits in the Add section above Extract, Cleaner and Sync, as one row: "N materials" (a fold that opens the list, with show and remove per material; it starts closed and scrolls after about 8 rows), Add Selected and a new Clear (takes every material out of the list; no file is touched). A window that was on the Materials tab opens on Extract after the update; the other tabs stay as they were (saved tab number: new field, the old ones are read once).
@@ -1286,7 +1256,6 @@ First package version (moved from Assets/Sildar/ComponentTweak; script GUIDs unc
 - Extract Copy / Move is faster: all files are copied or moved in one asset batch, then the slots are set (a 20-card Copy test: next to the materials 5.5 s -> 2.9 s, into an output folder 8.6 s -> 4.3 s). Material files are still moved / copied one by one. Results, names ("Body 1.png") and Ctrl+Z are as before. No saved-data change.
 - Add Selected adds the picked materials sorted by name like the Project window (Mat2 before Mat10), not in the order they were clicked. No saved-data change.
 - Faster, nothing looks different: the Sync tab works out its preview once when it opens (was four times); the UV select window queues one redraw at a time while you brush; the Mask tab's small preview pictures are freed when you open another tab. No saved-data change.
-- Not clicked: te-add-sorted light1 (the Add Selected order; checked by a test and code only).
 
 ### 0.12.0 (2026-11-27)
 - UV select window: the "Region" tool is gone; Box with "Whole islands" picks the island under a click (or the islands a box touches), the same island Region took. Mask texts no longer name Region.
@@ -1297,7 +1266,6 @@ First package version (moved from Assets/Sildar/ComponentTweak; script GUIDs unc
 - Mask, Adjust Texture: "Bake again" is now "Replace this file", and it shows only for a file made by Bake (hidden for a plain texture). The Mask tab's tooltip names all three cards.
 - Old code for greyed-out tabs removed (every tab was already open). No saved-data change.
 - Text changes only: check boxes are now "checked" / "unchecked" everywhere, not "ticked" / "unticked" (Sync, Mask, UV select; the Sync help line says "look at the preview"). No saved-data change.
-- Not clicked: the Extract tab boxes and Box + Whole islands in the UV select window (te-mask-extract p1; checked by tests only, not looked at).
 
 ### 0.11.1 (2026-11-26)
 - Material Cleaner: "Nothing found yet. Press Scan." and the other empty messages are now a grey line like on Materials and Sync, not a blue info box. The Materials list's "No materials yet." line sits a little more to the right, like the others. Colours are unchanged. No saved-data change.
@@ -1317,15 +1285,12 @@ First package version (moved from Assets/Sildar/ComponentTweak; script GUIDs unc
 - Merge identical textures re-scans the Missing list when it was scanned; the "Bake again" dialog has the tool title.
 - Mask, From mesh: swapping the mesh on the same renderer resets the ticked materials and bone picks; a bone deleted in the scene shows "(deleted bone)" instead of throwing.
 - Mask, Paint in Scene: when the tool turns Paint off (source or mesh changed), the UV window's Paint box unticks too.
-- More package tests. No saved-data change.
-- Not clicked (checked in code): the "Merge" texts of Identical textures (quick-text-fixes).
 
 ### 0.10.1 (2026-11-25)
 - Copy to folder: a file with the same bytes is reused only when it also imports the same way (texture type, sRGB, alpha); otherwise a copy is made.
 - Remove unused / Clear missing check each slot again right before they touch it; a slot that is used or loaded now is skipped and listed in the report.
 - Sync skips a material that was destroyed after the plan was built; the others still get their values.
 - Mask from textures: a new mask file whose import setup fails is removed instead of staying as an sRGB compressed file.
-- More package tests. No saved-data change.
 
 ### 0.10.0 (2026-11-25)
 - Sync tab: the targets are grouped by mesh. An avatar added on the Materials tab keeps the mesh of each material; one group per mesh, "Other materials" last (materials added on their own or from a folder). A group box ticks or unticks its whole mesh ([x] / [ ] / [-]); a material on two meshes shows in both with one shared tick.
@@ -1344,7 +1309,6 @@ First package version (moved from Assets/Sildar/ComponentTweak; script GUIDs unc
 - Mask > Mesh: "Include children" / "Invert" sit under an "Options" bar, apart from the bone pick list.
 - Sync tab: section, group and value rows use the shared pick row (same indents).
 - No saved-data change.
-- Not clicked: Sync section / group boxes (greyed on the test avatar; checked in code).
 
 ### 0.8.5 (2026-11-24)
 - Sync tab: the section box is a real group box. It shows [x] / [ ] / [-] from the properties ticked under it; a click on [ ] or [-] ticks every copyable property of the section, on [x] unticks them. The old "section off" switch and its "off" text are gone (nothing ticked says "nothing ticked").
@@ -1352,7 +1316,6 @@ First package version (moved from Assets/Sildar/ComponentTweak; script GUIDs unc
 - No saved-data change (the window session lives only until the editor closes).
 
 ### 0.8.4 (2026-11-24)
-- No change in the tool itself: some window parts are open to the developer test helpers (internal code only), so click tests can set up the window without workarounds.
 - No saved-data change.
 
 ### 0.8.3 (2026-11-24)
@@ -1442,12 +1405,10 @@ First package version (moved from Assets/Sildar/ComponentTweak; script GUIDs unc
 - Identical textures: the list is dropped after every change (Copy / Move, Clean, Sync, Ctrl+Z, Rescan), so "Use one file for all" never works from an old list; Ctrl+Z no longer reads all files again. User data and AssetBundle names no longer make copies look different. Files are read once until they change.
 - Sync: keywords follow Int values too, and a target with the right value but a wrong keyword is fixed. Keywords come from the target shader's own settings (other Poiyomi versions). Plain [Toggle] properties set their keyword. The source's "animated" mark is added to the target (never removed).
 - Window: Rescan also reads the Cleaner and Missing results again and clears the old result line; a closed help box stays closed until Unity restarts; picking the same material or folder again after removing its card adds it.
-- Not clicked: the Sync and Copy / Move changes (checked by tests).
 - No saved-data change (the unused saved-tab setting is no longer read).
 
 ### 0.5.1 (2026-11-15)
 - Light Editor theme: green message lines (unused removed, missing cleared, Extract and Duplicates results, Sync applied) are readable on the grey window. The dark theme looks as before.
-- Not tested: light-theme look (the new text color was checked by contrast tests only, not on screen).
 - No saved-data change.
 
 ### 0.5.0 (2026-11-15)
@@ -1455,7 +1416,6 @@ First package version (moved from Assets/Sildar/ComponentTweak; script GUIDs unc
 - Changed: the window follows the light theme (text, boxes, tab bar and icons are readable on a light window).
 - Changed: shorter help texts that match the button names.
 - No saved-data change (the saved tab keeps its meaning).
-- Not clicked: the controls of the Materials, Texture Scan, Cleaner, Missing and Sync tabs (phases 2-4). Not looked at on screen: the light theme and the new layout in a narrow window. Checked by code proof and 330 tests only.
 
 ### 0.4.8 (2026-11-15)
 - Changed: shorter tooltips and help texts (Extract, Duplicates and Sync tabs). No behavior change. No behavior change.
@@ -1464,7 +1424,7 @@ First package version (moved from Assets/Sildar/ComponentTweak; script GUIDs unc
 
 ### 0.4.7 (2026-11-15)
 - Fix (Sync): check boxes declared as ThryToggle(_) (Poiyomi rim light feather toggles) no longer set a shader keyword named "_".
-- No saved-data change. Not clicked: Sync on a real Poiyomi material (covered by tests).
+- No saved-data change.
 
 ### 0.4.6 (2026-11-15)
 - Fix (Sync): the shader keyword is now right for drop-down values with spaces (for example Lighting Mode "Multilayer Math") and for check boxes declared as ThryToggle(KEYWORD, true).

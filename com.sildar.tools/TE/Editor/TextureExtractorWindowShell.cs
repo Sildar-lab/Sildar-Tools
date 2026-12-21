@@ -13,7 +13,7 @@ namespace Sildar.TextureExtractor
     // work tabs show an empty-state line until materials are added.
     public partial class TextureExtractorWindow
     {
-        private const string Version = "0.1.3";
+        private const string Version = "0.1.4";
 
         // Same order and length as TabNames (a test checks it).
         private static readonly string[] TabIcons = { "d_Search Icon", "d_TreeEditor.Trash", "d_Refresh", "d_Texture2D Icon", "d_UnityEditor.ConsoleWindow" };
