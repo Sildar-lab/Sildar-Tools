@@ -14,7 +14,7 @@ namespace Sildar.ToggleTweak.Editor
     public partial class ToggleTweakWindow : EditorWindow
     {
         // Tool version shown in the header. Change it here only.
-        internal const string ToolVersion = "0.1.2";
+        internal const string ToolVersion = "0.1.3";
 
         // Serialized so the window keeps its state when scripts reload.
         [SerializeField] private ToggleTweakProjectData projectData;

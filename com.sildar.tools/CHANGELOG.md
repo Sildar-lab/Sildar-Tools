@@ -4,6 +4,11 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.1.3 (2026-12-20)
+
+- Update button: in every tool window it now sits in the header directly left of the "?" button (before, it came after Report), and it has a download icon. It still shows only when a newer version is out; the click works as before. No saved-data change.
+- README and user guide: the install lines are marked as the latest update and link to the latest release page for notes and PDF guides. The user guide's two install lines (and its PDF) said st-1.0.0, a tag that does not exist yet, so copying them gave an install error; every release now keeps them on the newest tag. No change in the tools. No saved-data change.
+
 ## 0.1.2 (2026-12-20)
 
 - Licence files: `LICENSE` and the package's `LICENSE.md` are the plain MIT text, so GitHub shows the licence as MIT (the notes on third-party parts and on the name and logo are in the README and `BRANDING.md`). `THIRD-PARTY-NOTICES.md` names Lucide and Feather with their licence texts, without a list of icons. No change in the tools. No saved-data change.

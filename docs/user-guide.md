@@ -55,10 +55,10 @@ The three tools are one package. You install it once and get all three.
 1. Open your avatar project in Unity.
 2. Open **Window > Package Manager**.
 3. Click **+** at the top left and pick **Add package from git URL...**
-4. Paste this line and click **Add**:
+4. Paste this line and click **Add**. It always installs the **latest update**:
 
    ```
-   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-1.0.0
+   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.3
    ```
 
 5. Wait until Unity has downloaded the package. It shows as **Sildar Tools** in the Package Manager list.
@@ -66,7 +66,7 @@ The three tools are one package. You install it once and get all three.
 7. Set up your avatar in the **Settings** tab of **Toggle Tweak** and **Component Tweak**. Both tools need it before they work: see [Toggle Tweak setup](tt.md#start-here-the-settings-tab) and [Component Tweak setup](ct.md#start-here-the-settings-tab). **Texture Extractor** needs no setup.
 
 > [!TIP]
-> The part after `#` is the version tag. To get the newest version, use the newest tag from the [Releases](https://github.com/Sildar-lab/Sildar-Tools/releases) page.
+> Release notes and the PDF guides of the latest update are on the [latest release](https://github.com/Sildar-lab/Sildar-Tools/releases/latest) page. To stay on an older version, change the part after `#` to a tag from the [Releases](https://github.com/Sildar-lab/Sildar-Tools/releases) page.
 
 <a id="the-other-way-edit-the-manifest"></a>
 
@@ -74,10 +74,10 @@ The three tools are one package. You install it once and get all three.
 
 1. Close Unity, or leave it open.
 2. Open the file `Packages/manifest.json` of your project in a text editor.
-3. Add this line right after `"dependencies": {`. It ends with a comma, so it goes before the lines that are already there.
+3. Add this line right after `"dependencies": {`. It ends with a comma, so it goes before the lines that are already there. Like the line above, it always installs the **latest update**.
 
    ```
-   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-1.0.0",
+   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.3",
    ```
 
 4. Save the file and go back to Unity. Unity downloads the package.

@@ -1,7 +1,7 @@
 {
   "name": "com.sildar.tools",
   "displayName": "Sildar Tools",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "unity": "2022.3",
   "description": "Editor tools for VRChat avatars: Toggle Tweak (toggles, Choice and Float cards, menus), Component Tweak (PhysBones and colliders) and Texture Extractor (material textures). One package.",
   "author": {

@@ -11,6 +11,8 @@ namespace Sildar.ToggleTweak.Editor
 {
     // The "Update" button of the tool windows (header) and the menu item Tools > Sildar > Check for updates.
     // The check itself is ToolUpdateCheck. A Git package with a newer tag gets the button; Local / embedded packages never.
+    // The button is green with a Lucide "download" icon and sits directly left of the "?" (guide) button; with no update
+    // it is not in the header at all.
     // Click = confirm dialog (Update / Cancel / What's new), then Package Manager gets the new tag (one AddAndRemove).
     // Toggle Tweak and Component Tweak use this file (all tools are one package, com.sildar.tools, tags "st-x.y.z");
     // Texture Extractor uses it too (one Update button per window, one menu item).
@@ -29,7 +31,7 @@ namespace Sildar.ToggleTweak.Editor
             {
                 if (!ToolUpdateCheck.IsNewer(self.Tag, newest))
                     return;
-                header.Add(MakeButton(toolName, self, newest));
+                Place(header, MakeButton(toolName, self, newest));
             }, false);
         }
 
@@ -43,7 +45,28 @@ namespace Sildar.ToggleTweak.Editor
             button.style.flexShrink = 0;
             button.style.marginLeft = 6;
             ToggleTweakStyle.StyleColorBold(button, ToggleTweakStyle.GreenButton, Color.white);
+            // Icon in front of the word; the word ("Update x.y.z") stays as the label after it.
+            ToggleTweakUi.WithLucide(button, "download", button.text);
             return button;
+        }
+
+        // Puts the button directly left of the header's "?" (guide) button, so it reads "Update x.y.z  ?  Report".
+        // A header without the "?" button gets it at the end.
+        internal static void Place(VisualElement header, VisualElement button)
+        {
+            if (header == null || button == null)
+                return;
+            VisualElement help = null;
+            foreach (VisualElement child in header.Children())
+                if (child.name == ReportLink.HelpButtonName)
+                {
+                    help = child;
+                    break;
+                }
+            if (help == null)
+                header.Add(button);
+            else
+                header.Insert(header.IndexOf(help), button);
         }
 
         // ---- Pure rules (tests) ----

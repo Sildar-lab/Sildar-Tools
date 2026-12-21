@@ -15,6 +15,8 @@ namespace Sildar.ToggleTweak.Editor
         internal const string RepoUrl = "https://github.com/Sildar-lab/Sildar-Tools";
         internal const string Template = "bug.yml";
         internal const string SdkPackage = "com.vrchat.avatars";
+        // Element name of the "?" button: the Update button (ToolUpdateButton.Place) goes directly left of it.
+        internal const string HelpButtonName = "tool-help-button";
 
         // What a click does with the link (a click test swaps it to read the link without opening a page).
         internal static Action<string> OpenUrl = Application.OpenURL;
@@ -27,7 +29,7 @@ namespace Sildar.ToggleTweak.Editor
                 "Open this tool's guide on GitHub (for your installed version).",
                 () => OpenUrl(HelpUrl(toolName, toolVersion)),
                 6f);
-            help.name = "tool-help-button";
+            help.name = HelpButtonName;
             header.Add(help);
             Button button = ToggleTweakUi.MakeSmallButton("Report",
                 "Open a bug report on GitHub with the tool and Unity versions filled in.",

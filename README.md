@@ -98,13 +98,13 @@ You need a Unity 2022.3 VRChat avatar project with the VRChat Avatars SDK 3.10 o
 
 1. In Unity, open **Window > Package Manager**.
 2. Click **+** at the top left, then **Add package from git URL...**
-3. Paste this line and click **Add**:
+3. Paste this line and click **Add**. It always installs the **latest update**:
 
    ```
-   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.2
+   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.3
    ```
 
-   The part after `#` is the version tag. Use the newest tag from the [Releases](https://github.com/Sildar-lab/Sildar-Tools/releases) page.
+   Release notes and the PDF guides of the latest update are on the [latest release](https://github.com/Sildar-lab/Sildar-Tools/releases/latest) page.
 
 4. Open the tools from **Tools > Sildar**.
 
