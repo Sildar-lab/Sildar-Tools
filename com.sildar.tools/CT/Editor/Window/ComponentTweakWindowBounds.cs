@@ -49,8 +49,7 @@ namespace Sildar.ComponentTweak.Editor
         private VisualElement BuildBoundsBox()
         {
             Label title;
-            VisualElement box = ToggleTweakUi.MakeSettingsSection("Skinned Mesh Renderer", "Every Skinned Mesh Renderer of the avatar (click a name to select it). Quick setup for all of them: " +
-                "Anchor Override and Set all Bounds (Bounds: the box Unity and VRChat use to decide when the mesh is on screen).", out title);
+            VisualElement box = ToggleTweakUi.MakeSettingsSection("Skinned Mesh Renderer", null, out title);
             List<BoundsMesh> meshes = BoundsMeshes();
             title.tooltip = CleanFinder.Count(meshes.Count, "skinned mesh", "skinned meshes");
             // The card starts folded on the first open of an editor session (audit C7); the user's fold counts after that.
@@ -81,12 +80,12 @@ namespace Sildar.ComponentTweak.Editor
             // The title does not grow: the two buttons follow it; the rest of the bar still folds the list on a click.
             title.style.flexGrow = 0;
             Button anchor = ToggleTweakUi.MakeSmallButton("Anchor Override",
-                "Set the Anchor Override of every Mesh Renderer and Skinned Mesh Renderer (add-ons too) to the Hips bone. Ctrl+Z undoes it.",
+                "Sets the Anchor Override of every mesh renderer to the Hips bone, add-ons too.",
                 AnchorOverrideToHips, 8f);
             anchor.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
             bar.Add(anchor);
             Button setAll = ToggleTweakUi.MakeSmallButton("Set all Bounds",
-                "Give every skinned mesh (add-ons too) Bounds Center (0, 0, 0) and Extent (1, 1, 1). Ctrl+Z undoes it.",
+                "Bounds Center (0, 0, 0) and Extent (1, 1, 1) for every skinned mesh, add-ons too.",
                 () => SetAllBounds(meshes), 4f);
             setAll.SetEnabled(meshes.Count > 0 && !EditorApplication.isPlayingOrWillChangePlaymode);
             bar.Add(setAll);
@@ -171,9 +170,9 @@ namespace Sildar.ComponentTweak.Editor
             name.style.paddingBottom = 1;
             name.style.borderBottomWidth = 1;
             name.style.borderBottomColor = CtStyle.RowLine;
-            name.tooltip = Sildar.ToggleTweak.Editor.AvatarDescriptorUtility.PathOf(smr.transform, avatarRoot.transform) + "\nRoot bone: " +
-                           (smr.rootBone != null ? smr.rootBone.name : "(none: its own object)") +
-                           "\nBounds: Center " + Vec(b.center) + ", Extent " + Vec(b.extents) + "\n(click to select)";
+            name.tooltip = Sildar.ToggleTweak.Editor.AvatarDescriptorUtility.PathOf(smr.transform, avatarRoot.transform) +
+                "\nRoot bone: " + (smr.rootBone != null ? smr.rootBone.name : "(none: its own object)") +
+                "\nBounds: Center " + Vec(b.center) + ", Extent " + Vec(b.extents);
             name.RegisterCallback<ClickEvent>(evt => ShowObject(smr.gameObject));
             return name;
         }

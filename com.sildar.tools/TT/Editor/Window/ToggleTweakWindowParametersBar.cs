@@ -6,7 +6,7 @@ using VRC.SDK3.Avatars.ScriptableObjects;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // The top of the Parameters tab's one card: the title with the sync bits (now / after Apply All), the bar with one part per
+    // The top of the Parameters tab's one card: the title with the sync bits (now / after Apply all), the bar with one part per
     // owner, one row with the owner chips (hide or show that owner's rows) and the search, sort and Group by menu, and the
     // "not used" line with Unsync unused.
     public partial class ToggleTweakWindow
@@ -23,7 +23,7 @@ namespace Sildar.ToggleTweak.Editor
             }
         }
 
-        // The one card of the tab, top part: "Parameters (94) · 143 / 256 bits (150 after Apply All)", the bar with one colored
+        // The one card of the tab, top part: "Parameters (94) · 143 / 256 bits (150 after Apply all)", the bar with one colored
         // part per owner, the owner chips on the search / sort / group row, then the read-only and "not used" lines. The caller
         // adds the bulk bar, the column header and the list under it.
         private VisualElement BuildParameterCard(List<ParameterRow> rows)
@@ -33,7 +33,7 @@ namespace Sildar.ToggleTweak.Editor
             int after = ParameterRows.TotalAfter(rows);
             bool over = now > max || after > max;
 
-            paramBudgetText = " · " + now + " / " + max + " bits" + (after != now ? " (" + after + " after Apply All)" : "");
+            paramBudgetText = " · " + now + " / " + max + " bits" + (after != now ? " (" + after + " after Apply all)" : "");
             string tip = "Every expression parameter of the avatar. " + (over
                 ? (HasVrcFury() ? "Over the VRChat limit. VRCFury may compress it at upload." : "Over the VRChat limit of " + max + " bits.")
                 : "Sync memory used: the limit is " + max + " bits.");
@@ -114,10 +114,10 @@ namespace Sildar.ToggleTweak.Editor
                 ToggleTweakUi.Flex(note, 1, 1);
                 line.Add(note);
                 if (hinted.Count > 0)
-                    line.Add(ToggleTweakUi.MakeSmallButton("Unsync unused (" + hinted.Count + ")", "Stop syncing the parameters that no layer or menu uses.", UnsyncAllHinted, 8f));
+                    line.Add(ToggleTweakUi.MakeSmallButton("Unsync unused (" + hinted.Count + ")", null, UnsyncAllHinted, 8f));
                 if (removable.Count > 0)
                 {
-                    line.Add(ToggleTweakUi.MakeRedTrashButton("Remove unused (" + removable.Count + ")", "Remove the parameters that no layer or menu control uses.", RemoveUnusedParameters, 4f));
+                    line.Add(ToggleTweakUi.MakeRedTrashButton("Remove unused (" + removable.Count + ")", RemoveUnusedParameters, 4f));
                 }
                 box.Add(line);
             }
@@ -155,7 +155,7 @@ namespace Sildar.ToggleTweak.Editor
                 out unusedCount,
                 toolbar =>
                 {
-                    Toggle group = ToggleTweakUi.MakeLabeledCheck("Group by menu", paramGroupByMenu, "Show the rows under the menu that uses them.");
+                    Toggle group = ToggleTweakUi.MakeLabeledCheck("Group by menu", paramGroupByMenu, null);
                     group.style.marginLeft = 6;
                     group.RegisterValueChangedCallback(evt =>
                     {

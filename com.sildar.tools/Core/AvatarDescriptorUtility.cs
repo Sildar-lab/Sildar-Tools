@@ -4,11 +4,11 @@ using VRC.SDK3.Avatars.Components;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // Avatar lookup shared by TT and CT: the Detect Avatar button (DetectAvatar), the avatar root of a selection
+    // Avatar lookup shared by TT and CT: the Detect avatar button (DetectAvatar), the avatar root of a selection
     // (FindAvatarRoot), the VRCAvatarDescriptor, the avatars in the open scenes and the FX controller (GetFxController).
     internal static class AvatarDescriptorUtility
     {
-        // The Detect Avatar button of both windows:
+        // The Detect avatar button of both windows:
         // 1. The avatar (or a child of it) that is selected in the Hierarchy.
         // 2. If nothing useful is selected: the active avatars in the open scenes. One is used; several: a menu to pick one.
         // setStatus gets the window's status text; noAvatarText is the text when the scenes have no avatar at all.
@@ -48,7 +48,7 @@ namespace Sildar.ToggleTweak.Editor
                 return;
             }
             setStatus(anyAvatar
-                ? "No active avatar found. Turn on the avatar or select it in the Hierarchy, then click Detect Avatar."
+                ? "No active avatar found. Turn on the avatar or select it in the Hierarchy, then click Detect avatar."
                 : noAvatarText);
         }
 

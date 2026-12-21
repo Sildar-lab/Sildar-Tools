@@ -37,7 +37,6 @@ namespace Sildar.ToggleTweak.Editor
                 objectType = typeof(GameObject), allowSceneObjects = true,
                 value = GameObjectToggleBuilder.ResolveTarget(avatarRoot, action.targetPath)
             };
-            target.tooltip = "The object to move, rotate or scale (for example a bone).";
             SizeFlexible(target);
             RelaxMinWidth(target);
             target.style.minWidth = TargetMinWidth;
@@ -88,7 +87,7 @@ namespace Sildar.ToggleTweak.Editor
         private VisualElement MakeTransformField(ToggleConfiguration toggle, ToggleAction action, bool on)
         {
             return MakeXyzFields(on ? "On" : "Off", action.GetVector(on),
-                on ? "The value when the toggle is on." : "The value when the toggle is off (normally the object's own value).",
+                null,
                 value => EditToggle(toggle, "Toggle Tweak: Change Transform Value", () =>
                 {
                     if (on)
@@ -190,12 +189,11 @@ namespace Sildar.ToggleTweak.Editor
             foreach (EditClipButton clip in clips)
             {
                 AnimationClip captured = clip.clip;
-                row.Add(MakeSmallButton(clip.label, "Open '" + captured.name + "' in the Animation window.", () => OpenClipInAnimationWindow(captured)));
+                row.Add(MakeSmallButton(clip.label, null, () => OpenClipInAnimationWindow(captured)));
                 // A Radial's middle step can be removed (the slider then blends straight from Off to On there).
                 RadialStep step = clip.step;
                 if (step != null)
-                    row.Add(MakeSmallRemoveButton("Remove this middle step. Off and On stay; the clip file stays.",
-                        () => EditToggle(toggle, "Toggle Tweak: Remove Radial Step", () => toggle.radialSteps.Remove(step)), 0f, 4f));
+                    row.Add(MakeSmallRemoveButton(() => EditToggle(toggle, "Toggle Tweak: Remove Radial Step", () => toggle.radialSteps.Remove(step)), 0f, 4f));
             }
             return row;
         }

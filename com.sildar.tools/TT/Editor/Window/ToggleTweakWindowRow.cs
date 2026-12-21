@@ -78,7 +78,7 @@ namespace Sildar.ToggleTweak.Editor
         private Button MakeAdvancedButton(string key)
         {
             Button button = null;
-            button = MakeSmallButton("Advanced", "Show or hide the advanced settings of this card.",
+            button = MakeSmallButton("Advanced", null,
                 () => ToggleAdvancedView(button, key), 12f);
             button.name = AdvancedButtonName;
             button.style.color = Color.white; // the button is dark in both themes

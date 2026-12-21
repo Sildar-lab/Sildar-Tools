@@ -57,7 +57,7 @@ namespace Sildar.TextureExtractor
                     else if (e.button == 0 || e.button == 1)
                     {
                         bool remove = e.button == 1;
-                        if (_tool == Tool.Brush) { BeginStroke(remove); Dab(e.mousePosition, r); }
+                        if (_tool == Tool.Brush) StartStroke(e.mousePosition, r, remove);
                         else { _boxing = true; _boxRemove = remove; _dragStart = _dragNow = e.mousePosition; }
                         GUIUtility.hotControl = id;
                         e.Use();
@@ -75,7 +75,7 @@ namespace Sildar.TextureExtractor
                     }
                     else if (_stroking)
                     {
-                        Dab(e.mousePosition, r);
+                        StrokeTo(e.mousePosition, r);
                         e.Use();
                         _canvas.MarkDirtyRepaint();
                     }
@@ -177,6 +177,21 @@ namespace Sildar.TextureExtractor
         }
 
         // ---- the brush: one Undo step per stroke, the kept copy in SessionState written once at the end ----
+
+        // A brush stroke: the first dab, then dabs along the way to every new mouse position (a fast drag leaves no gaps).
+        internal void StartStroke(Vector2 screen, Rect r, bool remove)
+        {
+            BeginStroke(remove);
+            _lastDab = screen;
+            Dab(screen, r);
+        }
+
+        internal void StrokeTo(Vector2 screen, Rect r)
+        {
+            // A quarter of the radius: a soft brush shows no scallops.
+            foreach (Vector2 p in MaskVertexPaint.StrokePoints(_lastDab, screen, Mathf.Max(2f, _brushPx * 0.25f))) Dab(p, r);
+            _lastDab = screen;
+        }
 
         private void BeginStroke(bool remove)
         {

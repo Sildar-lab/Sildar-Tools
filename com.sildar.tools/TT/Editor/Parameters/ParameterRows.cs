@@ -5,7 +5,7 @@ using VRC.SDK3.Avatars.ScriptableObjects;
 namespace Sildar.ToggleTweak.Editor
 {
     // One row of the Parameters tab: an expression parameter (or a card whose parameter is not on the avatar yet) with its
-    // owner, type, default, Saved, Synced and sync cost now / after Apply All. The cost uses the builder's own widths
+    // owner, type, default, Saved, Synced and sync cost now / after Apply all. The cost uses the builder's own widths
     // (SyncCostOf, custom bit widths), so the rows add up to EstimateBudget.
     internal sealed class ParameterRow
     {

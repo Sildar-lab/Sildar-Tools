@@ -112,7 +112,6 @@ namespace Sildar.ComponentTweak.Editor
                     CleanFinder.Count(p.checks, "check", "checks"), allSuggestions.FindAll(f => f.pb == p.component).Count)));
             var picker = new PopupField<string>("PhysBone", labels, withColliders.IndexOf(chosen));
             ShowEntryOnly(picker);
-            picker.tooltip = "PhysBones that use colliders, most collision checks first. An add-on's PhysBones are in its own submenu.";
             picker.style.marginTop = 4;
             picker.RegisterValueChangedCallback(evt =>
             {
@@ -180,7 +179,7 @@ namespace Sildar.ComponentTweak.Editor
             {
                 helperDropFor = null;
                 FillCollidersBody();
-            }, "Keep every collider in this PhysBone's list.", () =>
+            }, () =>
             {
                 helperDrop.Clear();
                 FillCollidersBody();
@@ -188,7 +187,7 @@ namespace Sildar.ComponentTweak.Editor
             // The shared Preview button (play / stop icon, green when on), like TT's Preview buttons.
             Button preview = ToggleTweakUi.MakePreviewButton();
             preview.style.marginLeft = 4;
-            preview.tooltip = "Show in the Scene view: reach yellow, kept green, dropped red.";
+            preview.tooltip = "Reach yellow, kept green, dropped red.";
             preview.clicked += () =>
             {
                 helperShowScene = !helperShowScene;
@@ -198,8 +197,7 @@ namespace Sildar.ComponentTweak.Editor
             ToggleTweakUi.StylePreviewButton(preview, helperShowScene);
             buttons.Add(preview);
             Button remove = ToggleTweakUi.MakeRedTrashButton("Remove " + helperDrop.Count + " from the list",
-                blocked ?? "Remove the unchecked colliders from this PhysBone's list. The colliders stay.",
-                () => ApplyColliderHelper(chosen), 4f);
+                () => ApplyColliderHelper(chosen), 4f, whyGreyed: blocked);
             remove.SetEnabled(helperDrop.Count > 0 && blocked == null && !EditorApplication.isPlayingOrWillChangePlaymode);
             buttons.Add(remove);
             // Left / right twin (Skirt_L <-> Skirt_R): open it with the mirrored choices, to check and remove there too.
@@ -244,12 +242,10 @@ namespace Sildar.ComponentTweak.Editor
             name.tooltip = row.info.objectPath + (row.suggestDrop ? "\n* Suggested to drop." : "");
             name.RegisterCallback<ClickEvent>(evt => ShowObject(c));
             // Pick list (STYLE.md): box, dot, name.
-            ToggleTweakUi.PickRow pick = MakeNamedPickRow(0, !dropped, ToggleTweakUi.MakeStatusDot(dropped ? ToggleTweakStyle.Red : ToggleTweakStyle.Green,
-                dropped ? "Dropped from the list." : "Kept in the list."), name, "collider");
+            ToggleTweakUi.PickRow pick = MakeNamedPickRow(0, !dropped, ToggleTweakUi.MakeStatusDot(dropped ? ToggleTweakStyle.Red : ToggleTweakStyle.Green), name, "collider");
             VisualElement line = pick.Root;
             line.style.marginLeft = ToggleTweakUi.ActionIndent; // where this list starts; the level gives the indent
             Toggle keep = pick.Box;
-            keep.tooltip = "Checked = keep. Unchecked = drop.";
             keep.RegisterValueChangedCallback(evt =>
             {
                 if (evt.newValue) helperDrop.Remove(c);
@@ -277,7 +273,6 @@ namespace Sildar.ComponentTweak.Editor
             checks.style.flexShrink = 0;
             checks.style.marginLeft = 6;
             checks.style.marginRight = 4;
-            checks.tooltip = "Collision checks this collider costs in this PhysBone.";
             line.Add(checks);
         }
 
@@ -347,7 +342,6 @@ namespace Sildar.ComponentTweak.Editor
             }
             var picker = new PopupField<string>("Collider", labels, used.IndexOf(chosen));
             ShowEntryOnly(picker);
-            picker.tooltip = "Colliders that PhysBones use, most collision checks first. An add-on's colliders are in its own submenu.";
             picker.style.marginTop = 4;
             picker.RegisterValueChangedCallback(evt =>
             {
@@ -399,12 +393,11 @@ namespace Sildar.ComponentTweak.Editor
                 name.tooltip = pb.bonePath + (row.suggestDrop ? "\n* Suggested to drop." : "");
                 name.RegisterCallback<ClickEvent>(evt => ShowObject(pb.component));
                 // Pick list (STYLE.md): box, dot, name.
-                ToggleTweakUi.PickRow pick = MakeNamedPickRow(0, !dropped, ToggleTweakUi.MakeStatusDot(dropped ? ToggleTweakStyle.Red : ToggleTweakStyle.Green,
-                    dropped ? "Dropped from this list." : "Kept in this list."), name, "bone");
+                ToggleTweakUi.PickRow pick = MakeNamedPickRow(0, !dropped, ToggleTweakUi.MakeStatusDot(dropped ? ToggleTweakStyle.Red : ToggleTweakStyle.Green), name, "bone");
                 VisualElement line = pick.Root;
                 line.style.marginLeft = ToggleTweakUi.ActionIndent; // where this list starts; the level gives the indent
                 Toggle keep = pick.Box;
-                keep.tooltip = blocked ?? "Checked = stays in this PhysBone's list.";
+                keep.tooltip = blocked ?? "";
                 keep.SetEnabled(blocked == null);
                 keep.RegisterValueChangedCallback(evt =>
                 {
@@ -424,14 +417,13 @@ namespace Sildar.ComponentTweak.Editor
             {
                 usersDropFor = null;
                 FillCollidersBody();
-            }, "Keep this collider in every PhysBone's list.", () =>
+            }, () =>
             {
                 usersDrop.Clear();
                 FillCollidersBody();
             });
             Button remove = ToggleTweakUi.MakeRedTrashButton("Remove from " + CleanFinder.Count(usersDrop.Count, "list", "lists") +
                 (saved > 0 ? " (-" + CleanFinder.Count(saved, "check", "checks") + ")" : ""),
-                "Remove " + chosen.DisplayName + " from the unchecked PhysBones' lists. The collider stays.",
                 () => ApplyColliderUsers(chosen, rows), 4f);
             remove.SetEnabled(usersDrop.Count > 0 && !EditorApplication.isPlayingOrWillChangePlaymode);
             buttons.Add(remove);

@@ -122,7 +122,7 @@ namespace Sildar.ToggleTweak.Editor
                 rootChildren.Add(BuildAnimItem(item, filterOn));
 
             listArea.Add(root);
-            UpdateApplyAllDot(); // like the Tree Menu tab: Apply All here must update "n not applied" in the action bar
+            UpdateApplyAllDot(); // like the Tree Menu tab: Apply all here must update "n not applied" in the action bar
 
             if (savedScroll.y > 0f)
                 RestoreListScroll(listArea, savedScroll);
@@ -170,7 +170,6 @@ namespace Sildar.ToggleTweak.Editor
             label.style.flexShrink = 0;
             label.style.marginLeft = 4;
             label.style.marginRight = 2;
-            label.tooltip = "All clips of this menu and its sub-menus.";
             return label;
         }
 
@@ -194,7 +193,8 @@ namespace Sildar.ToggleTweak.Editor
             }));
 
             string groupName = string.IsNullOrEmpty(captured.groupName) ? "(no name)" : captured.groupName;
-            Label name = MakeTreeName(groupName, true, groupName, () => { });
+            Label name = MakeTreeName(groupName, true,
+                groupName + (animOrangeGroups.Contains(captured.Id) ? "\nA toggle inside needs attention." : ""), () => { });
             header.Add(name);
 
             int count;
@@ -252,12 +252,14 @@ namespace Sildar.ToggleTweak.Editor
             }
             else
             {
-                row.Add(MakeAnimStaticBadge("P", "P = Preset\nOne menu Button that sets several toggles at once.", PresetBadgeColor));
+                row.Add(MakeAnimStaticBadge("P", "Preset: one menu button that sets several toggles.", PresetBadgeColor));
                 displayName = preset.presetName;
             }
             if (string.IsNullOrEmpty(displayName))
                 displayName = "(no name)";
-            row.Add(MakeTreeName(displayName, false, displayName, () => { }));
+            // Orange: the name says why (the dot has no tooltip, STYLE.md).
+            string why = toggle != null && AnimStateOf(toggle).Orange ? "\n" + AnimStateOf(toggle).tooltip : "";
+            row.Add(MakeTreeName(displayName, false, displayName + why, () => { }));
 
             // A toggle: the clip count, Add clip, Go to toggle and the dot sit at the right edge. A preset: its info text
             // follows the name (it is long and shrinks), then the spacer.
@@ -289,11 +291,11 @@ namespace Sildar.ToggleTweak.Editor
             if (toggle != null)
             {
                 ToggleConfiguration dropCard = toggle;
-                row.Add(MakeAnimButton("Add clip...", "Read an existing animation clip into this toggle's rows.", () => OpenAddClipDialog(dropCard, null, null)));
+                row.Add(MakeAnimButton("Add clip...", null, () => OpenAddClipDialog(dropCard, null, null)));
                 RegisterAnimClipDrop(row, dropCard, null);
             }
             row.Add(MakeAnimButton(toggle != null ? "Go to toggle" : "Go to preset",
-                toggle != null ? "Show this toggle in the Menus tab." : "Show this preset in the Menus tab.", () => JumpFromTree(id, groupId)));
+                null, () => JumpFromTree(id, groupId)));
             AddAnimItemDot(row, item);
             wrap.Add(row);
 
@@ -431,7 +433,7 @@ namespace Sildar.ToggleTweak.Editor
 
             string fileName = missing ? "(missing)" : AnimInfoOf(clip).fileName;
             var file = new Label(fileName);
-            file.tooltip = missing ? "The clip is missing." : AssetDatabase.GetAssetPath(clip);
+            file.tooltip = missing ? "" : AssetDatabase.GetAssetPath(clip);
             // The file name does not grow; a spacer after it pushes the size line, Open / Show and the dot to the right edge.
             ToggleTweakUi.Flex(file, 0, 1);
             file.style.minWidth = 0;
@@ -445,8 +447,7 @@ namespace Sildar.ToggleTweak.Editor
             {
                 AnimClipInfo info = AnimInfoOf(clip);
                 var size = new Label(info.curves + (info.curves == 1 ? " curve, " : " curves, ") + info.timeText);
-                size.tooltip = "Curves in the clip and its length (seconds:frames) at " +
-                               clip.frameRate.ToString("0.##") + " fps.";
+                size.tooltip = "Length is seconds:frames.";
                 size.style.fontSize = 10;
                 size.style.color = ToggleTweakStyle.Grey;
                 size.style.flexShrink = 0;
@@ -455,12 +456,11 @@ namespace Sildar.ToggleTweak.Editor
                 line.Add(size);
             }
 
-            Button open = MakeAnimButton("Open", "Open the clip in Unity's Animation window on the avatar: scrub the time line to see it.\n" +
-                "Toggle Tweak puts a temporary controller on the avatar's Animator while it is open (never saved; removed on a tab change, save or Play mode).", () => OpenClipInAnimationWindow(clip));
+            Button open = MakeAnimButton("Open", "Opens Unity's Animation window. The avatar's Animator gets a temporary controller while it is open.", () => OpenClipInAnimationWindow(clip));
             open.SetEnabled(!missing);
             line.Add(open);
 
-            Button show = MakeAnimButton("Show", "Show the clip in the Project window.", () =>
+            Button show = MakeAnimButton("Show", null, () =>
             {
                 EditorUtility.FocusProjectWindow();
                 AssetShow.Show(clip);
@@ -469,7 +469,7 @@ namespace Sildar.ToggleTweak.Editor
             line.Add(show);
             // The status dot (when there is one) stays at the right edge so the dots line up (ADR 2026-11-23).
             VisualElement dotEnd = ToggleTweakUi.MakeRowEnd();
-            AddAnimClipDot(dotEnd, clipRow);
+            AddAnimClipDot(dotEnd, clipRow, file);
             if (dotEnd.childCount > 0)
                 line.Add(dotEnd);
             box.Add(line);
@@ -486,13 +486,13 @@ namespace Sildar.ToggleTweak.Editor
             switch (kind)
             {
                 case ToggleParameterKind.Slider:
-                    return MakeAnimStaticBadge("F", "F = Float (radial)\nA Radial from 0 to 1 (Radial Puppet control).", FloatBadgeColor);
+                    return MakeAnimStaticBadge("F", "Radial (Float): 0 to 1.", FloatBadgeColor);
                 case ToggleParameterKind.Puppet:
-                    return MakeAnimStaticBadge("F", "F = Float (puppet)\nA 2-axis or 4-axis puppet control.", FloatBadgeColor);
+                    return MakeAnimStaticBadge("F", "Puppet (Float): 2 or 4 axes.", FloatBadgeColor);
                 case ToggleParameterKind.ChoiceCard:
-                    return MakeAnimStaticBadge("I", "I = Int (Choice card)\nSeveral options of one Int parameter. One option is On at a time.", IntBadgeColor);
+                    return MakeAnimStaticBadge("I", "Choice (Int): several options, one on at a time.", IntBadgeColor);
                 default:
-                    return MakeAnimStaticBadge("B", "B = Bool (toggle)\nOn or off.", BoolBadgeColor);
+                    return MakeAnimStaticBadge("B", "Toggle (Bool): on or off.", BoolBadgeColor);
             }
         }
 

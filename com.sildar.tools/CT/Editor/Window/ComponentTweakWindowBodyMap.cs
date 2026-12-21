@@ -101,7 +101,6 @@ namespace Sildar.ComponentTweak.Editor
                         ToggleTweakUi.MakeLabel(BodyZones.Label(extra)));
                     check.Dot.style.display = DisplayStyle.None;
                     check.Root.style.marginTop = 1;
-                    check.Root.tooltip = "Show '" + BodyZones.Label(extra) + "' as its own part.";
                     check.Box.RegisterValueChangedCallback(evt =>
                     {
                         bodyMapHiddenExtras.Remove(captured);
@@ -145,7 +144,7 @@ namespace Sildar.ComponentTweak.Editor
             text.style.flexShrink = 1;
             text.tooltip = "Click a part again to take it out.";
             line.Add(text);
-            Button clear = ToggleTweakUi.MakeSmallButton("x", "Show every row again.", () =>
+            Button clear = ToggleTweakUi.MakeSmallButton("x", null, () =>
             {
                 partFilter.Clear();
                 FillScanBody();
@@ -159,8 +158,7 @@ namespace Sildar.ComponentTweak.Editor
         private VisualElement MakePartChip(string kind, int count)
         {
             bool on = partFilter.Contains(kind);
-            Button chip = ToggleTweakUi.MakeSmallButton(kind + "  " + count, (on ? "Take '" : "Show only '") + kind + "' rows" + (on ? " out of the filter." : "."),
-                () => TogglePartFilter(kind), 0f);
+            Button chip = ToggleTweakUi.MakeSmallButton(kind + "  " + count, null, () => TogglePartFilter(kind), 0f);
             chip.style.marginTop = 2;
             chip.style.alignSelf = Align.FlexStart;
             if (on)

@@ -11,10 +11,10 @@ namespace Sildar.ComponentTweak.Editor
     public partial class ComponentTweakWindow
     {
         // "Use suggestions" and "Keep all" of Balance (By PhysBone and By collider).
-        private static void AddUseSuggestionsKeepAll(VisualElement into, string useTip, Action onUse, string keepTip, Action onKeep)
+        private static void AddUseSuggestionsKeepAll(VisualElement into, string useTip, Action onUse, Action onKeep)
         {
             into.Add(ToggleTweakUi.MakeSmallButton("Use suggestions", useTip, onUse));
-            into.Add(ToggleTweakUi.MakeSmallButton("Keep all", keepTip, onKeep));
+            into.Add(ToggleTweakUi.MakeSmallButton("Keep all", null, onKeep));
         }
 
         // Pick list indents of CT (STYLE.md "Pick lists"), all from the shared pick row numbers. One section bar

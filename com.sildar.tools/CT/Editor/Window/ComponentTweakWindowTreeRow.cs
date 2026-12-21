@@ -79,7 +79,6 @@ namespace Sildar.ComponentTweak.Editor
             refs.headerBox.style.paddingBottom = 0;
             refs.chevron = MakeFoldGlyph(true);
             refs.headerTick = ToggleTweakUi.MakePickBox(false);
-            refs.headerTick.tooltip = "Check every row of this section (uncheck when all are checked).";
             // A click on [ ] or [-] sends true (all on), on [x] false (ToggleTweakUi.OnGroupBox).
             ToggleTweakUi.OnGroupBox(refs.headerTick, on =>
             {
@@ -115,8 +114,7 @@ namespace Sildar.ComponentTweak.Editor
             refs.headerEdit.style.flexShrink = 0;
             refs.headerEdit.style.marginLeft = 4;
             refs.headerEdit.style.marginRight = 2;
-            refs.headerEdit.tooltip = "Edit this add-on: Clean, Set and Add Body Colliders may change its PhysBones and colliders (prefab overrides only).\n"
-                + "Off (default): read only. Saved by add-on name: renaming the object turns it off.";
+            refs.headerEdit.tooltip = "Lets Clean, Set and Add Body Colliders change this add-on (prefab overrides only). Renaming the object turns it off.";
             refs.headerEdit.RegisterValueChangedCallback(evt =>
             {
                 if (refs.item != null && refs.item.addonKey != null)
@@ -152,7 +150,7 @@ namespace Sildar.ComponentTweak.Editor
         // The name is a link: a click pings the object in the Hierarchy.
         private void BuildTreeDataPart(VisualElement row, TreeRowRefs refs)
         {
-            refs.dot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Grey, "");   // The Organize state: green = Move moves it, blue = done, orange = blocked (the tooltip says why).
+            refs.dot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Grey);   // The Organize state: green = Organize moves it, blue = done, orange = blocked (the name's tooltip says why).
             refs.name = ToggleTweakUi.MakeLabel("", null, null, false, 1f, 40f);
             refs.name.style.flexGrow = 1;
             refs.name.style.overflow = Overflow.Hidden;
@@ -175,7 +173,6 @@ namespace Sildar.ComponentTweak.Editor
             });
 
             refs.tick = refs.pick.Box;
-            refs.tick.tooltip = "Check to edit with the other checked rows.";
             refs.tick.RegisterValueChangedCallback(evt =>
             {
                 if (refs.item != null)
@@ -403,12 +400,16 @@ namespace Sildar.ComponentTweak.Editor
             refs.tick.SetValueWithoutNotify(components.Count > 0 && on == components.Count);
             // After the value: setting a value can clear the mixed look.
             refs.tick.showMixedValue = on > 0 && on < components.Count;
-            BindDot(refs, WorseEntry(item.entry, item.entry2));
+            OrganizeEntry organize = WorseEntry(item.entry, item.entry2);
+            BindDot(refs, organize);
 
             if (item.kind == KindPbRow)
                 BindPhysBoneRow(refs, item.pb, item.entry, item.pb2);
             else
                 BindColliderRow(refs, item.col, item.col2);
+            // Why Organize leaves the row (orange dot): the dot itself has no tooltip (STYLE.md).
+            if (organize != null && !organize.regroup && organize.state == MoveState.Blocked)
+                refs.name.tooltip += "\nOrganize leaves it: " + organize.reason;
 
             bool opened = item.pairKey != null && item.pb2 == null && item.col2 == null;
             SetBadge(refs.badges[PairChipSlot], item.pairKey != null, "L/R",
@@ -452,14 +453,10 @@ namespace Sildar.ComponentTweak.Editor
             if (e == null)
             {
                 refs.dot.style.backgroundColor = ToggleTweakStyle.Grey;
-                refs.dot.tooltip = "";
                 return;
             }
             refs.dot.style.backgroundColor = e.state == MoveState.Ready || e.regroup ? ToggleTweakStyle.Green
                 : e.state == MoveState.Organized ? ToggleTweakStyle.Blue : ToggleTweakStyle.Orange;
-            refs.dot.tooltip = e.state == MoveState.Ready ? "Organize moves it to '" + e.targetName + "'."
-                : e.regroup ? e.reason
-                : e.state == MoveState.Organized ? "Organized: " + e.reason : "Organize leaves it: " + e.reason;
         }
 
         // The data asset of the open window, for the bold 'picked body part' names (the row binders are static).
@@ -534,8 +531,7 @@ namespace Sildar.ComponentTweak.Editor
             refs.group.choices = groupNames;
             refs.group.SetValueWithoutNotify(group);
             bool picked = e != null && e.picked;
-            refs.group.tooltip = picked ? "Your pick (keywords say: " + KeywordGroups.GroupOf(pb.DisplayName, projectData) + ")."
-                : "Organize group, picked by the keywords in the bone name.";
+            refs.group.tooltip = picked ? "Your pick (keywords say: " + KeywordGroups.GroupOf(pb.DisplayName, projectData) + ")." : "";
             VisualElement input = refs.group.Q(className: PopupField<string>.inputUssClassName);
             if (input != null)
                 input.style.unityFontStyleAndWeight = picked ? FontStyle.Bold : FontStyle.Normal;
@@ -574,7 +570,7 @@ namespace Sildar.ComponentTweak.Editor
 
             Label[] b = refs.badges;
             var ttUsers = c2 == null ? c.ttUsers : c.ttUsers.Union(c2.ttUsers).ToList();
-            SetBadge(b[0], ColUnused(c, c2), "Unused", c2 != null ? "No PhysBone uses one side or both." : "No PhysBone uses this collider.",
+            SetBadge(b[0], ColUnused(c, c2), "Unused", c2 != null ? "No PhysBone uses one side or both." : null,
                 ToggleTweakStyle.Yellow, 46f, ToggleTweakStyle.DarkText);
             SetBadge(b[1], ColTT(c, c2), "TT", "Used by TT toggle: " + JoinNames(ttUsers), ToggleTweakStyle.Orange, 20f);
             SetBadge(b[2], ColAddon(c, c2), "Add-on", AddonTip(c.addonLabel, c.addonEdit, c2 != null ? c2.addonLabel : null, c2 != null && c2.addonEdit),

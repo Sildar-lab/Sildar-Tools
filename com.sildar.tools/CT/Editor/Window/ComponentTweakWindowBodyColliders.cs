@@ -101,7 +101,7 @@ namespace Sildar.ComponentTweak.Editor
             body.Add(meshRow);
 
             // Row 2: Same left and right. (The global Size slider is gone, dcain 2026-11-16: each part has its own Size
-            // in Edit Mode. Rescan in the header measures again.)
+            // in Edit mode. Rescan in the header measures again.)
             VisualElement row = MakeBodySameRow();
             body.Add(row);
 
@@ -150,9 +150,8 @@ namespace Sildar.ComponentTweak.Editor
             Label meshValue = ToggleTweakUi.MakeLabel((bodyMeshes.Count == 0 ? "Auto: " : "") + BodyMeshText(), null, FontStyle.Bold);
             meshValue.style.flexShrink = 1;
             meshValue.style.whiteSpace = WhiteSpace.Normal;
-            meshValue.tooltip = "The meshes measured. Auto picks the body mesh and the face.";
             meshRow.Add(meshValue);
-            Button choose = ToggleTweakUi.MakeSmallButton("Choose...", "Pick one or more meshes to measure.", ShowBodyMeshMenu, 8f);
+            Button choose = ToggleTweakUi.MakeSmallButton("Choose...", null, ShowBodyMeshMenu, 8f);
             choose.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
             meshRow.Add(choose);
             return meshRow;
@@ -167,11 +166,11 @@ namespace Sildar.ComponentTweak.Editor
             partsBar.style.flexWrap = Wrap.Wrap;
             partsBar.style.marginTop = 4;
             Button auto = ToggleTweakUi.MakeSmallButton("Reachable parts",
-                "Check only the parts a PhysBone can reach. Those PhysBones get the new collider.", AutoBodyParts, 0f);
+                "Checks only the parts a PhysBone can reach.", AutoBodyParts, 0f);
             auto.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
             partsBar.Add(auto);
             Button preview = ToggleTweakUi.MakePreviewButton();
-            preview.tooltip = "Show in the Scene view: new green, replaced red, kept grey.";
+            preview.tooltip = "New green, replaced red, kept grey.";
             preview.style.marginLeft = 8;
             preview.clicked += () =>
             {
@@ -188,8 +187,8 @@ namespace Sildar.ComponentTweak.Editor
             bool listsOnly = toChange > 0 && change.TrueForAll(fp => BodyColliderPlanner.Existing(bodyPlan, replaced, fp) != null);
             Button makeButton = ToggleTweakUi.MakeSmallButton(toChange == 0 && make.Count > 0 ? "Up to date"
                     : (listsOnly ? "Update " : "Make ") + CleanFinder.Count(toChange, "collider", "colliders"),
-                MakeButtonTip(toChange, make.Count, listsOnly, EditorApplication.isPlayingOrWillChangePlaymode), MakeBodyColliders, 4f);
-            ToggleTweakStyle.StyleColorBold(makeButton, ToggleTweakStyle.Red, Color.white);
+                MakeButtonTip(toChange, make.Count, listsOnly, EditorApplication.isPlayingOrWillChangePlaymode, replaced.Count > 0), MakeBodyColliders, 4f);
+            ToggleTweakUi.StyleApplyButton(makeButton);
             makeButton.SetEnabled(toChange > 0 && !EditorApplication.isPlayingOrWillChangePlaymode);
             partsBar.Add(makeButton);
             return partsBar;
@@ -203,7 +202,7 @@ namespace Sildar.ComponentTweak.Editor
             row.style.alignItems = Align.Center;
             row.style.flexWrap = Wrap.Wrap;
             row.style.marginTop = 2;
-            Toggle same = ToggleTweakUi.MakeLabeledCheck("Same left and right", bodySame, "Left and right get the same size.");
+            Toggle same = ToggleTweakUi.MakeLabeledCheck("Same left and right", bodySame);
             same.style.marginLeft = 0;
             same.RegisterValueChangedCallback(evt =>
             {
@@ -215,7 +214,7 @@ namespace Sildar.ComponentTweak.Editor
             if (bodyFit != null && bodyFit.shrinkOn)
             {
                 Toggle noShrink = ToggleTweakUi.MakeLabeledCheck("Ignore shrink blendshapes", bodyNoShrink,
-                    "Measure the body with its 'shrink' blendshapes at 0. Off: as it looks now. The avatar is not changed.");
+                    "Measures the body with its 'shrink' blendshapes at 0. The avatar is not changed.");
                 noShrink.style.marginLeft = 12;
                 noShrink.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
                 noShrink.RegisterValueChangedCallback(evt =>
@@ -304,7 +303,6 @@ namespace Sildar.ComponentTweak.Editor
             bar.Add(MakeFoldGlyph(folded));
             // Pick list (STYLE.md): fold, box, name.
             Toggle tick = ToggleTweakUi.MakePickBox(false);
-            tick.tooltip = "Check or uncheck the whole " + title.ToLowerInvariant() + ".";
             ToggleTweakUi.SetGroupBox(tick, on, total);
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 tick.SetEnabled(false);

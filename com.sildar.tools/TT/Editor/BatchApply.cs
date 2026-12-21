@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // What a batch Apply (Apply All, Apply Menu, Apply before build) is going to do: the pending cards, presets and
+    // What a batch Apply (Apply all, Apply menu, Apply before build) is going to do: the pending cards, presets and
     // menus, and the problems that stop it. Built by BatchApply.Collect. No dialog, no window.
     internal sealed class BatchPlan
     {
@@ -35,7 +35,7 @@ namespace Sildar.ToggleTweak.Editor
         public List<KeyValuePair<string, string>> menuFailures = new List<KeyValuePair<string, string>>();
         public string crashedToggle;
         public string crashMessage;
-        // The batch's Undo group: Apply All adds the rules to it (one Ctrl+Z for cards and rules).
+        // The batch's Undo group: Apply all adds the rules to it (one Ctrl+Z for cards and rules).
         public int undoGroup;
 
         public bool Crashed { get { return crashedToggle != null; } }
@@ -45,7 +45,7 @@ namespace Sildar.ToggleTweak.Editor
         }
     }
 
-    // The part of Apply All that needs no window: which cards are pending, the plan and its problems, and the apply
+    // The part of Apply all that needs no window: which cards are pending, the plan and its problems, and the apply
     // itself. The window (ToggleTweakWindowApply.cs) adds its dialogs around it; the build hook (BuildApplyCallback.cs)
     // calls it without any.
     internal static class BatchApply

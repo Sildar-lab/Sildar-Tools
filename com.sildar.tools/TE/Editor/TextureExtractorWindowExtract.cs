@@ -42,7 +42,6 @@ namespace Sildar.TextureExtractor
             ToggleTweakUi.PickRow selectAll = ToggleTweakUi.MakePickRow(0, false);
             selectAll.Root.name = "te-extract-select-all";
             selectAll.Name.text = "Select all";
-            selectAll.Box.tooltip = "Select or clear every texture of every material.";
             ToggleTweakUi.OnGroupBox(selectAll.Box, on => { SetAllSelected(on); BuildCards(); });
             _extractSelectAll = selectAll.Box;
             tab.Add(selectAll.Root);
@@ -53,7 +52,6 @@ namespace Sildar.TextureExtractor
             ToggleTweakUi.Row(sizeRow);
             sizeRow.style.marginTop = 4;
             var slider = new SliderInt("Icon size", 24, 96) { value = _previewSize };
-            slider.tooltip = "Size of the texture icons. Smaller icons show more rows.";
             ToggleTweakUi.Flex(slider, 1, 1);
             ToggleTweakUi.RelaxMinWidth(slider);
             slider.RegisterValueChangedCallback(evt =>
@@ -142,28 +140,24 @@ namespace Sildar.TextureExtractor
             ToggleTweakUi.Flex(name, 0, 1);
             name.style.minWidth = 0;
             ToggleTweakUi.Ellipsis(name, true);
-            name.tooltip = string.IsNullOrEmpty(entry.MaterialPath) ? title : entry.MaterialPath;
+            name.tooltip = (string.IsNullOrEmpty(entry.MaterialPath) ? title : entry.MaterialPath) +
+                (locked ? "\nThis material looks locked (optimized): some texture slots may be missing." : "");
             VisualElement middle = ToggleTweakUi.MakeRowMiddle(fold, name);
             header.Add(middle);
 
             Color dotColor = hasError ? ToggleTweakStyle.Red : locked ? ToggleTweakStyle.Orange : entry.Textures.Count == 0 ? TeStyle.Grey : ToggleTweakStyle.Green;
-            string dotTip = hasError ? entry.Error
-                : locked ? "This material looks locked (optimized). Some texture slots may be missing."
-                : entry.Textures.Count == 0 ? "No texture assets found in this material."
-                : "Ready: " + CountText.Of(entry.Textures.Count, "texture slot") + " found.";
             Label count = ToggleTweakUi.MakeLabel(CountText.Of(entry.Textures.Count, "slot"), ToggleTweakStyle.LightGrey, null, false, 0f, null, null, 4f);
             Toggle cardBox = ToggleTweakUi.MakePickBox(false);
             cardBox.name = "te-card-box";
-            cardBox.tooltip = "Select or clear every texture of this material.";
             ToggleTweakUi.OnGroupBox(cardBox, on => { SetSelected(entry, on); RebuildCard(entry); });
             _cardBoxes[entry] = cardBox;
             middle.Insert(1, cardBox); // After the fold button, before the name.
-            Button remove = TeUi.MakeSmallRemoveButton("Remove this material from the list. The file is not touched.", () => RemoveMaterialFromList(entry));
+            Button remove = TeUi.MakeSmallRemoveButton(() => RemoveMaterialFromList(entry));
             VisualElement ping = entry.Material != null
-                ? TeUi.MakePingButton(() => entry.Material, "Show this material in the Project window.")
+                ? TeUi.MakePingButton(() => entry.Material)
                 : null;
             if (ping != null) { ping.style.marginLeft = 4; middle.Add(ping); }
-            header.Add(ToggleTweakUi.MakeRowEnd(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(dotColor, dotTip)), count, remove));
+            header.Add(ToggleTweakUi.MakeRowEnd(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(dotColor)), count, remove));
             card.Add(header);
 
             SetCardBox(entry);
@@ -183,7 +177,7 @@ namespace Sildar.TextureExtractor
             {
                 Label unusedNote = ToggleTweakUi.MakeLabel(CountText.Of(entry.UnusedSlots, "unused slot") + ": clean them in Cleaner first, or the copy keeps them.", ToggleTweakStyle.WarningText, null, true, null, null, 10f, null, null, 2f);
                 unusedNote.name = "te-card-unused-note";
-                unusedNote.tooltip = "Slots the shader does not use still point at the creator's files. Clean them in the Cleaner tab first, or the copy is not self-contained.";
+                unusedNote.tooltip = "Unused slots still point at the creator's files.";
                 card.Add(unusedNote);
             }
             if (!entry.Foldout) return card;
@@ -299,7 +293,6 @@ namespace Sildar.TextureExtractor
             {
                 // One checkbox for the whole group. A dash means only some slots are selected.
                 Toggle toggle = pick.Box;
-                toggle.tooltip = "Include this texture in Copy / Move.";
                 toggle.showMixedValue = selectedCount > 0 && selectedCount < group.Count;
                 toggle.SetValueWithoutNotify(selectedCount == group.Count);
                 toggle.RegisterValueChangedCallback(evt =>
@@ -321,7 +314,7 @@ namespace Sildar.TextureExtractor
             VisualElement text = pick.Text;
             string heading = group.Count > 1 ? propertyText + "  (" + group.Count + " slots)" : propertyText;
             text.Add(ToggleTweakUi.MakeLabel(heading, null, FontStyle.Bold, true, 1f, 0f));
-            text.Add(ToggleTweakUi.MakeLabel("Name: " + (first.Texture != null ? first.Texture.name : "(missing texture)"), ToggleTweakStyle.LightGrey, null, false, 1f, 0f, 10f));
+            text.Add(ToggleTweakUi.MakeLabel("Name: " + (first.Texture != null ? first.Texture.name : "(missing texture)") + (isShared ? "  (shared)" : ""), ToggleTweakStyle.LightGrey, null, false, 1f, 0f, 10f));
             Label path = ToggleTweakUi.MakeLabel("Path: " + pathText, TeStyle.Grey, null, false, 1f, 0f, 10f);
             path.tooltip = pathText;
             ToggleTweakUi.Ellipsis(path, true);
@@ -333,10 +326,9 @@ namespace Sildar.TextureExtractor
             dotSlot.style.flexShrink = 0;
             dotSlot.style.marginRight = ToggleTweakUi.PickBoxGap;
             if (isShared)
-                dotSlot.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Yellow,
-                    "Shared: used by two or more materials in the list.")));
+                dotSlot.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Yellow)));
             row.Insert(row.IndexOf(preview), dotSlot);
-            row.Add(TeUi.MakePingButton(() => first.Texture, "Show this texture in the Project window."));
+            row.Add(TeUi.MakePingButton(() => first.Texture));
             return row;
         }
 

@@ -56,7 +56,7 @@ namespace Sildar.ToggleTweak.Editor
                 parts.Add(CountText(external, "VRCFury / MA toggle", "VRCFury / MA toggles") + " (components removed)");
 
             var button = MakeSmallButton(parts.Count > 0 ? "Import " + string.Join(" + ", parts.ToArray()) : "Nothing picked to import",
-                parts.Count > 0 ? "Copy the picked items into Toggle Tweak. Asks first." : "Check items above to import them.", DoImport);
+                parts.Count > 0 ? null : "Check items above to import them.", DoImport);
             button.SetEnabled(parts.Count > 0);
             button.style.marginTop = 4;
             button.style.height = 24;

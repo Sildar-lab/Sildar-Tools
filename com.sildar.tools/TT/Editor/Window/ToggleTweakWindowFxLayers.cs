@@ -104,11 +104,11 @@ namespace Sildar.ToggleTweak.Editor
                 RebuildContent();
             });
             top.Add(dropdown);
-            top.Add(ToggleTweakUi.MakePingButton(() => current.controller, "Show the controller asset in the Project window."));
+            top.Add(ToggleTweakUi.MakePingButton(() => current.controller));
             if (current.controller != null && !current.isDefault)
             {
                 AnimatorController animatorTarget = current.controller;
-                top.Add(ToggleTweakUi.MakeSmallButton("Open in Animator", "Open this controller in Unity's Animator window.",
+                top.Add(ToggleTweakUi.MakeSmallButton("Open in Animator", null,
                     () => OpenInAnimator(animatorTarget, -1, null), 4f));
             }
             top.Add(BuildFxViewSwitch());
@@ -139,7 +139,6 @@ namespace Sildar.ToggleTweak.Editor
             ToggleTweakUi.StyleSectionBar(head, ToggleTweakStyle.Blue);
             head.style.marginBottom = 3;
             head.style.flexShrink = 0;
-            head.tooltip = "Every layer of the " + current.label + " controller and its states.";
             fxTitleLabel = new Label(FxTitleText(fxRows.Count, fxRows.Count, false));
             fxTitleLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
             head.Add(fxTitleLabel);
@@ -180,8 +179,8 @@ namespace Sildar.ToggleTweak.Editor
             return area;
         }
 
-        // [Merge controller | Limit shapes] in the layer picker row: a view switch (ToggleTweakUi.MakeViewSwitch); the green one's
-        // panel shows under the row, only one at a time; a click on the green one closes it. Disabled unless the dropdown shows a
+        // [Merge controller | Limit shapes] in the layer picker row: a view switch (ToggleTweakUi.MakeViewSwitch); the blue one's
+        // panel shows under the row, only one at a time; a click on the blue one closes it. Disabled unless the dropdown shows a
         // TT_ FX copy.
         private VisualElement BuildFxViewSwitch()
         {
@@ -564,7 +563,7 @@ namespace Sildar.ToggleTweak.Editor
         // layer, other playable layers and a creator FX get a greyed button whose tooltip says why.
         private VisualElement BuildFxDeleteCell(FxLayerRow row)
         {
-            string tip;
+            string tip = null; // why the button is greyed
             System.Action click = null;
             AnimatorController controller = fxController;
             int index = row.index;
@@ -574,7 +573,6 @@ namespace Sildar.ToggleTweak.Editor
             else if (row.owner == FxLayerOwner.TtCard && row.card != null && projectData != null)
             {
                 ToggleConfiguration card = row.card;
-                tip = "Remove the card '" + card.toggleName + "' with its layer, like the red button in the Menus tab.";
                 click = () => { DeleteToggle(card); FxLayerCache.Invalidate(); RebuildContent(); };
             }
             else if (row.owner == FxLayerOwner.Dbt)
@@ -587,11 +585,10 @@ namespace Sildar.ToggleTweak.Editor
                 tip = "Make the TT copies first (Settings): the creator's FX is never changed.";
             else
             {
-                tip = "Remove this layer from the TT_ FX copy. A copy of the controller goes to the Trash folder first.";
                 click = () => ConfirmFxLayerRemove(controller, index, layerName, row.parameters, row.owner);
             }
 
-            Button button = ToggleTweakUi.MakeRemoveButton(tip, click);
+            Button button = ToggleTweakUi.MakeRemoveButton(click, click == null ? tip : null);
             ToggleTweakUi.SizeFixed(button, FxDeleteWidth);
             if (click == null)
                 button.SetEnabled(false);
@@ -647,7 +644,7 @@ namespace Sildar.ToggleTweak.Editor
             AnimatorController controller = fxController;
             int index = row.index;
             string name = row.name;
-            cell.Add(ToggleTweakUi.MakeSmallButton("Animator", "Open this controller in the Animator window and select layer " + row.index + ".",
+            cell.Add(ToggleTweakUi.MakeSmallButton("Animator", null,
                 () => OpenInAnimator(controller, index, name), 0f, 16f));
             return cell;
         }
@@ -718,7 +715,7 @@ namespace Sildar.ToggleTweak.Editor
             note.tooltip = FxFlagTooltip;
             line.Add(note);
             if (fxIsFx)
-                line.Add(ToggleTweakUi.MakeSmallButton("Clean up", "Open the Clean up window: empty layers and unused files can be moved to the Trash folder there.",
+                line.Add(ToggleTweakUi.MakeSmallButton("Clean up", null,
                     OpenTrashWindow, 4f));
             return line;
         }
@@ -734,7 +731,7 @@ namespace Sildar.ToggleTweak.Editor
             if (row.card != null && projectData != null)
             {
                 ToggleConfiguration card = row.card;
-                box.Add(ToggleTweakUi.MakeSmallButton("Card", "Open this layer's toggle card in the Menus tab.", () => RevealInToggles(card, null), 0f));
+                box.Add(ToggleTweakUi.MakeSmallButton("Card", null, () => RevealInToggles(card, null), 0f));
             }
             bool canJump = ParametersTabAvailable();
             foreach (string p in row.parameters)

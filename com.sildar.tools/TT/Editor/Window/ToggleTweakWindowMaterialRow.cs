@@ -100,7 +100,7 @@ namespace Sildar.ToggleTweak.Editor
 
         private Button MakeActionRemoveButton(ToggleConfiguration toggle, ToggleAction action)
         {
-            Button button = MakeSmallRemoveButton("Remove this action from the toggle.", () => RemoveAction(toggle, action));
+            Button button = MakeSmallRemoveButton(() => RemoveAction(toggle, action));
             button.name = ActionRemoveName;
             return button;
         }
@@ -193,7 +193,7 @@ namespace Sildar.ToggleTweak.Editor
 
             // Property name (typed or picked).
             var property = new TextField { value = action.materialProperty, isDelayed = true };
-            property.tooltip = "Shader property name without spaces, for example _UDIMDiscardRow0_1. Or pick with '...'.";
+            property.tooltip = "For example _UDIMDiscardRow0_1.";
             SizeFlexible(property);
             RelaxMinWidth(property);
             property.style.minWidth = PropertyMinWidth;
@@ -210,7 +210,7 @@ namespace Sildar.ToggleTweak.Editor
             });
             row.Add(property);
 
-            Button pick = ToggleTweakUi.MakePickButton("Pick a float, range or color property from the shaders of this renderer.",
+            Button pick = ToggleTweakUi.MakePickButton(null,
                 b => ShowMaterialPropertyMenu(toggle, action, b.worldBound), PickWidth);
             row.Add(pick);
 

@@ -102,7 +102,7 @@ namespace Sildar.ToggleTweak.Editor
                     if (p != null) names.Add(p.name);
             var pick = new PopupField<string>(names, 0);
             pick.name = "tt-iconbatch-preset";
-            pick.tooltip = "The look for icons that have no recipe yet. Icons with a saved recipe keep it. Save presets in the Icon Maker.";
+            pick.tooltip = "The look for icons that have no recipe yet.";
             pick.style.flexGrow = 1;
             pick.style.marginLeft = 0;
             pick.RegisterValueChangedCallback(evt =>
@@ -118,13 +118,13 @@ namespace Sildar.ToggleTweak.Editor
             bar.style.flexDirection = FlexDirection.Row;
             bar.style.justifyContent = Justify.FlexEnd;
             bar.style.marginTop = 4;
-            restyle = ToggleTweakUi.MakeSmallButton("Restyle pictures", "Make a new icon from every picture you or the creator put in an icon field, in the chosen preset's look. The picture itself stays as it is; Drop puts it back. Pick a preset first.", () => RunBatch(Run.Restyle));
+            restyle = ToggleTweakUi.MakeSmallButton("Restyle pictures", "Makes new icons from the pictures in the icon fields. Drop puts a picture back.", () => RunBatch(Run.Restyle));
             restyle.name = "tt-iconbatch-restyle";
             restyle.style.marginRight = 4;
-            remakeAll = ToggleTweakUi.MakeSmallButton("Remake all", "Redo every icon the Icon Maker made (its recipe, its PNG). Icons you put there yourself are left alone.", () => RunBatch(Run.Remake));
+            remakeAll = ToggleTweakUi.MakeSmallButton("Remake all", "Redoes every icon the Icon Maker made; your own icons stay.", () => RunBatch(Run.Remake));
             remakeAll.name = "tt-iconbatch-remake";
             remakeAll.style.marginRight = 4;
-            makeMissing = ToggleTweakUi.MakeSmallButton("Make missing", "Make an icon for every menu item whose icon field is empty.", () => RunBatch(Run.Missing));
+            makeMissing = ToggleTweakUi.MakeSmallButton("Make missing", null, () => RunBatch(Run.Missing));
             makeMissing.name = "tt-iconbatch-missing";
             ToggleTweakUi.StyleApplyButton(makeMissing);
             bar.Add(restyle);
@@ -255,9 +255,9 @@ namespace Sildar.ToggleTweak.Editor
             var buttons = new VisualElement();
             buttons.style.flexDirection = FlexDirection.Row;
             IconBatchResult captured = r;
-            Button redo = ToggleTweakUi.MakeSmallButton("Redo", "Make this icon again.", () => Redo(captured));
+            Button redo = ToggleTweakUi.MakeSmallButton("Redo", null, () => Redo(captured));
             redo.name = "tt-iconbatch-redo";
-            Button drop = ToggleTweakUi.MakeSmallButton("Drop", "Put the icon field back to what it held before. The PNG stays in the Icons folder.", () => Drop(captured));
+            Button drop = ToggleTweakUi.MakeSmallButton("Drop", "Puts the old icon back. The new PNG stays in the Icons folder.", () => Drop(captured));
             drop.name = "tt-iconbatch-drop";
             drop.SetEnabled(r.Ok && r.Before != r.After); // a remade icon is the same file: nothing to put back
             buttons.Add(redo);

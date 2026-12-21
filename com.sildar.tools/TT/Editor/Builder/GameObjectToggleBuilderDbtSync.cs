@@ -767,7 +767,7 @@ namespace Sildar.ToggleTweak.Editor
                     item.toggle.inDbt = false;
                     // Its parameter and menu control are still on the avatar (only Apply sets inDbt): it stays "built by
                     // Toggle Tweak" (IsOnAvatar), so Remove deletes them and Apply does not take its parameter for an external
-                    // one. GetStatus says MissingFromAvatar (applied, no layer, no DBT entry): Apply All builds it again.
+                    // one. GetStatus says MissingFromAvatar (applied, no layer, no DBT entry): Apply all builds it again.
                     item.toggle.applied = true;
                     item.toggle.menuMoved = false;
                     if (floatBack)

@@ -71,7 +71,7 @@ namespace Sildar.ToggleTweak.Editor
 
         // The help box at the bottom of a window, with a small close button in its corner (closeIcon: an editor icon, or
         // null for the plain "x"). namePrefix: the element-name prefix of the close icon (TE passes "te").
-        internal static HelpBox MakeClosableHelpBox(string text, string closeTooltip, string closeIcon, Action onClose, string namePrefix = "tt")
+        internal static HelpBox MakeClosableHelpBox(string text, string closeIcon, Action onClose, string namePrefix = "tt")
         {
             var footer = new HelpBox(text, HelpBoxMessageType.Info);
             footer.style.marginTop = 8;
@@ -81,7 +81,6 @@ namespace Sildar.ToggleTweak.Editor
             close.text = "x";
             if (closeIcon != null)
                 ToggleTweakUi.SetButtonIcon(close, closeIcon, null, 14f, null, namePrefix);
-            close.tooltip = closeTooltip;
             close.style.position = Position.Absolute;
             close.style.top = 4;
             close.style.right = 4;
@@ -184,11 +183,12 @@ namespace Sildar.ToggleTweak.Editor
         }
 
         // One tab: icon + label, highlighted when active, hover colour otherwise. enabled false: greyed, no hover, no click
-        // (the tooltip then says why). disabledGrey: the text colour when not enabled (null = Core's Grey).
-        internal static VisualElement MakeTab(string text, string iconName, bool active, string tooltip, Action onClick, bool enabled = true, Color? disabledGrey = null)
+        // (whyGreyed is then the tooltip; an enabled tab has none). disabledGrey: the text colour when not enabled (null = Core's Grey).
+        internal static VisualElement MakeTab(string text, string iconName, bool active, Action onClick, bool enabled = true, string whyGreyed = null, Color? disabledGrey = null)
         {
-            var item = new VisualElement();
-            item.tooltip = tooltip;
+            var item = new VisualElement { name = "tab" };
+            if (!enabled)
+                item.tooltip = whyGreyed;
             item.style.flexDirection = FlexDirection.Row;
             item.style.alignItems = Align.Center;
             item.style.flexShrink = 1;

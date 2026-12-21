@@ -188,7 +188,7 @@ namespace Sildar.ToggleTweak.Editor
             info.style.marginRight = 6;
             row.Add(info);
 
-            row.Add(ToggleTweakUi.WithLucide(MakeSmallButton("Show", "Show this folder in the Project window.", () =>
+            row.Add(ToggleTweakUi.WithLucide(MakeSmallButton("Show", null, () =>
             {
                 UnityEngine.Object folder = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(captured.path);
                 AssetShow.Show(folder);
@@ -196,7 +196,7 @@ namespace Sildar.ToggleTweak.Editor
 
             if (entry.kind == TrashFolderKind.Moved)
             {
-                row.Add(MakeSmallButton("Restore", "Move the files back to their old place. Files whose place is taken are skipped.", () => RestoreTrashFolder(captured)));
+                row.Add(MakeSmallButton("Restore", "Files whose place is taken are skipped.", () => RestoreTrashFolder(captured)));
             }
 
             return row;

@@ -22,7 +22,7 @@ namespace Sildar.ToggleTweak.Editor
     }
 
     // "Apply before build": when the avatar is built (Build & Publish, Build & Test), everything that is not applied yet
-    // is applied first, like Apply All, without a window or a confirm dialog. If something cannot be applied the build is
+    // is applied first, like Apply all, without a window or a confirm dialog. If something cannot be applied the build is
     // stopped, so half-applied data is never uploaded. The hook that calls it is in Sildar.ToggleTweak.BuildHook.
     internal static class BuildApply
     {

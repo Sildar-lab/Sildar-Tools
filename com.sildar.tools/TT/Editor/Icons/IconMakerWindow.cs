@@ -283,7 +283,6 @@ namespace Sildar.ToggleTweak.Editor
             low.style.marginTop = 6;
             small = new Image { scaleMode = ScaleMode.ScaleToFit };
             small.name = "tt-iconmaker-small";
-            small.tooltip = "How the icon looks at 64 px in the VRChat menu.";
             small.style.width = 64;
             small.style.height = 64;
             small.style.flexShrink = 0;
@@ -309,7 +308,7 @@ namespace Sildar.ToggleTweak.Editor
             buttons.style.justifyContent = Justify.FlexEnd;
             buttons.style.marginTop = 8;
             Button save = ToggleTweakUi.MakeSmallButton("Save to " + target.Name,
-                "Save the picture as a PNG in the avatar's Icons folder and set it as the icon.", Save);
+                null, Save);
             save.name = "tt-iconmaker-save";
             ToggleTweakUi.StyleApplyButton(save);
             buttons.Add(MakeOffCopyButton());
@@ -390,7 +389,6 @@ namespace Sildar.ToggleTweak.Editor
         {
             pictureField = new ObjectField { objectType = typeof(Texture2D), allowSceneObjects = false, value = recipe.sourcePicture };
             pictureField.name = "tt-iconmaker-picture";
-            pictureField.tooltip = "The picture the layers go over (Source Picture). It is not changed; the icon is saved as a new PNG.";
             pictureField.style.flexGrow = 1;
             pictureField.style.flexShrink = 1;
             pictureField.style.marginLeft = 0;
@@ -432,7 +430,7 @@ namespace Sildar.ToggleTweak.Editor
         void BuildParts(VisualElement root)
         {
             partsReset = ToggleTweakUi.MakeSmallButton(target.Kind == IconTargetKind.Option ? "Reset to option" : "Reset parts",
-                "Go back to the parts this icon shows by itself.", () => { target.ResetParts(); KeepParts(); RebuildParts(); Render(); }, 4f, 18f, 1f);
+                null, () => { target.ResetParts(); KeepParts(); RebuildParts(); Render(); }, 4f, 18f, 1f);
             partsReset.name = "tt-iconmaker-parts-reset";
             partsFold = MakeCard("tt-iconmaker-parts", "Parts", "The objects the picture shows. Tick or untick to change them.", false, partsReset,
                 out partsTitle, out VisualElement body);

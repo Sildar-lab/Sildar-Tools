@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace Sildar.ToggleTweak.Editor
 {
     // The shared Materials window of '++ > Materials (property)...'. This file is the shell: header, materials list,
-    // Use Selection, the property picker helpers and the bottom bar. The Add properties panel is MaterialsWindowAdd.cs
+    // Use selection, the property picker helpers and the bottom bar. The Add properties panel is MaterialsWindowAdd.cs
     // (every card kind: Bool, Choice and Float; the old Radial mode was removed, Float cards edit their rows in the card).
     // UI Toolkit; the material list is MaterialsNameList (names only).
     // After a script reload the delegates are gone: the window shows a note and closes itself.
@@ -190,7 +190,7 @@ namespace Sildar.ToggleTweak.Editor
             materialsBody.Add(statusLabel);
             VisualElement header = MakeFoldHeader("Materials", ToggleTweakStyle.Blue, materialsFolded, f => materialsFolded = f, materialsBody, out materialsHeaderLabel);
             materialsHeaderLabel.style.flexGrow = 1;
-            header.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Use Selection", "Check the materials of the meshes selected in the Hierarchy now.", UseSelection, 4f), "crosshair", "Use Selection"));
+            header.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Use selection", null, UseSelection, 4f), "crosshair", "Use selection"));
             scrollView.Add(header);
             scrollView.Add(materialsBody);
 
@@ -252,7 +252,7 @@ namespace Sildar.ToggleTweak.Editor
             RefreshAdd();
         }
 
-        // ------------------------------------------------------------------ Use Selection
+        // ------------------------------------------------------------------ Use selection
 
         // Ticks the materials of the renderers that are selected in the Hierarchy (kept: the ones already ticked).
         private void UseSelection()
@@ -434,16 +434,16 @@ namespace Sildar.ToggleTweak.Editor
             spacer.style.flexGrow = 1;
             bottomBar.Add(spacer);
 
-            var cancel = new Button(() => Close()) { text = "Cancel", tooltip = "Close without adding anything." };
+            var cancel = new Button(() => Close()) { text = "Cancel" };
             ToggleTweakUi.StyleBarButton(cancel, ToggleTweakStyle.DarkGrey, Color.white);
             ToggleTweakUi.Size(cancel, 80, 22);
             cancel.style.minWidth = 80;
             bottomBar.Add(cancel);
 
-            barDot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Grey, "");
+            barDot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Grey);
             bottomBar.Add(ToggleTweakUi.MakeDotSlot(barDot));
 
-            mainButton = new Button(OnMainClicked) { text = verb, tooltip = "Add the listed rows to the card (one Undo step)." };
+            mainButton = new Button(OnMainClicked) { text = verb };
             ToggleTweakUi.StyleBarButton(mainButton, ToggleTweakStyle.GreenButton, Color.white);
             ToggleTweakUi.Size(mainButton, 110, 22);
             mainButton.style.minWidth = 110;

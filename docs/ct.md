@@ -42,15 +42,15 @@ Open it from **Tools > Sildar > Component Tweak**.
 **Component Tweak** needs two things before it can scan. You set them in the **Settings** tab, once per avatar.
 
 1. Open **Tools > Sildar > Component Tweak** and go to the **Settings** tab.
-2. Press **Detect Avatar**. It uses the selected avatar, or the only one in the scene. The **Avatar** field shows the object with the VRC Avatar Descriptor.
-3. Press **Create New Data Asset**. **Component Tweak** keeps its settings for this avatar there, like your group picks and add-on choices. The **Colliders** tab stays locked until it exists.
+2. Press **Detect avatar**. It uses the selected avatar, or the only one in the scene. The **Avatar** field shows the object with the VRC Avatar Descriptor.
+3. Press **Create new data asset**. **Component Tweak** keeps its settings for this avatar there, like your group picks and add-on choices. The **Colliders** tab stays locked until it exists.
 4. Go to the **Find** tab. The four costs at the top fill in. Press **Rescan** in the header after you change a pose or a blend shape.
 
 ![Settings tab](images/ct-settings.png)
 
 <!-- marks -->
-1. **Detect Avatar**
-2. **Create New Data Asset**
+1. **Detect avatar**
+2. **Create new data asset**
 3. **Move asset**
 4. **Anchor Override**
 5. **Set all Bounds**
@@ -73,7 +73,7 @@ Open it from **Tools > Sildar > Component Tweak**.
 
 ## <img src="images/icons/rocket.svg" width="22" height="22" alt=""> Quick start
 
-1. Do the [Settings setup](#start-here-the-settings-tab) above: **Detect Avatar** and **Create New Data Asset**.
+1. Do the [Settings setup](#start-here-the-settings-tab) above: **Detect avatar** and **Create new data asset**.
 2. Open the **Find** tab and read the four costs at the top: PhysBones, affected transforms, colliders and collision checks.
 3. Open the **Clean** tab and press **Check all safe**.
 4. Press **Clean (n)**.
@@ -117,7 +117,7 @@ Body colliders stop hair, skirts and tails from going through the body. **Compon
 
 ![Colliders tab](images/ct-colliders.png)
 
-To fix one collider by hand, press **Edit Mode** on its part and move, resize or turn it in the Scene view. The part then shows **Edited**.
+To fix one collider by hand, press **Edit mode** on its part and move, resize or turn it in the Scene view. The part then shows **Edited**.
 
 <a id="copy-physbones-from-another-avatar"></a>
 
@@ -126,7 +126,7 @@ To fix one collider by hand, press **Edit Mode** on its part and move, resize or
 Useful when you have an old version of your avatar with PhysBones you set up, and a new version without them. Components go to the object with the same path.
 
 1. Open the **Copy** tab.
-2. **Avatar** is the avatar you copy **onto**. **Copy from** is the avatar you copy **from**. Nothing on that one changes. **Select from Scene** uses the selected object.
+2. **Avatar** is the avatar you copy **onto**. **Copy from** is the avatar you copy **from**. Nothing on that one changes. **Select from scene** uses the selected object.
 3. Check what to copy under **Physics**: PhysBones, PhysBone Colliders, Contact Receivers, Contact Senders.
 4. Under **Add-ons**, check the add-on prefabs you want to bring over. They are made again on the new avatar.
 5. Press **Copy**. Ctrl+Z undoes it. **Report** lists what was copied.
@@ -144,7 +144,7 @@ When you change the body (for example the size of the hips or chest) with the bo
 
 1. Open the **Shapes** tab and pick **Transform**. **Changed** shows the bones that differ from the avatar prefab.
 2. Press **Transfer...**
-3. **From** is the avatar's own armature. **To** is the root of the outfit's armature. **Select from Scene** uses the selected object.
+3. **From** is the avatar's own armature. **To** is the root of the outfit's armature. **Select from scene** uses the selected object.
 4. Check the bones to set. **Matched** shows bones found by name, **Not found** shows the rest.
 5. Press **Apply**. Ctrl+Z undoes it.
 
@@ -257,18 +257,18 @@ Two parts: **Body colliders** and **Balance**.
 3. **Reachable parts**
 4. **Preview**
 5. **Make n colliders**
-6. **Edit Mode**
+6. **Edit mode**
 7. **Chains**, by body region
 
 ### Body colliders
 
 See [Add body colliders](#add-body-colliders) for the steps.
 
-- Each body part has a check box (checked = it gets a collider), **Edit Mode**, and the PhysBones that use it.
+- Each body part has a check box (checked = it gets a collider), **Edit mode**, and the PhysBones that use it.
 - **Same left and right** keeps both sides the same.
 - **Old colliders on these parts** lists colliders that will be replaced. **Not made** lists parts no PhysBone uses.
 - **Chains** shows which PhysBones get the new colliders, by body region. An add-on's chains are never changed.
-- In **Edit Mode**: **Placement (cm)** moves the collider (X outward, Y up, Z forward), the orientation drop-down turns a capsule, **Lock** keeps your change, and **Reset** goes back to the measured shape.
+- In **Edit mode**: **Placement (cm)** moves the collider (X outward, Y up, Z forward), the orientation drop-down turns a capsule, **Lock** keeps your change, and **Reset** goes back to the measured shape.
 
 ### Balance
 
@@ -355,8 +355,8 @@ The bones of the avatar.
 
 The setup steps are in [Start here: the Settings tab](#start-here-the-settings-tab).
 
-- **Detect Avatar** uses the selected avatar, or the only one in the scene. **Avatar** is the object with the VRC Avatar Descriptor.
-- **Data Asset** is where **Component Tweak** keeps its settings for this avatar. **Create New Data Asset** makes one. **Move asset** moves it to the **Component Tweak** folder, and links stay.
+- **Detect avatar** uses the selected avatar, or the only one in the scene. **Avatar** is the object with the VRC Avatar Descriptor.
+- **Data Asset** is where **Component Tweak** keeps its settings for this avatar. **Create new data asset** makes one. **Move asset** moves it to the **Component Tweak** folder, and links stay.
 - **Skinned Mesh Renderer**: **Anchor Override** and **Set all Bounds**. See [Bounds and Anchor Override](#bounds-and-anchor-override).
 - **Recent actions** lists what **Component Tweak** did in this Unity session: time, action and result.
 

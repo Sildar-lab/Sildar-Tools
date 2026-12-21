@@ -84,8 +84,8 @@ namespace Sildar.ToggleTweak.Editor
             name.tooltip = "Merge Animator on '" + part.animator.component.gameObject.name + "', path mode " + part.animator.pathMode + "."
                 + (part.animator.matchAvatarWriteDefaults ? "\nMatch avatar WD: MA sets the Write Defaults of these states to the avatar's at build." : "");
             line.Add(name);
-            line.Add(ToggleTweakUi.MakePingButton(() => controller, "Show the controller asset in the Project window."));
-            line.Add(ToggleTweakUi.MakeSmallButton("Animator", "Open this controller in the Animator window.", () => OpenInAnimator(controller, -1, null), 4f, 16f));
+            line.Add(ToggleTweakUi.MakePingButton(() => controller));
+            line.Add(ToggleTweakUi.MakeSmallButton("Animator", null, () => OpenInAnimator(controller, -1, null), 4f, 16f));
             wrap.Add(line);
 
             if (open)

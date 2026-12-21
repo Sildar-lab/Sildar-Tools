@@ -10,7 +10,7 @@ using VRC.SDK3.Avatars.ScriptableObjects;
 namespace Sildar.ToggleTweak.Editor
 {
     // The Apply core of Toggle Tweak: one card (toggle) -> clips, FX layer, parameters and menu control. Entry points:
-    // BuildPlan (the ApplyPlan shown before Apply; a short list of steps in the nested BuildPlanRun), Apply, BeginSaveBatch/EndSaveBatch (Apply All). The other
+    // BuildPlan (the ApplyPlan shown before Apply; a short list of steps in the nested BuildPlanRun), Apply, BeginSaveBatch/EndSaveBatch (Apply all). The other
     // GameObjectToggleBuilder*.cs files are parts of the same partial class (Choice, DBT, menus, clips, preview...).
 
     // Creates or updates one toggle: two clips, one FX layer, one Bool Animator parameter,
@@ -36,7 +36,7 @@ namespace Sildar.ToggleTweak.Editor
             return files.Count > 0 ? string.Join(", ", files.ToArray()) : null;
         }
 
-        // True when the last Apply stopped on an exception (not a plan error): Apply All then stops and undoes the batch
+        // True when the last Apply stopped on an exception (not a plan error): Apply all then stops and undoes the batch
         // (full-review TT-5).
         internal static bool LastApplyThrew;
 
@@ -107,7 +107,7 @@ namespace Sildar.ToggleTweak.Editor
 
         // ----------------------------------------------------------------- apply
 
-        // Apply All and Apply Menu save the files once at the end, not after each toggle (faster).
+        // Apply all and Apply menu save the files once at the end, not after each toggle (faster).
         // In a batch, Apply also leaves the DBT folders, the vector defaults layer and the final Undo record
         // to the end of the batch: once for each FX controller instead of once for each toggle.
         private static int saveBatchDepth;
@@ -307,7 +307,7 @@ namespace Sildar.ToggleTweak.Editor
                 LastApplyThrew = true;
                 if (!ownUndoGroup)
                 {
-                    // In a batch the caller stops and undoes the whole batch (Apply All stays one step).
+                    // In a batch the caller stops and undoes the whole batch (Apply all stays one step).
                     message = UndoGroup.Failed("Applying the toggle", exception);
                     return false;
                 }

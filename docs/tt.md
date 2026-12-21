@@ -48,7 +48,7 @@ The heart of the tool is the **Menus** tab: that is where you make your toggles.
 **Toggle Tweak** needs three things before it can build anything. You set them in the **Settings** tab, once per avatar.
 
 1. Open **Tools > Sildar > Toggle Tweak** and go to the **Settings** tab.
-2. Press **Detect Avatar**. It uses the avatar selected in the Hierarchy, or the one in the open scene. You can also drag the avatar into the **Avatar** field. All other tabs work on this avatar.
+2. Press **Detect avatar**. It uses the avatar selected in the Hierarchy, or the one in the open scene. You can also drag the avatar into the **Avatar** field. All other tabs work on this avatar.
 3. Press **New** next to **Avatar Data**. This makes the folder where **Toggle Tweak** keeps every file it makes for this avatar: clips, menus, icons. Without it, the Parameters tab is read only.
 4. Press **Make TT copies** in the **Avatar files** card, then **Make copies** in the window that opens. The avatar now uses `TT_` copies of its FX controller, Expression Parameters and Menu, so the creator's files never change. Until you do this, the FX Layers tab is read only.
 5. Optional: leave **Apply before build** checked, so everything is applied when you upload.
@@ -56,7 +56,7 @@ The heart of the tool is the **Menus** tab: that is where you make your toggles.
 ![Settings tab](images/tt-settings.png)
 
 <!-- marks -->
-1. **Detect Avatar**
+1. **Detect avatar**
 2. **New**: makes the Avatar Data folder
 3. **Make TT copies**
 4. **Import Menu...**
@@ -83,7 +83,7 @@ Your avatar came with a menu from its creator? After these steps, see [Take over
 
 ## <img src="images/icons/rocket.svg" width="22" height="22" alt=""> Quick start
 
-1. Do the [Settings setup](#start-here-the-settings-tab) above: **Detect Avatar**, **New** Avatar Data, **Make TT copies**.
+1. Do the [Settings setup](#start-here-the-settings-tab) above: **Detect avatar**, **New** Avatar Data, **Make TT copies**.
 2. Go to the **Menus** tab, press **+** and pick **Toggle**.
 3. Press **+ GameObject** and pick an object.
 4. Press **Apply** on the card.
@@ -119,7 +119,7 @@ First do the [Settings setup](#start-here-the-settings-tab), once per avatar.
 2. Open the **Check** tab and read the list. Fix any error before you upload.
 
 > [!TIP]
-> Ctrl+Z undoes an Apply. To apply everything at once, press **Apply All** in the bar above the tabs.
+> Ctrl+Z undoes an Apply. To apply everything at once, press **Apply all** in the bar above the tabs.
 
 <a id="more-things-a-toggle-can-do"></a>
 
@@ -133,7 +133,7 @@ One toggle card can change many things at once. Each change is one **row** on th
 - **Change a colour or an effect:** press **+ Material** and pick a property of the material, like a colour, an emission strength or a dissolve.
 - **Change the material:** press **+ Material swap** and pick the material for On.
 - **Move, turn or scale something:** press **+ Transform**.
-- **Many toggles at once:** select the objects in the Hierarchy, press the list button next to **+**, press **Use Selection**, then **Add**. You get one toggle per object.
+- **Many toggles at once:** select the objects in the Hierarchy, press the list button next to **+**, press **Use selection**, then **Add**. You get one toggle per object.
 - **Fade instead of a jump:** open **Advanced** and set **Lerp (s)**, the seconds the change takes.
 
 Drag the slider on the card to see the result in the Scene view before you press **Apply**.
@@ -172,7 +172,7 @@ Many avatars come with a menu made by the creator. **Toggle Tweak** can read it 
    - **In Toggle Tweak** and **Kept**: already there, or kept as it is.
 5. Leave **Duplicate the menu assets** checked. Then the import works on copies of the menu files, and the originals stay untouched.
 6. Press the **Import ...** button at the bottom.
-7. Look at the new cards in the **Menus** tab and press **Apply All**.
+7. Look at the new cards in the **Menus** tab and press **Apply all**.
 
 At the end, the window also lists the toggles that VRCFury and Modular Avatar add. Toggles of outfits and add-ons are greyed out: **Toggle Tweak** never imports them, and they keep working through VRCFury or Modular Avatar. Your avatar's own VRCFury or Modular Avatar toggles are not checked at first. Check one only if you want it as a card. Its component is then removed from the avatar, because those tools do not skip a disabled component. Ctrl+Z brings it back.
 
@@ -301,7 +301,7 @@ The files go to the **Trash** folder, and **Restore** brings one back. Nothing i
 - **?** opens this guide, and **Report** opens a bug report form. See [the window header](user-guide.md#the-window-header).
 - **Avatar** shows the avatar in use. **Change...** takes you to the Settings tab.
 - The orange count, like "4 not applied", is how many cards still need **Apply**. "All applied" means everything is on the avatar.
-- **Apply All** applies every toggle, preset and rule that is not applied yet, in one Undo step. **Reapply all** applies everything again (the clips are made again). It asks first.
+- **Apply all** applies every toggle, preset and rule that is not applied yet, in one Undo step. **Reapply all** applies everything again (the clips are made again). It asks first.
 - **Sync DBT** shows when the combined Direct Blend Tree is out of date. Press it to bring it up to date.
 - At the bottom, **Validation** lists setup problems. Click it to see them. **Find object** looks for an object with the same name. **Show material** selects a locked material whose property must be marked Animated.
 - The help box under the tabs explains the tab you are on. Close it with its **x**, and bring it back with **? Show help**.
@@ -389,7 +389,7 @@ A **Preset** is one menu button that sets several cards at once, for example "Ca
 
 ### Rules
 
-Rules link on/off toggles. **Rules (n)** lists them, and **Apply Rules** writes them.
+Rules link on/off toggles. **Rules (n)** lists them, and **Apply rules** writes them.
 
 - **Exclusive**: only one of the toggles is on at a time.
 - **Link**: turning A on turns the others on.
@@ -399,7 +399,7 @@ Add a toggle to a rule with its **+**, take one out with its **x**, and remove t
 
 ### Add many
 
-The list button next to **+** opens a picker. Check objects (**All**, **None**, **Use Selection** takes what is selected in the Hierarchy) and press **Add**. You get one row or card per checked object, in one Undo step.
+The list button next to **+** opens a picker. Check objects (**All**, **None**, **Use selection** takes what is selected in the Hierarchy) and press **Add**. You get one row or card per checked object, in one Undo step.
 
 **Add material properties** opens the Materials window: check materials, add properties with **+ Property**, set **Off** and **On** (**Set all** gives them all the same values), and press **Add**. You get one toggle per renderer and property, or one row per renderer, depending on where you opened it.
 
@@ -411,7 +411,7 @@ See [Set up blink and reactions](#set-up-blink-and-reactions) and [Make menu ico
 
 ## <img src="images/icons/list-tree.svg" width="22" height="22" alt=""> Tree Menu
 
-The avatar menu as VRChat will show it. Hover a chip or a dot for more.
+The avatar menu as VRChat will show it. Hover an orange item's name to see what is wrong.
 
 ![Tree Menu tab with numbered parts](images/tt-tree-menu-numbered.png)
 
@@ -458,7 +458,7 @@ Every expression parameter, with its owner, type, default, saved, synced and syn
 2. Owner chips: click to hide their rows
 3. Search
 4. Sort, and **Group by menu**
-5. **Open Inspector**
+5. **Open inspector**
 6. Removes one parameter
 
 - The bar shows **Parameters (n)** and the sync bits in use. Click an owner chip to hide its rows. **Search**, sort and **Group by menu** help you find a parameter.
@@ -466,7 +466,7 @@ Every expression parameter, with its owner, type, default, saved, synced and syn
 - Check rows to change **Saved** and **Synced** for many at once. **Unsync** stops syncing one parameter.
 - **n not used: m bits**, **Unsync unused (n)** and **Remove unused (n)**: see [Fit the sync budget](#fit-the-sync-budget).
 - **Animator only (n)** lists parameters that a layer uses but the Expression Parameters do not have, so VRChat cannot sync or save them. **Add** adds one, **Add all** adds every one.
-- **Open Inspector** opens the Expression Parameters file in its own Inspector.
+- **Open inspector** opens the Expression Parameters file in its own Inspector.
 
 
 <a id="fx-layers"></a>
@@ -527,7 +527,7 @@ The setup steps are in [Start here: the Settings tab](#start-here-the-settings-t
 
 ### Setup
 
-- **Detect Avatar** uses the avatar selected in the Hierarchy, or the one in the open scene. The **Avatar** field holds it.
+- **Detect avatar** uses the avatar selected in the Hierarchy, or the one in the open scene. The **Avatar** field holds it.
 - **Avatar Data** is the folder for every file **Toggle Tweak** makes. **New** creates it. **Move to <folder>** moves it to the standard place, and links stay.
 - **Apply before build**: **Toggle Tweak** applies everything before the VRChat SDK builds the avatar.
 
@@ -586,7 +586,7 @@ The Unity menu **Tools > Sildar > Shader Templates [TT]** opens the shader templ
 
 | Message | What it means |
 |---|---|
-| No avatar assigned. Select an avatar and click Detect Avatar. | Go to the Settings tab and pick the avatar. |
+| No avatar assigned. Select an avatar and click Detect avatar. | Go to the Settings tab and pick the avatar. |
 | Read only: no Avatar Data for this avatar. | Press **New** next to **Avatar Data** in Settings. |
 | Read only here: this controller is not a TT_ copy. | Press **Make TT copies** in Settings. |
 | Read only: **Toggle Tweak** only works on FX. | The drop-down in FX Layers shows another playable layer. |

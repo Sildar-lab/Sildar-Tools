@@ -58,7 +58,7 @@ The three tools are one package. You install it once and get all three.
 4. Paste this line and click **Add**. It always installs the **latest update**:
 
    ```
-   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.4
+   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.5
    ```
 
 5. Wait until Unity has downloaded the package. It shows as **Sildar Tools** in the Package Manager list.
@@ -77,7 +77,7 @@ The three tools are one package. You install it once and get all three.
 3. Add this line right after `"dependencies": {`. It ends with a comma, so it goes before the lines that are already there. Like the line above, it always installs the **latest update**.
 
    ```
-   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.4",
+   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.5",
    ```
 
 4. Save the file and go back to Unity. Unity downloads the package.

@@ -63,8 +63,7 @@ namespace Sildar.ToggleTweak.Editor
                 label.style.minWidth = 0;
                 label.style.whiteSpace = WhiteSpace.Normal;
                 row.Add(label);
-                row.Add(MakeSmallRemoveButton("Remove these curves from the card's clips. Asks first; Undo brings them back.",
-                    () => RemoveClipExtrasOf(toggle, same)));
+                row.Add(MakeSmallRemoveButton(() => RemoveClipExtrasOf(toggle, same)));
                 box.Add(row);
             }
             return box;
@@ -94,7 +93,6 @@ namespace Sildar.ToggleTweak.Editor
             if (removable.Count < 2)
                 return;
             row.Add(ToggleTweakUi.MakeRedTrashButton("Remove all (" + removable.Count + ")",
-                "Remove these " + removable.Count + " curves from this card's clips. Asks first; one Undo brings them back.",
                 () => RemoveAllClipExtras(toggle), 6f));
         }
 
@@ -285,11 +283,9 @@ namespace Sildar.ToggleTweak.Editor
 
             string path = extra.path;
             if (extra.typeName != "Animator")
-                row.Add(ToggleTweakUi.MakePingButton(() => avatarRoot != null ? GameObjectToggleBuilder.ResolveTarget(avatarRoot, path) : null,
-                    "Show this object in the Hierarchy"));
+                row.Add(ToggleTweakUi.MakePingButton(() => avatarRoot != null ? GameObjectToggleBuilder.ResolveTarget(avatarRoot, path) : null));
             ClipExtra captured = extra;
-            row.Add(MakeSmallRemoveButton("Remove this curve from the card's clips. Asks first; Undo brings it back.",
-                () => RemoveClipExtrasOf(toggle, new List<ClipExtra> { captured })));
+            row.Add(MakeSmallRemoveButton(() => RemoveClipExtrasOf(toggle, new List<ClipExtra> { captured })));
             return row;
         }
 

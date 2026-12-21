@@ -29,7 +29,7 @@ namespace Sildar.ToggleTweak.Editor
 
         void BuildLayers(VisualElement root)
         {
-            Button add = ToggleTweakUi.MakeSmallButton("Add layer", "Add a ring, disc, arrow, symbol, text or badge.", ShowAddMenu, 4f, 18f, 1f);
+            Button add = ToggleTweakUi.MakeSmallButton("Add layer", null, ShowAddMenu, 4f, 18f, 1f);
             add.name = "tt-iconmaker-add-layer";
             layersFold = MakeCard("tt-iconmaker-layers", "Layers", "The picture is the photo with these layers over it. The first in the list is the top.", true, add,
                 out _, out VisualElement body);
@@ -109,7 +109,6 @@ namespace Sildar.ToggleTweak.Editor
             if (l == selectedLayer)
                 row.style.backgroundColor = ToggleTweakStyle.BoxTint;
             var tick = new Toggle { value = l.enabled };
-            tick.tooltip = l.kind == IconLayerKind.Photo ? "Show the photo. Off: only the other layers are drawn." : "Show this layer.";
             tick.style.marginLeft = 0;
             tick.style.marginRight = 0;
             tick.RegisterValueChangedCallback(e => { l.enabled = e.newValue; Recompose(); });
@@ -118,20 +117,23 @@ namespace Sildar.ToggleTweak.Editor
             layerNames[l] = name;
             name.style.flexGrow = 1;
             name.style.flexShrink = 1;
-            name.tooltip = "Select this layer to change it.";
             name.RegisterCallback<ClickEvent>(e => { selectedLayer = l; RebuildLayerList(); });
             row.Add(name);
             int at = recipe.layers.IndexOf(l);
-            Button up = ToggleTweakUi.MakeSmallButton("Up", "Move the layer one step towards the top.", () => MoveLayer(l, 1), 2f);
+            Button up = ToggleTweakUi.MakeSmallButton("Up", null, () => MoveLayer(l, 1), 2f);
             up.name = "tt-iconmaker-layer-up";
             up.SetEnabled(at < recipe.layers.Count - 1);
             row.Add(up);
-            Button down = ToggleTweakUi.MakeSmallButton("Down", "Move the layer one step towards the bottom.", () => MoveLayer(l, -1), 2f);
+            Button down = ToggleTweakUi.MakeSmallButton("Down", null, () => MoveLayer(l, -1), 2f);
             down.name = "tt-iconmaker-layer-down";
             down.SetEnabled(at > 0);
             row.Add(down);
             if (l.kind != IconLayerKind.Photo)
-                row.Add(ToggleTweakUi.MakeRedTrashButton("Remove layer", "Take this layer out of the picture.", () => RemoveLayer(l), 2f, "tt-iconmaker"));
+            {
+                Button remove = ToggleTweakUi.MakeRedTrashButton("Remove layer", () => RemoveLayer(l), 2f, "tt-iconmaker");
+                remove.tooltip = ""; // it removes its own row, like every row's trash button
+                row.Add(remove);
+            }
             else
             {
                 var slot = new VisualElement();
@@ -370,7 +372,6 @@ namespace Sildar.ToggleTweak.Editor
             if (!names.Contains(d.symbol)) names.Insert(0, d.symbol);
             var f = new PopupField<string>(names, l.symbol);
             f.name = "tt-iconmaker-symbol";
-            f.tooltip = "Which symbol to draw.";
             FixedField(f, 160);
             f.RegisterValueChangedCallback(e => Touched(() => l.symbol = e.newValue));
             layerSettings.Add(SettingRow("Symbol", f, d.symbol));
@@ -385,13 +386,11 @@ namespace Sildar.ToggleTweak.Editor
         {
             var pick = new ObjectField { objectType = typeof(Texture2D), allowSceneObjects = false, value = l.picture };
             pick.name = "tt-iconmaker-cornerpicture";
-            pick.tooltip = "Any picture, such as a logo or another icon. It is not changed.";
             FixedField(pick, 250);
             pick.RegisterValueChangedCallback(e => Touched(() => l.picture = e.newValue as Texture2D));
             layerSettings.Add(SettingRow<UnityEngine.Object>("Picture", pick, null));
             var corner = new PopupField<string>(new List<string>(CornerNames), (int)l.corner);
             corner.name = "tt-iconmaker-corner";
-            corner.tooltip = "The corner the picture sits in.";
             FixedField(corner, 160);
             corner.RegisterValueChangedCallback(e => Touched(() =>
             {
@@ -406,7 +405,6 @@ namespace Sildar.ToggleTweak.Editor
         {
             var f = new EnumField(l.shape);
             f.name = "tt-iconmaker-shape";
-            f.tooltip = "Cut the photo to a shape: None (as shot), Circle, Rounded (square with round corners) or Square.";
             FixedField(f, 160);
             f.RegisterValueChangedCallback(e => Touched(() => l.shape = (IconPhotoShape)e.newValue));
             layerSettings.Add(SettingRow<Enum>("Shape", f, d.shape));

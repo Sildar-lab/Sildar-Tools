@@ -58,13 +58,13 @@ namespace Sildar.ToggleTweak.Editor
             });
             top.Add(field);
 
-            top.Add(MakeSmallButton("Avatar menu", "Use the main Expressions Menu of the avatar (the creator's menu when the avatar uses a TT_ copy).", () =>
+            top.Add(MakeSmallButton("Avatar menu", null, () =>
             {
                 SetImportMenu(AvatarCopies.ImportSource(descriptor.expressionsMenu));
                 RescanImportLater();
             }));
 
-            Button rescan = MakeSmallButton("Rescan", "Read the menu, the avatar and its VRCFury / MA toggles again.", RescanImportLater);
+            Button rescan = MakeSmallButton("Rescan", null, RescanImportLater);
             ToggleTweakUi.SetLucideButtonIcon(rescan, "refresh-cw", "d_Refresh");
             top.Add(rescan);
             area.Add(top);
@@ -191,7 +191,7 @@ namespace Sildar.ToggleTweak.Editor
                                   "Apply only replaces creator toggles in a copy.", HelpBoxMessageType.Warning);
             ToggleTweakUi.Flex(box, 1, 1);
             row.Add(box);
-            row.Add(MakeSmallButton("Make TT copies", "Make TT_ copies of the FX, Parameters and Menu (the originals are not changed).", MakeTtCopies));
+            row.Add(MakeSmallButton("Make TT copies", null, MakeTtCopies));
             return row;
         }
 
@@ -205,7 +205,6 @@ namespace Sildar.ToggleTweak.Editor
             row.style.marginTop = 4;
 
             var search = new ToolbarSearchField { value = importSearch };
-            search.tooltip = "Search by name or parameter.";
             ToggleTweakUi.Flex(search, 1, 1);
             search.style.width = StyleKeyword.Auto;
             search.style.minWidth = 80;
@@ -217,7 +216,6 @@ namespace Sildar.ToggleTweak.Editor
             row.Add(search);
 
             var show = new DropdownField(ImportShowNames, Mathf.Clamp(importShow, 0, ImportShowNames.Count - 1));
-            show.tooltip = "Rows to show: New, Warnings, No actions or Not imported.";
             show.style.width = 110;
             show.style.flexShrink = 0;
             show.RegisterValueChangedCallback(evt =>

@@ -16,7 +16,7 @@ namespace Sildar.TextureExtractor
         // A channel icon: a small rounded square in the channel's color with its letter (0 R, 1 G, 2 B, 3 A).
         internal static VisualElement MakeChannelIcon(int channel, float size = 16f)
         {
-            var icon = new Label("RGBA".Substring(channel, 1)) { tooltip = "Channel " + "RGBA".Substring(channel, 1), pickingMode = PickingMode.Ignore };
+            var icon = new Label("RGBA".Substring(channel, 1)) { pickingMode = PickingMode.Ignore };
             Size(icon, size, size);
             icon.style.flexShrink = 0;
             icon.style.backgroundColor = TeStyle.Channel[channel];
@@ -34,7 +34,7 @@ namespace Sildar.TextureExtractor
         // The four channel icons in a row: the "RGBA" (whole picture) icon.
         internal static VisualElement MakeRgbaIcon(float size = 14f)
         {
-            var row = new VisualElement { tooltip = "RGBA (all four channels)" };
+            var row = new VisualElement();
             Row(row);
             row.style.flexShrink = 0;
             for (int c = 0; c < 4; c++)
@@ -127,8 +127,8 @@ namespace Sildar.TextureExtractor
         }
 
         // The small grey "x" button that removes one row or card (Core's, with TE's element names).
-        internal static Button MakeSmallRemoveButton(string tooltip, Action onClick, float marginLeft = 4f, float marginRight = 5f)
-            => ToggleTweakUi.MakeSmallRemoveButton(tooltip, onClick, marginLeft, marginRight, NamePrefix);
+        internal static Button MakeSmallRemoveButton(Action onClick, float marginLeft = 4f, float marginRight = 5f)
+            => ToggleTweakUi.MakeSmallRemoveButton(onClick, marginLeft, marginRight, NamePrefix);
 
         // TE's snapshot baseline names its button icons "te-button-icon(-image)": Core builds them with this prefix.
         private const string NamePrefix = "te";
@@ -139,8 +139,8 @@ namespace Sildar.TextureExtractor
             => ToggleTweakUi.SetButtonIcon(button, iconName, prefix, size, suffix, NamePrefix);
 
         // A red trash icon button for a Remove action (Core's, with TE's element names).
-        internal static Button MakeRedTrashButton(string word, string tooltip, Action onClick, float marginLeft = 4f)
-            => ToggleTweakUi.MakeRedTrashButton(word, tooltip, onClick, marginLeft, NamePrefix);
+        internal static Button MakeRedTrashButton(string word, Action onClick, float marginLeft = 4f)
+            => ToggleTweakUi.MakeRedTrashButton(word, onClick, marginLeft, NamePrefix);
 
         // A word button with a Lucide icon in front of the word (Core's, with TE's element names).
         internal static Button WithLucide(Button button, string lucideName, string word, string unityFallback = null)
@@ -151,7 +151,7 @@ namespace Sildar.TextureExtractor
             => ToggleTweakUi.SetLucideButtonIcon(button, lucideName, unityFallback, prefix, size, suffix, NamePrefix);
 
         // The "show in the Hierarchy" ping button (Core's, with TE's element names).
-        internal static Button MakePingButton(Func<UnityEngine.Object> getTarget, string tooltip = null) => ToggleTweakUi.MakePingButton(getTarget, tooltip, NamePrefix);
+        internal static Button MakePingButton(Func<UnityEngine.Object> getTarget) => ToggleTweakUi.MakePingButton(getTarget, NamePrefix);
 
         // The icon of a fold button (Core's, with TE's element names).
         internal static void SetFoldState(Button button, bool folded) => ToggleTweakUi.SetFoldState(button, folded, NamePrefix);
@@ -220,8 +220,8 @@ namespace Sildar.TextureExtractor
         internal static VisualElement MakeHeader(string toolName, string version) => ToolWindowChrome.MakeHeader(toolName, version, TeStyle.Grey);
 
         // The help box at the bottom of a window with a close button (Core's, with TE's element names).
-        internal static HelpBox MakeClosableHelpBox(string text, string closeTooltip, string closeIcon, Action onClose)
-            => ToolWindowChrome.MakeClosableHelpBox(text, closeTooltip, closeIcon, onClose, NamePrefix);
+        internal static HelpBox MakeClosableHelpBox(string text, string closeIcon, Action onClose)
+            => ToolWindowChrome.MakeClosableHelpBox(text, closeIcon, onClose, NamePrefix);
 
         // The bar under a tab's list: pinned at the bottom of the tab, the tab's main button(s) on the right.
         internal static VisualElement MakeBottomBar()
@@ -259,8 +259,8 @@ namespace Sildar.TextureExtractor
             return bar;
         }
 
-        // One tab (Core's, with TE's grey for a disabled tab).
-        internal static VisualElement MakeTab(string text, string iconName, bool active, string tooltip, Action onClick, bool enabled = true)
-            => ToolWindowChrome.MakeTab(text, iconName, active, tooltip, onClick, enabled, TeStyle.Grey);
+        // One tab (Core's). Every TE tab is always open, so no "why greyed".
+        internal static VisualElement MakeTab(string text, string iconName, bool active, Action onClick)
+            => ToolWindowChrome.MakeTab(text, iconName, active, onClick);
     }
 }

@@ -14,9 +14,8 @@ namespace Sildar.TextureExtractor
         // Block "Mesh": avatar, renderer, materials, UV channel and the problem line.
         private void AddMaskMeshBlock(VisualElement section)
         {
-            section.Add(MakeMaskBlockTitle("Mesh", "te-mask-mesh-block-mesh", "The avatar, renderer, materials and UV set to use."));
+            section.Add(MakeMaskBlockTitle("Mesh", "te-mask-mesh-block-mesh", null));
             var rootField = new ObjectField("Avatar") { name = "te-mask-mesh-root", objectType = typeof(GameObject), allowSceneObjects = true, value = _maskMeshRoot };
-            rootField.tooltip = "The avatar (or any object with meshes). Its mesh renderers are listed below.";
             rootField.RegisterValueChangedCallback(evt =>
             {
                 _maskMeshRoot = evt.newValue as GameObject;
@@ -33,7 +32,6 @@ namespace Sildar.TextureExtractor
                 var names = new List<string>();
                 foreach (Renderer r in _maskMeshRenderers) names.Add(MaskRendererName(r));
                 var rendererField = new DropdownField("Renderer", names, Mathf.Clamp(_maskMeshRendererIndex, 0, names.Count - 1)) { name = "te-mask-mesh-renderer" };
-                rendererField.tooltip = "The mesh renderer whose UV layout is drawn.";
                 rendererField.RegisterValueChangedCallback(evt =>
                 {
                     _maskMeshRendererIndex = rendererField.index;
@@ -57,7 +55,7 @@ namespace Sildar.TextureExtractor
                     string matName = s < mats.Length && mats[s] != null ? mats[s].name : "(none)";
                     var toggle = new Toggle(s + ": " + matName) { name = "te-mask-mesh-sub-" + s, value = _maskMeshSubs.Contains(s) };
                     CompactMaskToggle(toggle);
-                    toggle.tooltip = "Draw submesh " + s + "; where submeshes overlap, the larger weight wins. Materials often share one UV square: tick more only on purpose.";
+                    toggle.tooltip = "Where submeshes overlap, the larger weight wins.";
                     toggle.style.marginRight = 8;
                     toggle.RegisterValueChangedCallback(evt =>
                     {
@@ -99,9 +97,8 @@ namespace Sildar.TextureExtractor
         {
             if (_maskMeshMesh != null)
             {
-                section.Add(MakeMaskBlockTitle("White where", "te-mask-mesh-block-white", "What makes the mask white, and the Facing fade."));
+                section.Add(MakeMaskBlockTitle("White where", "te-mask-mesh-block-white", null));
                 var sourceField = new DropdownField("From", new List<string> { "Selection", "Bones", "Blend shape", "Distance", "Axis gradient", "Curvature" }, (int)_maskMeshSource) { name = "te-mask-mesh-source" };
-                sourceField.tooltip = "Which source decides where the mask is white.";
                 sourceField.RegisterValueChangedCallback(evt => { _maskMeshSource = (MaskSource)Mathf.Max(0, sourceField.index); ApplyMaskPaint(); ClearMaskMeshPreview(); BuildShell(); });
                 section.Add(sourceField);
                 if (_maskMeshSource == MaskSource.Bones) section.Add(MakeMaskBoneList());
@@ -126,7 +123,7 @@ namespace Sildar.TextureExtractor
         // Block "Edges": picture size and edge options.
         private void AddMaskEdgeOptions(VisualElement section)
         {
-            section.Add(MakeMaskBlockTitle("Shape", "te-mask-mesh-block-edges", "How the edge of the white looks."));
+            section.Add(MakeMaskBlockTitle("Shape", "te-mask-mesh-block-edges", null));
             var edge = new DropdownField("Edge", new List<string> { "Soft", "Hard" }, _maskMeshHard ? 1 : 0) { name = "te-mask-mesh-edge" };
             edge.tooltip = "Soft: smooth gradients (blur below). Hard: only black and white, cut at 50%.";
             edge.RegisterValueChangedCallback(evt =>
@@ -139,7 +136,6 @@ namespace Sildar.TextureExtractor
             edge.style.flexGrow = 1; edge.style.flexShrink = 1; edge.style.flexBasis = 0; edge.style.minWidth = 0;
             var invert = new Toggle("Invert") { name = "te-mask-mesh-invert", value = _maskMeshInvert };
             CompactMaskToggle(invert);
-            invert.tooltip = "Flips the finished picture: white becomes black and black white.";
             invert.RegisterValueChangedCallback(evt => { _maskMeshInvert = evt.newValue; ClearMaskMeshPreview(); });
             var edgeRow = new VisualElement();
             ToggleTweakUi.Row(edgeRow);
@@ -170,7 +166,6 @@ namespace Sildar.TextureExtractor
         {
             var wireToggle = new Toggle("UV lines") { name = "te-mask-mesh-wire-toggle", value = _maskMeshWire };
             CompactMaskToggle(wireToggle);
-            wireToggle.tooltip = "Draw the UV layout of the checked materials over the mask.";
             wireToggle.style.marginRight = 8;
             var previewImage = new Image { name = "te-mask-mesh-preview", scaleMode = ScaleMode.ScaleToFit, tooltip = "Preview at 512 px. Nothing is saved." };
             ToggleTweakUi.Size(previewImage, MaskPreviewShown, MaskPreviewShown);
@@ -193,7 +188,7 @@ namespace Sildar.TextureExtractor
             UpdateMaskPreviewPlaceholder();
             wireToggle.RegisterValueChangedCallback(evt => { _maskMeshWire = evt.newValue; wireImage.image = _maskMeshWire ? _maskMeshWireTex : null; });
             _maskMeshPreviewImage = previewImage;
-            section.Add(MakeMaskBlockTitle("Preview", "te-mask-mesh-block-preview", "A look at the mask before it is saved."));
+            section.Add(MakeMaskBlockTitle("Preview", "te-mask-mesh-block-preview", null));
             section.Add(previewImage);
             Label previewText = ToggleTweakUi.MakeLabel(_maskMeshPreviewText, ToggleTweakStyle.LightGrey, null, true, null, null, null, null, null, 2f);
             previewText.name = "te-mask-mesh-note";
@@ -213,13 +208,11 @@ namespace Sildar.TextureExtractor
             row.Add(wireToggle);
             var sceneToggle = new Toggle("Show in Scene") { name = "te-mask-mesh-scene-toggle", value = _maskMeshScene };
             CompactMaskToggle(sceneToggle);
-            sceneToggle.tooltip = "Shows the mask on the avatar in the Scene view.";
             sceneToggle.SetEnabled(_maskMeshMesh != null);
             sceneToggle.style.marginRight = 8;
             sceneToggle.style.flexShrink = 0;
             row.Add(sceneToggle);
             var sceneOpacity = new SliderInt("Opacity", 0, 100) { name = "te-mask-mesh-scene-opacity", value = _maskMeshSceneOpacity, showInputField = true };
-            sceneOpacity.tooltip = "How strongly the mask covers the avatar.";
             sceneOpacity.SetEnabled(_maskMeshMesh != null);
             sceneOpacity.RegisterValueChangedCallback(evt =>
             {
@@ -240,9 +233,8 @@ namespace Sildar.TextureExtractor
         // Block "Save": the file name and the save note.
         private void AddMaskSaveBlock(VisualElement section)
         {
-            section.Add(MakeMaskBlockTitle("Save", "te-mask-mesh-block-save", "Size, padding and the name of the saved file."));
+            section.Add(MakeMaskBlockTitle("Save", "te-mask-mesh-block-save", null));
             var resField = new DropdownField("Resolution", new List<string> { "512", "1024", "2048", "4096", "8192" }, _maskMeshResolution) { name = "te-mask-mesh-res" };
-            resField.tooltip = "Size of the saved picture in pixels (square).";
             resField.RegisterValueChangedCallback(evt => { _maskMeshResolution = resField.index; UpdateMaskMeshButtons(); });
             resField.style.width = 170;
             resField.style.flexShrink = 0;
@@ -260,7 +252,6 @@ namespace Sildar.TextureExtractor
             section.Add(sizeRow);
 
             var fileNameField = new TextField("File name") { name = "te-mask-mesh-filename", value = _maskMeshFileName };
-            fileNameField.tooltip = "The name of the saved mask (without .png).";
             fileNameField.RegisterValueChangedCallback(evt => { _maskMeshFileName = evt.newValue; UpdateMaskMeshButtons(); });
             section.Add(fileNameField);
             _maskMeshSaveLabel = ToggleTweakUi.MakeLabel(MaskSaveText(), ToggleTweakStyle.LightGrey, null, true, null, null, null, null, null, 2f);

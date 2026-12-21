@@ -38,9 +38,9 @@ namespace Sildar.ComponentTweak.Editor
                 info.style.alignSelf = Align.Center;
                 ToggleTweakUi.Ellipsis(info, true);
                 shapesBottom.Add(info);
-                shapesBottom.Add(ToggleTweakUi.MakeSmallButton("Cancel", "Leave the loaded file; nothing changes.", CancelShapesLoad));
+                shapesBottom.Add(ToggleTweakUi.MakeSmallButton("Cancel", null, CancelShapesLoad));
                 Button apply = ToggleTweakUi.MakeSmallButton("Apply" + (n > 0 ? " (" + n + ")" : ""),
-                    "Set the checked shapes to the weights of the file, on " + workAvatar.name + ". Ctrl+Z undoes it in one step.", ApplyShapesLoad);
+                    null, ApplyShapesLoad);
                 ToggleTweakUi.StyleApplyButton(apply);
                 apply.SetEnabled(n > 0);
                 shapesBottom.Add(apply);
@@ -54,22 +54,22 @@ namespace Sildar.ComponentTweak.Editor
             shapesBottom.Add(hint);
             if (shapesCompare)
             {
-                Button setDiff = ToggleTweakUi.MakeSmallButton("Set differing to 2nd", "Set the shapes now listed (search and filter count) whose weight differs to the 2nd Avatar's weight. The 2nd Avatar is not changed. Ctrl+Z undoes it in one step.", SetDifferingToSecond);
+                Button setDiff = ToggleTweakUi.MakeSmallButton("Set differing to 2nd", "Only the shapes listed now (search and filter).", SetDifferingToSecond);
                 setDiff.SetEnabled(shapesCompareData != null);
                 shapesBottom.Add(setDiff);
             }
             bool has = workAvatar != null && !shapesCompare;   // Save and Load work on one avatar: off while Compare is ticked
-            Button load = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Load...", "Read a shapes file and see what it would change. Nothing changes until you press Apply.", LoadShapesFile), "folder-open", "Load...");
+            Button load = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Load...", "Shows what would change first.", LoadShapesFile), "folder-open", "Load...");
             load.SetEnabled(has);
             if (shapesCompare)
                 load.tooltip = "Untick Compare to save or load: a shapes file belongs to one avatar.";
             shapesBottom.Add(load);
-            Button save = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Save...", "Write the weights of every shape of this avatar to a shapes file (text). Visemes (vrc.) are left out.", SaveShapesFile, 4), "save", "Save...");
+            Button save = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Save...", "Saves every shape weight of this avatar. Visemes (vrc.) are left out.", SaveShapesFile, 4), "save", "Save...");
             save.SetEnabled(has);
             if (shapesCompare)
                 save.tooltip = load.tooltip;
             shapesBottom.Add(save);
-            shapesBottom.Add(ToggleTweakUi.MakeSmallButton("Reset all to 0", "Set every listed shape of the avatar to 0 in the scene. Ctrl+Z undoes it.", ResetAllShapes, 4));
+            shapesBottom.Add(ToggleTweakUi.MakeSmallButton("Reset all to 0", null, ResetAllShapes, 4));
         }
 
         // Compare: the weights of the shown, differing shapes of the first avatar to the 2nd avatar's, one Undo step. The 2nd is never changed.
@@ -236,7 +236,7 @@ namespace Sildar.ComponentTweak.Editor
 
             var box = new VisualElement();
             ToggleTweakUi.PickRow meshRow = MakePickCheck(0, true, meshName,
-                (path.Length > 0 ? path : meshName) + "\nCheck or uncheck every shape of this mesh below.", FontStyle.Bold);
+                path.Length > 0 ? path : null, FontStyle.Bold);
             meshRow.Fold.Add(ToggleTweakUi.MakeFoldButton(!open, () =>
             {
                 if (!shapesLoadOpen.Remove(path))

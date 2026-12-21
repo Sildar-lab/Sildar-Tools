@@ -117,7 +117,7 @@ namespace Sildar.ToggleTweak.Editor
             Func<GameObject, bool> isAdded = go => MenuHasSingle(groupId, MakeGameObjectAction(go));
             List<MultiPickItem> items = MultiPickSources.BuildGameObjects(avatarRoot, isAdded);
             MultiPickWindow.Open("New toggles from GameObjects", "New toggles in " + menuName,
-                "Check objects, then Add: one new toggle each. Use Selection checks what is selected in the Hierarchy.",
+                "Check objects, then Add: one new toggle each. Use selection checks what is selected in the Hierarchy.",
                 items, picked => OnMenuGameObjectsPicked(groupId, picked, valid), null, valid);
         }
 
@@ -192,7 +192,7 @@ namespace Sildar.ToggleTweak.Editor
             bool[] activeWhenOn = { true };
             Action<VisualElement> footer = MakeComponentModeFooter("toggles", activeWhenOn);
             MultiPickWindow.Open("New toggles from Components", "New toggles in " + menuName,
-                "Check components, then Add: one new toggle each. Use Selection checks those on the selected objects.",
+                "Check components, then Add: one new toggle each. Use selection checks those on the selected objects.",
                 items, picked => OnMenuComponentsPicked(groupId, picked, activeWhenOn[0], valid), footer, valid);
         }
 

@@ -14,7 +14,7 @@ namespace Sildar.ToggleTweak.Editor
     public partial class ToggleTweakWindow : EditorWindow
     {
         // Tool version shown in the header. Change it here only.
-        internal const string ToolVersion = "0.1.4";
+        internal const string ToolVersion = "0.1.5";
 
         // Serialized so the window keeps its state when scripts reload.
         [SerializeField] private ToggleTweakProjectData projectData;
@@ -124,7 +124,7 @@ namespace Sildar.ToggleTweak.Editor
                 UpdateDbtSyncState();
         }
 
-        // After Apply All, Sync DBT or Update: draw the open tab again. RebuildList does nothing on a tab without the list
+        // After Apply all, Sync DBT or Update: draw the open tab again. RebuildList does nothing on a tab without the list
         // area (Parameters, FX Layers, Check, Settings), so those tabs and the action bar status stayed old until a tab switch.
         private void RefreshOpenTab()
         {
@@ -303,7 +303,6 @@ namespace Sildar.ToggleTweak.Editor
                     RefreshFooter(holder);
                 });
                 show.text = "? Show help";
-                show.tooltip = "Show the help box again.";
                 show.style.marginTop = 4;
                 show.style.alignSelf = Align.FlexStart;
                 holder.Add(show);
@@ -312,7 +311,7 @@ namespace Sildar.ToggleTweak.Editor
 
             // The text follows the open tab (TabHelp).
             HelpBox footer = ToolWindowChrome.MakeClosableHelpBox(TabHelp(),
-                "Close. Reopen with '? Show help'.", null, () =>
+                null, () =>
                 {
                     EditorPrefs.SetBool(HelpClosedKey, true);
                     RefreshFooter(holder);
@@ -604,7 +603,7 @@ private VisualElement BuildGroupRow(ToggleGroup group, int depth, List<object> l
             // The line only shows a problem: when the descriptor is found, the Setup card has no extra line.
             bool ok = avatarRoot != null && AvatarDescriptorUtility.HasDescriptor(avatarRoot);
             if (avatarRoot == null)
-                statusLabel.text = "No avatar assigned. Select an avatar and click Detect Avatar.";
+                statusLabel.text = "No avatar assigned. Select an avatar and click Detect avatar.";
             else
                 statusLabel.text = ok ? "Avatar descriptor detected." : "No VRC Avatar Descriptor on this object. Select the avatar root.";
             statusLabel.style.display = ok ? DisplayStyle.None : DisplayStyle.Flex;
@@ -650,7 +649,6 @@ private VisualElement BuildGroupRow(ToggleGroup group, int depth, List<object> l
 
             if (issues.Count == 0)
             {
-                validationArea.Add(new HelpBox("Validation: no configuration errors found.", HelpBoxMessageType.Info));
                 AddDbtOutOfDateLine();
                 return;
             }
@@ -705,7 +703,7 @@ private VisualElement BuildGroupRow(ToggleGroup group, int depth, List<object> l
                 if (entry.brokenAction != null)
                 {
                     Button find = null;
-                    find = MakeSmallButton("Find object", "Find an object with the same name and use its path.",
+                    find = MakeSmallButton("Find object", null,
                         () => ShowTargetFixMenu(captured, find));
                     ToggleTweakUi.SetButtonIcon(find, "Search Icon");
                     row.Add(find);
@@ -727,7 +725,7 @@ private VisualElement BuildGroupRow(ToggleGroup group, int depth, List<object> l
                 }
                 else if (entry.menuIssue != null && entry.menuIssue.fix != MenuParameterFix.None)
                 {
-                    row.Add(MakeSmallButton(captured.menuIssue.FixLabel, "Asks for confirmation before anything changes.",
+                    row.Add(MakeSmallButton(captured.menuIssue.FixLabel, null,
                         () => ConfirmMenuFix(captured.menuIssue)));
                 }
 

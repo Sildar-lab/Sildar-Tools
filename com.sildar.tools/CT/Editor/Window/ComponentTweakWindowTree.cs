@@ -125,16 +125,16 @@ namespace Sildar.ComponentTweak.Editor
             toolbar.Add(search);
 
             Button show = null;
-            show = ToggleTweakUi.MakeSmallButton(ShowButtonText(), "Which rows the list shows.", () => ShowFilterMenu(show.worldBound), 4f);
+            show = ToggleTweakUi.MakeSmallButton(ShowButtonText(), null, () => ShowFilterMenu(show.worldBound), 4f);
             toolbar.Add(show);
             Button check = null;
             check = ToggleTweakUi.MakeSmallButton("Check ▾",
-                "Check rows to edit them together (PhysBones or colliders).",
+                null,
                 () => ShowCheckMenu(check.worldBound), 4f);
             toolbar.Add(check);
             Button set = null;
             set = ToggleTweakUi.MakeSmallButton("Set ▾",
-                "Turn grab, pose or reset on or off for the checked PhysBones.",
+                null,
                 () => ShowSetMenu(set.worldBound), 4f);
             toolbar.Add(set);
             treeHost.Add(toolbar);

@@ -107,7 +107,7 @@ namespace Sildar.ToggleTweak.Editor
             }
             else
                 bar.Add(new VisualElement { style = { flexGrow = 1 } });
-            bar.Add(ToggleTweakUi.MakeSmallButton("Cancel", "Stop picking and leave the materials as they are.", () => End(), 6f));
+            bar.Add(ToggleTweakUi.MakeSmallButton("Cancel", null, () => End(), 6f));
             root.Add(bar);
         }
 

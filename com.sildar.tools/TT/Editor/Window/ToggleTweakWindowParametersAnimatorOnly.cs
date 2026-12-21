@@ -59,8 +59,8 @@ namespace Sildar.ToggleTweak.Editor
             ToggleTweakUi.Row(options);
             options.style.flexWrap = Wrap.Wrap;
             ToggleTweakUi.Margin(options, 2, 0, 2, 0);
-            options.Add(MakeAnimatorOnlyFlag("Saved", "Add them with Saved on.", paramAnimatorOnlySaved, value => paramAnimatorOnlySaved = value));
-            options.Add(MakeAnimatorOnlyFlag("Synced", "Add them with Synced on. Costs sync bits.", paramAnimatorOnlySynced, value => paramAnimatorOnlySynced = value));
+            options.Add(MakeAnimatorOnlyFlag("Saved", null, paramAnimatorOnlySaved, value => paramAnimatorOnlySaved = value));
+            options.Add(MakeAnimatorOnlyFlag("Synced", "Costs sync bits.", paramAnimatorOnlySynced, value => paramAnimatorOnlySynced = value));
             box.Add(options);
 
             for (int i = 0; i < paramAnimatorOnly.Count; i++)

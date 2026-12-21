@@ -63,7 +63,7 @@ namespace Sildar.ToggleTweak
         // Rules between Bool toggles (Exclusive, Link, Requires). Stage 1: data only, not applied to the avatar.
         // Old assets without this field load as an empty list. Keep this field at the end.
         public List<ToggleRule> rules = new List<ToggleRule>();
-        // Signature of the rule layers written by the last Apply Rules. Only used for the status dot of the Rules section.
+        // Signature of the rule layers written by the last Apply rules. Only used for the status dot of the Rules section.
         public string appliedRulesSignature = "";
 
         // Version of this data (redesign plan Stage 1, dcain 2026-11-10). 0 = made before versions existed.

@@ -51,7 +51,6 @@ namespace Sildar.ToggleTweak.Editor
             summary.style.marginBottom = 2;
             summary.style.flexShrink = 0;
             summary.style.whiteSpace = WhiteSpace.Normal;
-            summary.tooltip = "Controls only (menus are not counted). Use Show to list one kind.";
             return summary;
         }
 
@@ -114,7 +113,7 @@ namespace Sildar.ToggleTweak.Editor
                 ToggleTweakUi.SetGroupBox(pick.Box, on, total);
                 if (!enabled)
                     pick.Box.SetEnabled(false);
-                pick.Box.tooltip = enabled ? "Import this menu with its content, or none of it." : "This item cannot be imported.";
+                pick.Box.tooltip = enabled ? "" : "This item cannot be imported.";
                 ToggleTweakUi.OnGroupBox(pick.Box, value =>
                 {
                     SetImportGroupIncluded(capturedItem, value);
@@ -124,7 +123,7 @@ namespace Sildar.ToggleTweak.Editor
             else
             {
                 SetImportBox(pick.Box, included, enabled,
-                    enabled ? "Import this item. For a menu, its content is imported too." : "This item cannot be imported.",
+                    enabled ? null : "This item cannot be imported.",
                     value =>
                     {
                         SetImportIncluded(capturedItem, value);
@@ -152,7 +151,6 @@ namespace Sildar.ToggleTweak.Editor
             row.Add(type);
             if (hasDetails)
             {
-                name.tooltip = type.tooltip = open ? "Click to hide the details." : "Click to show the details.";
                 System.Action toggleDetails = () =>
                 {
                     if (!importDetails.Remove(capturedItem))

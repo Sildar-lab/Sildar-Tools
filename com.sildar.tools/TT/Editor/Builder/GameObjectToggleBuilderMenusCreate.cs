@@ -12,7 +12,7 @@ namespace Sildar.ToggleTweak.Editor
     {
         // ------------------------------------------------------------ empty menus
 
-        // Menus that have no menu file yet, or whose sub-menu control is in no menu. Apply Menu and Apply All
+        // Menus that have no menu file yet, or whose sub-menu control is in no menu. Apply menu and Apply all
         // create them too, also when they have no toggles. In the order of the Toggles tab. Read only.
         internal static List<ToggleGroup> GetMenusToCreate(
             ToggleTweakProjectData project, GameObject avatar, IEnumerable<ToggleGroup> groups)
@@ -123,7 +123,7 @@ namespace Sildar.ToggleTweak.Editor
             }
 
             TogglePreview.Stop(); // a running Scene preview is reset before the avatar is changed
-            // In a batch (Apply All / Apply Menu) everything goes into the caller's one Undo group.
+            // In a batch (Apply all / Apply menu) everything goes into the caller's one Undo group.
             bool ownUndoGroup = saveBatchDepth == 0;
             int undoGroup = UndoGroup.Begin("Toggle Tweak: Create Menus", ownUndoGroup);
 

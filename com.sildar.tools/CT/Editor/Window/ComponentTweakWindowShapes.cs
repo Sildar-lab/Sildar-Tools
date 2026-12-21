@@ -57,7 +57,7 @@ namespace Sildar.ComponentTweak.Editor
             var area = MakeTabArea();
             EnsureWorkAvatar();
             VisualElement avatarBox = MakeWorkAvatarRow();
-            VisualElement compareCheck = MakeCheck("Compare", shapesCompare, "Show a 2nd avatar's weights next to the sliders and mark the shapes that differ. Save and Load work on one avatar, so they are off while this is ticked.",
+            VisualElement compareCheck = MakeCheck("Compare", shapesCompare, "Shows a 2nd avatar's weights next to the sliders. Save and Load are off meanwhile.",
                 SetShapesCompare, out Toggle _);
             compareCheck.style.flexShrink = 0;   // "Compare" stays whole: the Avatar field gives way
             Label compareText = compareCheck.Q<Label>();
@@ -82,7 +82,6 @@ namespace Sildar.ComponentTweak.Editor
             bar.Add(MakeFoldIconButton("d_scrollup", "Collapse All", () => FoldAllShapes(true), 0f));
             bar.Add(MakeFoldIconButton("d_scrolldown", "Expand All", () => FoldAllShapes(false), -1f));
             var search = new ToolbarSearchField { value = shapesSearch };
-            search.tooltip = "Mesh names and shape names. Only the matching shapes are listed.";
             search.style.flexGrow = 1;
             search.style.flexShrink = 1;
             search.style.marginLeft = 6;
@@ -95,7 +94,7 @@ namespace Sildar.ComponentTweak.Editor
             });
             bar.Add(search);
             var filter = new DropdownField(new List<string>(ShapeFilterNames), (int)shapesFilter);
-            filter.tooltip = "Hide 0: only shapes above 0 in the scene (the list is built when you pick it, so a slider you move stays until the next refresh). Animated by FX: an FX clip writes the shape. Limited: Limit shapes caps it. Pinned: right-click a shape. Changed since load: shapes that no longer have the weight of the last Load or Save.";
+            filter.tooltip = "Limited: capped by Limit shapes. Pinned: right-click a shape.";
             filter.style.width = 125;
             filter.style.flexShrink = 0;
             filter.style.marginLeft = 4;
@@ -105,7 +104,7 @@ namespace Sildar.ComponentTweak.Editor
                 FillShapesBody();
             });
             bar.Add(filter);
-            Button refresh = ToggleTweakUi.MakeSmallButton("", "Read the meshes and the FX again (a swapped mesh or a new renderer).", () =>
+            Button refresh = ToggleTweakUi.MakeSmallButton("", null, () =>
             {
                 shapesFactsDirty = true;
                 FillShapesBody();
@@ -252,7 +251,6 @@ namespace Sildar.ComponentTweak.Editor
         {
             const int maxLines = 200;
             var fold = new Foldout { text = "Only on one avatar (" + lines.Count + ")", value = false };
-            fold.tooltip = "Meshes or shapes that only one of the two avatars has. They are not compared.";
             DarkHeader(fold);
             fold.style.marginTop = 4;
             for (int i = 0; i < lines.Count && i < maxLines; i++)
@@ -278,7 +276,7 @@ namespace Sildar.ComponentTweak.Editor
                 FillShapesBody();
         }
 
-        // "2nd Avatar" [field] [Select from Scene]: only read, never changed. Hidden until Compare is ticked.
+        // "2nd Avatar" [field] [Select from scene]: only read, never changed. Hidden until Compare is ticked.
         private VisualElement MakeCompareRow()
         {
             compareRow = new VisualElement();
@@ -289,15 +287,14 @@ namespace Sildar.ComponentTweak.Editor
             compareRow.style.display = shapesCompare ? DisplayStyle.Flex : DisplayStyle.None;
             compareRow.Add(ToggleTweakUi.MakeLabel("2nd Avatar", null, FontStyle.Bold));
             compareField = new ObjectField { objectType = typeof(GameObject), allowSceneObjects = true };
-            compareField.tooltip = "The avatar to compare with. Nothing on it is changed.";
             compareField.SetValueWithoutNotify(compareAvatar);
             compareField.style.flexGrow = 1;
             compareField.style.flexShrink = 1;
             compareField.style.marginLeft = 6;
             compareField.RegisterValueChangedCallback(evt => SetCompareAvatar(evt.newValue as GameObject, true));
             compareRow.Add(compareField);
-            compareRow.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Select from Scene", "Use the avatar of the object selected in the Hierarchy as the 2nd Avatar.",
-                () => SetCompareAvatar(Selection.activeGameObject, false), 4), "crosshair", "Select from Scene"));
+            compareRow.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Select from scene", null,
+                () => SetCompareAvatar(Selection.activeGameObject, false), 4), "crosshair", "Select from scene"));
             return compareRow;
         }
 
@@ -510,7 +507,7 @@ namespace Sildar.ComponentTweak.Editor
                 other.style.flexShrink = 0;
                 other.style.marginLeft = 4;
                 row.Add(other);
-                var copy = new Button { text = "◀", tooltip = "Set this shape on the first avatar to the 2nd Avatar's weight. The 2nd Avatar is not changed." };
+                var copy = new Button { text = "◀", tooltip = "Set this shape to the 2nd Avatar's weight." };
                 copy.style.width = 22;
                 copy.style.flexShrink = 0;
                 copy.style.marginLeft = 4;

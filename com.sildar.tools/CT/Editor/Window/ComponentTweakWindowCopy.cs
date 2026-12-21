@@ -59,7 +59,6 @@ namespace Sildar.ComponentTweak.Editor
             if (copySourceField == null)
             {
                 copySourceField = new ObjectField { objectType = typeof(GameObject), allowSceneObjects = true };
-                copySourceField.tooltip = "The avatar to copy the components from. Nothing on it is changed.";
                 copySourceField.RegisterValueChangedCallback(evt =>
                 {
                     SetCopySource(evt.newValue as GameObject, true);
@@ -70,13 +69,13 @@ namespace Sildar.ComponentTweak.Editor
             copySourceField.style.flexShrink = 1;
             copySourceField.style.marginLeft = 6;
             sourceRow.Add(copySourceField);
-            sourceRow.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Select from Scene",
-                "Use the avatar of the object selected in the Hierarchy as the source.", SelectCopySourceFromScene, 4), "crosshair", "Select from Scene"));
+            sourceRow.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Select from scene",
+                null, SelectCopySourceFromScene, 4), "crosshair", "Select from scene"));
             area.Add(sourceRow);
 
             // The Copy button is in the bottom bar under the list (FillCopyBody fills the list).
 
-            copyButton = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Copy", "Copy the checked components from the source avatar. Ctrl+Z undoes it.", RunCopy), "copy", "Copy");
+            copyButton = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Copy", null, RunCopy), "copy", "Copy");
             ToggleTweakUi.StyleApplyButton(copyButton);
 
             copyScroll = new ScrollView(ScrollViewMode.Vertical);
@@ -117,7 +116,6 @@ namespace Sildar.ComponentTweak.Editor
             if (workAvatarField == null)
             {
                 workAvatarField = new ObjectField { objectType = typeof(GameObject), allowSceneObjects = true };
-                workAvatarField.tooltip = "The avatar this tab works on (Copy: the one copied onto). Not the Settings avatar: Copy and Shapes keep their own.";
                 workAvatarField.RegisterValueChangedCallback(evt => SetWorkAvatar(evt.newValue as GameObject, true));
             }
             workAvatarField.SetValueWithoutNotify(workAvatar);
@@ -125,8 +123,8 @@ namespace Sildar.ComponentTweak.Editor
             workAvatarField.style.flexShrink = 1;
             workAvatarField.style.marginLeft = 6;
             row.Add(workAvatarField);
-            row.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Select from Scene",
-                "Use the avatar of the object selected in the Hierarchy.", SelectWorkAvatarFromScene, 4), "crosshair", "Select from Scene"));
+            row.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Select from scene",
+                null, SelectWorkAvatarFromScene, 4), "crosshair", "Select from scene"));
             box.Add(row);
 
             workAvatarNote = ToggleTweakUi.MakeLabel("", ToggleTweakStyle.Grey, null, true);
@@ -159,7 +157,7 @@ namespace Sildar.ComponentTweak.Editor
             SetWorkAvatar(picked, false);
         }
 
-        // The Avatar field and its "Select from Scene" button end here. Never touches avatarRoot or projectData. A file is refused
+        // The Avatar field and its "Select from scene" button end here. Never touches avatarRoot or projectData. A file is refused
         // and the avatar stays as it was; an emptied field clears it.
         internal void SetWorkAvatar(GameObject picked, bool allowNone)
         {
@@ -317,7 +315,7 @@ namespace Sildar.ComponentTweak.Editor
             return descriptor != null ? descriptor.gameObject : picked.transform.root.gameObject;
         }
 
-        // The "Copy from" field and the "Select from Scene" button both end here. A file is refused and the source stays as it was;
+        // The "Copy from" field and the "Select from scene" button both end here. A file is refused and the source stays as it was;
         // an emptied field (allowNone) clears the source.
         private void SetCopySource(GameObject picked, bool allowNone)
         {
@@ -368,8 +366,7 @@ namespace Sildar.ComponentTweak.Editor
                 return;
             string reason = CopyBlockedReason();
             copyButton.SetEnabled(reason == null);
-            copyButton.tooltip = reason ?? "Copy the checked components from " + copySource.name + " onto " + CopyTarget.name +
-                                 ", to the object with the same path. Ctrl+Z undoes it.";
+            copyButton.tooltip = reason ?? "";
         }
 
         // ------------------------------------------------------------------- list
@@ -470,7 +467,7 @@ namespace Sildar.ComponentTweak.Editor
             // Group box: [x] every type that can be ticked, [-] some (also when only a type that asks first is ticked: it is
             // copied, so the group must not look empty). The group does not fold: its arrow slot stays empty.
             ToggleTweakUi.PickRow groupRow = MakePickCheck(0, true, groupLabel,
-                "Check or uncheck every " + groupLabel.ToLower() + " type below" + (tickable.Count < types.Count ? " (not the ones that ask first)." : "."), FontStyle.Bold);
+                null, FontStyle.Bold);
             ToggleTweakUi.SetGroupBox(groupRow.Box, ticked, tickable.Count);
             groupRow.Box.showMixedValue = tickedAny > 0 && !groupRow.Box.value;
             ToggleTweakUi.OnGroupBox(groupRow.Box, on =>
@@ -506,8 +503,7 @@ namespace Sildar.ComponentTweak.Editor
             int count = SourceCount(t);
             // No fold: the options are one Options bar for every type (under the type lists). The arrow slot stays empty.
             ToggleTweakUi.PickRow typeRow = MakePickCheck(1, true, t.label,
-                "Copy the " + t.label + " of the source avatar. " + (copySource == null ? "" : count + " on the source.") +
-                (t.needsConfirm ? " Replaces the settings this avatar has; you are asked first." : ""),
+                t.needsConfirm ? "Replaces the settings this avatar has; you are asked first." : null,
                 FontStyle.Normal, CtIcons.CopyIconSize, CopyTypeNameWidth);
             VisualElement icon = CtIcons.ForCopyType(t);
             if (icon != null)
@@ -533,7 +529,7 @@ namespace Sildar.ComponentTweak.Editor
                 Label tag = ToggleTweakUi.MakeLabel(asksFirst, ToggleTweakStyle.WarningText);
                 tag.style.fontSize = 10;
                 tag.style.marginRight = 10;
-                tag.tooltip = "Replaces the settings this avatar has; you are asked first. The group box does not check it.";
+                tag.tooltip = "Replaces this avatar's settings; the group box does not check it.";
                 right.Add(tag);
             }
             if (copyLast != null && copyLast.ContainsKey(t.key))
@@ -545,7 +541,7 @@ namespace Sildar.ComponentTweak.Editor
             if (copySource != null)
             {
                 Label n = ToggleTweakUi.MakeLabel(count.ToString(), ToggleTweakStyle.LightGrey);
-                n.tooltip = count + " on the source avatar, not counting the ones inside its add-ons (they come with the add-on)";
+                n.tooltip = "Without the ones inside add-ons (they come with the add-on).";
                 n.style.minWidth = 28;
                 n.style.unityTextAlign = TextAnchor.MiddleRight;
                 right.Add(n);
@@ -559,12 +555,11 @@ namespace Sildar.ComponentTweak.Editor
         private VisualElement MakeCopyOptionsBar()
         {
             VisualElement bar = MakeOptionsBar(MakeCheck("Copy GameObjects", copyMakeObjects,
-                "Make the objects that are missing on this avatar (same names and positions), so the components have a place.",
+                "Makes the objects that are missing on this avatar, so the components have a place.",
                 on => copyMakeObjects = on, out Toggle _));
             bar.style.flexWrap = Wrap.Wrap;
             VisualElement old = MakeCheck("Remove old", copyRemoveOld,
-                "On the objects that get a copy: remove the components of the checked types that this avatar has there and the source does not. " +
-                "Add-ons, toggled and animated ones stay. The Copy dialog lists what goes.", on => copyRemoveOld = on, out Toggle _);
+                "Removes components of the checked types that the source does not have. Add-ons, toggled and animated ones stay.", on => copyRemoveOld = on, out Toggle _);
             old.style.marginLeft = 12;
             bar.Add(old);
             VisualElement scale = MakeAdjustScaleOption();

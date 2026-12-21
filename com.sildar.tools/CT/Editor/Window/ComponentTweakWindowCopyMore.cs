@@ -188,7 +188,7 @@ namespace Sildar.ComponentTweak.Editor
             var box = new HelpBox(CopyTarget.name + " has no VRC Avatar Descriptor. Copy one (check it under Other components) or add an empty one.", HelpBoxMessageType.Info);
             box.style.flexShrink = 0;
             var add = ToggleTweakUi.MakeSmallButton("Add empty Descriptor",
-                "Add a VRC Avatar Descriptor with the SDK's default values to " + CopyTarget.name + ". Ctrl+Z undoes it.", () =>
+                "Adds a VRC Avatar Descriptor with the default values.", () =>
                 {
                     AddEmptyDescriptor(CopyTarget);
                     RefreshAfterCopyEdit();
@@ -278,9 +278,7 @@ namespace Sildar.ComponentTweak.Editor
             // The group box only shows its children: [x] all add-ons copied, [ ] none, [-] some. A click on [ ] or [-] ticks
             // all of them, on [x] it unticks all (STYLE.md "Pick lists"). Nothing is saved for the box itself.
             ToggleTweakUi.PickRow masterRow = MakePickCheck(0, true, "Add-ons",
-                "Add-ons on the source avatar: prefabs (GogoLoco, a prop...) are made again on this avatar from the same prefab; " +
-                "unpacked ones (SPS, Penetration Contact System: a VRCFury or Modular Avatar object with no prefab) are copied as a whole subtree. " +
-                "One with the same name already there is skipped, never replaced.", FontStyle.Bold);
+                "Prefabs are made again from the same prefab; unpacked add-ons are copied whole. One that is already there is skipped.", FontStyle.Bold);
             ToggleTweakUi.SetGroupBox(masterRow.Box, ticked, copyable.Count);
             ToggleTweakUi.OnGroupBox(masterRow.Box, on =>
             {
@@ -296,7 +294,7 @@ namespace Sildar.ComponentTweak.Editor
             if (CopyTarget != null)
             {
                 fromTo = ToggleTweakUi.MakeLabel(copySource.name + " -> " + CopyTarget.name, ToggleTweakStyle.LightGrey);
-                fromTo.tooltip = "Add-ons are read from the first avatar and made on the second.";
+                fromTo.tooltip = fromTo.text;
                 fromTo.style.whiteSpace = WhiteSpace.NoWrap;
                 fromTo.style.overflow = Overflow.Hidden;
                 fromTo.style.textOverflow = TextOverflow.Ellipsis;
@@ -317,8 +315,7 @@ namespace Sildar.ComponentTweak.Editor
                 bool twin = !shownPaths.Add(path);
                 bool unpacked = IsUnpackedAddon(path);
                 ToggleTweakUi.PickRow tickRow = MakePickCheck(1, true, path + (unpacked ? " (unpacked)" : ""),
-                    twin ? "Not copied: an add-on with the same name under the same parent comes first. Rename one on the source to copy both."
-                    : "Copy the " + (unpacked ? "unpacked add-on '" : "add-on '") + a.Value + "' (at " + path + " on the source). Uncheck to leave it out.",
+                    twin ? "Not copied: an add-on with the same name under the same parent comes first. Rename one on the source to copy both." : path,
                     nameWidth: CopyAddonNameWidth);
                 // A twin is never copied and shares the first one's skip key (its path): a greyed, empty box, so it can not untick the first.
                 tickRow.Box.SetValueWithoutNotify(!twin && !copyAddonSkip.Contains(path));
@@ -338,8 +335,7 @@ namespace Sildar.ComponentTweak.Editor
                 list.Add(MakeSplitRow(tick, where));
             }
             VisualElement overrides = MakeCheck("Copy property overrides", !copyNoOverrides,
-                "Also copy the values changed on each add-on prefab (what makes it different from the prefab asset). " +
-                "Off: the add-on comes as the prefab is, at the same place. Unpacked add-ons have no prefab and are not affected.", on => copyNoOverrides = !on, out Toggle _);
+                "Also copies the values changed on each add-on prefab. Off: the add-on comes as the prefab is.", on => copyNoOverrides = !on, out Toggle _);
             overrides.SetEnabled(ticked > 0);   // nothing to override while no add-on is ticked
             list.Add(MakeOptionsBar(overrides));
             body.Add(list);
@@ -364,18 +360,17 @@ namespace Sildar.ComponentTweak.Editor
         private void AddTransformGroup(VisualElement body)
         {
             body.Add(MakeSectionTitle("Transforms",
-                "Set the local position, rotation or scale of the objects that exist on both avatars (same path) and differ, from the source. " +
-                "Pick the objects in the list. The avatar root only for its scale (Adjust scale is then not used). Not add-ons, not objects an animation or constraint moves."));
+                "Objects with the same path on both avatars that differ. Not add-ons, nor objects an animation or constraint moves."));
             Label outfitNote = ToggleTweakUi.MakeLabel("To an outfit on this avatar: Shapes > Transform > Transfer...", ToggleTweakStyle.NoteText, null, true);
             outfitNote.name = "CopyTransformsOutfitNote";
             outfitNote.style.marginLeft = CopyBarInset;
             body.Add(outfitNote);
             var row = MakeOptionsBar(null);
-            row.Add(MakeCheck("Position", copyPos, "Copy the local position of the objects you pick below.", on => { copyPos = on; FillCopyBody(); }, out Toggle _));
-            VisualElement rot = MakeCheck("Rotation", copyRot, "Copy the local rotation of the objects you pick below.", on => { copyRot = on; FillCopyBody(); }, out Toggle _);
+            row.Add(MakeCheck("Position", copyPos, null, on => { copyPos = on; FillCopyBody(); }, out Toggle _));
+            VisualElement rot = MakeCheck("Rotation", copyRot, null, on => { copyRot = on; FillCopyBody(); }, out Toggle _);
             rot.style.marginLeft = 12;
             row.Add(rot);
-            VisualElement scl = MakeCheck("Scale", copyScl, "Copy the local scale of the objects you pick below.", on => { copyScl = on; FillCopyBody(); }, out Toggle _);
+            VisualElement scl = MakeCheck("Scale", copyScl, null, on => { copyScl = on; FillCopyBody(); }, out Toggle _);
             scl.style.marginLeft = 12;
             row.Add(scl);
             body.Add(row);
@@ -403,7 +398,7 @@ namespace Sildar.ComponentTweak.Editor
             }));
             head.Add(ToggleTweakUi.MakeLabel("Objects that differ", null, FontStyle.Bold));
             Label count = ToggleTweakUi.MakeLabel(ticked + " of " + cands.Count + " checked", TickCountColor(ticked, cands.Count));
-            count.tooltip = "Only the checked objects change. Objects an animation or constraint moves cannot be checked.";
+            count.tooltip = "Objects an animation or constraint moves cannot be checked.";
             VisualElement header = MakeSplitRow(head, count);
             header.style.marginLeft = CopyBarInset;   // lines up with the Options bar above
             header.style.marginTop = 4;
@@ -437,7 +432,7 @@ namespace Sildar.ComponentTweak.Editor
             var box = new VisualElement();
 
             ToggleTweakUi.PickRow groupRow = MakePickCheck(0, true, group,
-                "Check or uncheck every " + group.ToLower() + " object below (the blocked ones cannot be checked).", FontStyle.Bold);
+                null, FontStyle.Bold);
             groupRow.Fold.Add(ToggleTweakUi.MakeFoldButton(!open, () =>
             {
                 if (!copyXformGroupsOpen.Remove(group))
@@ -459,7 +454,7 @@ namespace Sildar.ComponentTweak.Editor
             int blockedCount = inGroup.Count - pickable.Count;
             Label count = ToggleTweakUi.MakeLabel(ticked + " of " + pickable.Count + " checked" + (blockedCount > 0 ? ", " + blockedCount + " blocked" : ""),
                 TickCountColor(ticked, pickable.Count));
-            count.tooltip = "Objects of this region that differ and can change, how many are checked, and how many are blocked by an animation or constraint.";
+            count.tooltip = blockedCount > 0 ? "Blocked: an animation or constraint moves it." : "";
             VisualElement groupBar = MakeSplitRow(left, count);
             ToggleTweakUi.StyleSectionBar(groupBar, GroupBarColor(ticked));
             groupBar.style.marginTop = 4;

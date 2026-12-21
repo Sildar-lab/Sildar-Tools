@@ -47,7 +47,7 @@ namespace Sildar.ToggleTweak.Editor
 
         // Shows the 'Avatar Required' dialog.
         private const string AvatarSelectMessage = "Select the avatar in the Settings tab first.";
-        private const string AvatarSetMessage = "Set the avatar first. Use the Avatar field or Detect Avatar.";
+        private const string AvatarSetMessage = "Set the avatar first. Use the Avatar field or Detect avatar.";
 
         private static void RequireAvatar(string message)
         {

@@ -289,7 +289,7 @@ namespace Sildar.ToggleTweak.Editor
 
         private static string NameOf(VRCExpressionsMenu.Control control)
         {
-            // A name of spaces only (a spacer control) is no name either: a menu named "  " would block Apply All.
+            // A name of spaces only (a spacer control) is no name either: a menu named "  " would block Apply all.
             return string.IsNullOrWhiteSpace(control.name) ? "(no name)" : control.name;
         }
 
@@ -352,7 +352,7 @@ namespace Sildar.ToggleTweak.Editor
 
             // A menu with nothing Toggle Tweak can import (an add-on's own menu, for example GoGo Loco, merged by Modular Avatar at
             // upload): left out and kept in the menu copy, so it still opens there. Without this it came in as a Toggle Tweak
-            // menu with no toggles, and Apply All stopped on its unnamed menus.
+            // menu with no toggles, and Apply all stopped on its unnamed menus.
             // A menu with no control at all stays as before: it can be a place for items another add-on moves in at upload.
             if (item.children.Count > 0 && !HasImportableContent(item))
             {

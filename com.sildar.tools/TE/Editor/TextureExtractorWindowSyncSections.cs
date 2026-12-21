@@ -87,7 +87,7 @@ namespace Sildar.TextureExtractor
             host.style.minHeight = 120;
             TeUi.Margin(host, top: 6);
 
-            VisualElement box = TeUi.MakeSection("Sections to copy", "Which groups of values are copied. Everything starts unchecked.");
+            VisualElement box = TeUi.MakeSection("Sections to copy", null);
             host.Add(box);
 
             foreach (string label in MaterialSyncSections.WantedLabels)
@@ -119,7 +119,7 @@ namespace Sildar.TextureExtractor
             // and is never saved on its own; a click on [ ] / [-] ticks all, on [x] unticks all.
             Toggle tick = pick.Box;
             // A locked source has the section too, but cannot be read (audit E1: "not in this shader" was wrong there).
-            tick.tooltip = section != null ? "Check or uncheck every property of this section (the protected masks stay unchecked)."
+            tick.tooltip = section != null ? ""
                 : _syncSectionsLocked ? "The source is locked: its sections cannot be read."
                 : "The source's shader has no \"" + label + "\" section.";
             tick.SetEnabled(section != null);
@@ -143,7 +143,7 @@ namespace Sildar.TextureExtractor
             count.style.unityTextAlign = TextAnchor.MiddleRight;
             if (section != null)
             {
-                VisualElement sectionDot = ToggleTweakUi.MakeStatusDot(TeStyle.Grey, "");
+                VisualElement sectionDot = ToggleTweakUi.MakeStatusDot(TeStyle.Grey);
                 _syncGroupDots.Add(new KeyValuePair<VisualElement, List<SyncProperty>>(sectionDot, section.Properties));
                 AddPickDot(pick, sectionDot);
             }
@@ -152,7 +152,7 @@ namespace Sildar.TextureExtractor
             name.style.flexGrow = 0;
             if (section != null)
             {
-                Button plain = ToggleTweakUi.MakeSmallButton("Plain values", "Check the plain values of this section and its Matcap / CubeMap images.",
+                Button plain = ToggleTweakUi.MakeSmallButton("Plain values", "Also checks the Matcap and CubeMap images.",
                     () => SetSyncTicked(section.Properties.Where(p => p.DefaultOn), true), 4f, 18f, 0f, true);
                 pick.Rest.Add(plain);
                 pick.Rest.Add(MakeFindButton(label));
@@ -217,10 +217,9 @@ namespace Sildar.TextureExtractor
             int copyableTicked = copyable.Count(SyncIsTicked);
             Toggle groupTick = groupPick.Box;
             ToggleTweakUi.SetGroupBox(groupTick, copyableTicked, copyable.Count);
-            groupTick.tooltip = "Check or uncheck every property in this group (the protected masks stay unchecked).";
             _syncNeedTarget.Add(new KeyValuePair<Toggle, KeyValuePair<bool, string>>(groupTick, new KeyValuePair<bool, string>(copyable.Count > 0, groupTick.tooltip)));
             ToggleTweakUi.OnGroupBox(groupTick, on => SetSyncTicked(list, on));
-            VisualElement groupDot = ToggleTweakUi.MakeStatusDot(TeStyle.Grey, "");
+            VisualElement groupDot = ToggleTweakUi.MakeStatusDot(TeStyle.Grey);
             _syncGroupDots.Add(new KeyValuePair<VisualElement, List<SyncProperty>>(groupDot, list));
             AddPickDot(groupPick, groupDot); // Pick list (STYLE.md): fold, box, dot, name.
             groupPick.Name.text = title;
@@ -251,7 +250,7 @@ namespace Sildar.TextureExtractor
                 toggle.RegisterValueChangedCallback(evt => { _syncTicked[p.Name] = evt.newValue; UpdateSyncSectionCounts(); });
                 // The dot tells whether the value differs in the targets (orange), is the same (green) or cannot be compared (grey),
                 // ticked or not. UpdateSyncDots sets it.
-                VisualElement dot = ToggleTweakUi.MakeStatusDot(TeStyle.Grey, "");
+                VisualElement dot = ToggleTweakUi.MakeStatusDot(TeStyle.Grey);
                 _syncDots[p.Name] = new KeyValuePair<VisualElement, string>(dot, section.Label);
                 AddPickDot(valuePick, dot); // Pick list (STYLE.md): box, dot, name.
                 Label text = valuePick.Name;
@@ -340,11 +339,11 @@ namespace Sildar.TextureExtractor
                 }
                 else if (differs > 0)
                 {
-                    SetSyncDot(dot, ToggleTweakStyle.Orange, "Differs in " + differs + " of " + targetCount + (targetCount == 1 ? " target." : " targets."));
+                    SetSyncDot(dot, ToggleTweakStyle.Orange);
                 }
                 else
                 {
-                    SetSyncDot(dot, ToggleTweakStyle.Green, "Already the same in " + (targetCount == 1 ? "the target" : "all " + targetCount + " targets") + " (applied, or nothing to change).");
+                    SetSyncDot(dot, ToggleTweakStyle.Green);
                 }
             }
             foreach (KeyValuePair<VisualElement, List<SyncProperty>> group in _syncGroupDots)
@@ -352,8 +351,8 @@ namespace Sildar.TextureExtractor
                 if (SyncSwitchOff(group.Value, true)) { SetSyncDot(group.Key, SyncOffDot, "Switched off in the source."); continue; }
                 if (targetCount == 0) { SetSyncDot(group.Key, TeStyle.Grey, "Check a target material to compare."); continue; }
                 int different = group.Value.Count(p => { int n; return _syncDiff.TryGetValue(p.Name, out n) && n > 0; });
-                if (different > 0) SetSyncDot(group.Key, ToggleTweakStyle.Orange, different + " of " + group.Value.Count + " values differ in the targets.");
-                else SetSyncDot(group.Key, ToggleTweakStyle.Green, "All " + group.Value.Count + " values are the same in the targets.");
+                if (different > 0) SetSyncDot(group.Key, ToggleTweakStyle.Orange);
+                else SetSyncDot(group.Key, ToggleTweakStyle.Green);
             }
         }
 
@@ -371,8 +370,8 @@ namespace Sildar.TextureExtractor
         // Poiyomi's own Search box (Unity cannot scroll to one property of another inspector). A copy icon, not the ping's magnifier.
         private Button MakeFindButton(string text)
         {
-            Button find = TeUi.MakePingButton(() => _sync.Source,
-                "Copy \"" + text + "\" to paste into the Search box of Poiyomi's inspector.");
+            Button find = TeUi.MakePingButton(() => _sync.Source);
+            find.tooltip = "Copies \"" + text + "\" for the Search box of Poiyomi's inspector.";
             TeUi.SetButtonIcon(find, FindButtonIcon);
             find.clicked += () =>
             {
@@ -411,10 +410,11 @@ namespace Sildar.TextureExtractor
             return _sync.Source.HasProperty(sw.Name) && _sync.Source.GetFloat(sw.Name) == 0f;
         }
 
-        private static void SetSyncDot(VisualElement dot, Color color, string tooltip)
+        // why: only for a grey or dark dot, which does not explain itself (STYLE.md). Orange = differs, green = the same.
+        private static void SetSyncDot(VisualElement dot, Color color, string why = null)
         {
             dot.style.backgroundColor = color;
-            dot.tooltip = tooltip;
+            dot.tooltip = why;
         }
 
         // "14 of 61 differ in the targets": ticked properties of the section whose value is different in a ticked target.

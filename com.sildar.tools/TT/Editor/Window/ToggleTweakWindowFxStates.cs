@@ -34,8 +34,8 @@ namespace Sildar.ToggleTweak.Editor
             var status = new VisualElement();
             ToggleTweakUi.Row(status);
             status.style.flexShrink = 0;
-            status.tooltip = "Set Write Defaults on every state of the creator layers in the TT_ FX copy. Toggle Tweak layers keep their own.";
-            status.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(FxWdDotColor(on, off, mixed, vrcFury), FxWdDotTooltip(on, off, mixed, vrcFury))));
+            status.tooltip = FxWdTooltip(on, off, mixed, vrcFury) + "\nToggle Tweak's own layers are not changed.";
+            status.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(FxWdDotColor(on, off, mixed, vrcFury))));
             Label title = ToggleTweakUi.MakeLabel("Write Defaults");
             title.style.unityFontStyleAndWeight = FontStyle.Bold;
             status.Add(title);
@@ -51,9 +51,9 @@ namespace Sildar.ToggleTweak.Editor
             line.style.flexShrink = 0;
             line.style.marginTop = 2;
             bool canWrite = FxCanWriteWd();
-            Button setOn = ToggleTweakUi.MakeSmallButton("Set all WD on", "Turn Write Defaults on for every state of the creator layers (asks first).",
+            Button setOn = ToggleTweakUi.MakeSmallButton("Set all WD on", null,
                 () => ConfirmFxSetWd(true, -1), 0f);
-            Button setOff = ToggleTweakUi.MakeSmallButton("Set all WD off", "Turn Write Defaults off for every state of the creator layers (asks first).",
+            Button setOff = ToggleTweakUi.MakeSmallButton("Set all WD off", null,
                 () => ConfirmFxSetWd(false, -1), 4f);
             setOn.SetEnabled(canWrite);
             setOff.SetEnabled(canWrite);
@@ -85,7 +85,7 @@ namespace Sildar.ToggleTweak.Editor
             return vrcFury ? ToggleTweakStyle.Yellow : ToggleTweakStyle.Orange;
         }
 
-        internal static string FxWdDotTooltip(int on, int off, int mixed, bool vrcFury)
+        internal static string FxWdTooltip(int on, int off, int mixed, bool vrcFury)
         {
             if (mixed == 0 && (on == 0 || off == 0))
                 return "Every layer uses the same Write Defaults.";
@@ -134,9 +134,9 @@ namespace Sildar.ToggleTweak.Editor
                 ToggleTweakUi.Row(buttons);
                 buttons.style.flexShrink = 0;
                 int index = row.index;
-                Button on = ToggleTweakUi.MakeSmallButton("This layer WD on", "Turn Write Defaults on for the states of this layer.",
+                Button on = ToggleTweakUi.MakeSmallButton("This layer WD on", null,
                     () => ConfirmFxSetWd(true, index), 0f);
-                Button off = ToggleTweakUi.MakeSmallButton("This layer WD off", "Turn Write Defaults off for the states of this layer.",
+                Button off = ToggleTweakUi.MakeSmallButton("This layer WD off", null,
                     () => ConfirmFxSetWd(false, index), 4f);
                 on.SetEnabled(!leftAlone);
                 off.SetEnabled(!leftAlone);
@@ -180,7 +180,7 @@ namespace Sildar.ToggleTweak.Editor
                 wd.style.flexShrink = 0;
                 line.Add(wd);
                 AnimatorState state = s.state;
-                line.Add(ToggleTweakUi.MakeSmallButton("View", "Select this state: the Inspector shows its Write Defaults and the rest.",
+                line.Add(ToggleTweakUi.MakeSmallButton("View", null,
                     () => Selection.activeObject = state, 2f, 16f));
                 box.Add(line);
             }

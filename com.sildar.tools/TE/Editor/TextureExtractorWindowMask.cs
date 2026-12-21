@@ -210,13 +210,14 @@ namespace Sildar.TextureExtractor
             {
                 bool any = _maskSplitOn[0] || _maskSplitOn[1] || _maskSplitOn[2] || _maskSplitOn[3];
                 _maskSplitButton.SetEnabled(_maskSource != null && any);
-                _maskSplitButton.tooltip = _maskSource == null ? "Pick a texture to split first." : !any ? "Check at least one channel." : "Save the checked channels of the texture as grayscale files.";
+                _maskSplitButton.tooltip = _maskSource == null ? "Pick a texture to split first." : !any ? "Check at least one channel." : "";
             }
             if (_maskPackButton != null)
             {
                 bool can = MaskCanPack() && !string.IsNullOrWhiteSpace(_maskPackName);
                 _maskPackButton.SetEnabled(can);
-                _maskPackButton.tooltip = !MaskCanPack() ? "Pick a texture and a channel for at least one output channel." : string.IsNullOrWhiteSpace(_maskPackName) ? "Type a file name." : "Save the routing table as one RGBA texture.";
+                _maskPackButton.tooltip = !MaskCanPack() ? "Pick a texture and a channel for at least one output channel."
+                : string.IsNullOrWhiteSpace(_maskPackName) ? "Type a file name." : "";
             }
         }
 
@@ -236,8 +237,8 @@ namespace Sildar.TextureExtractor
             field.tooltip = "The output folder. Empty: " + whenEmpty + ".";
             ToggleTweakUi.Flex(field, 1, 1);
             row.Add(field);
-            row.Add(ToggleTweakUi.MakeSmallButton("...", "Pick a folder inside Assets.", pick, 4f));
-            row.Add(TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Clear", "No output folder: " + whenEmpty + ".", clear, 4f), "eraser", "Clear"));
+            row.Add(ToggleTweakUi.MakeSmallButton("...", null, pick, 4f));
+            row.Add(TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Clear", null, clear, 4f), "eraser", "Clear"));
             return row;
         }
 

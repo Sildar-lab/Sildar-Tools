@@ -23,7 +23,7 @@ namespace Sildar.ComponentTweak.Editor
         private void AddOrganizeButtons(VisualElement top)
         {
             Button groups = ToggleTweakUi.MakeSmallButton(organizeEditGroups ? "Close groups" : "Groups...",
-                "Edit the groups and their keywords.", () =>
+                null, () =>
                 {
                     organizeEditGroups = !organizeEditGroups;
                     RebuildContent();
@@ -35,15 +35,14 @@ namespace Sildar.ComponentTweak.Editor
         private void AddOrganizeActionButtons(VisualElement bar)
         {
             organizeApplyButton = ToggleTweakUi.MakeSmallButton("Organize",
-                "Move the green rows under '" + OrganizePlanner.PhysBoneRootName + "' and '" + OrganizePlanner.ColliderRootName +
-                "'. Stats don't change.", ApplyOrganize);
+                "Moves the green rows under '" + OrganizePlanner.PhysBoneRootName + "' and '" + OrganizePlanner.ColliderRootName + "'.", ApplyOrganize);
             // The same dark green as Toggle Tweak's Apply buttons.
             ToggleTweakUi.StyleApplyButton(organizeApplyButton);
             organizeApplyButton.SetEnabled(false);
             bar.Add(organizeApplyButton);
 
             organizeMoveBackButton = ToggleTweakUi.MakeSmallButton("Back to bones",
-                "Put everything back on the bones.", MoveBackOrganize);
+                null, MoveBackOrganize);
             organizeMoveBackButton.SetEnabled(false);
             bar.Add(organizeMoveBackButton);
         }
@@ -76,14 +75,22 @@ namespace Sildar.ComponentTweak.Editor
                     FontStyle.Bold, wrap: true, marginLeft: 3));
 
             string text = moveCount == 0 && blocked == 0 && done > 0 ? "Organize: everything is organized."
-                : string.Format("Organize: {0} to move  ·  {1} blocked  ·  {2} done", moveCount, blocked, done) +
+                // In the colours of the row dots, so the line is their legend.
+                : string.Format("Organize: {0}  ·  {1}  ·  {2}", InColor(moveCount, " to move", ToggleTweakStyle.OkText),
+                      InColor(blocked, " blocked", ToggleTweakStyle.WarningText), InColor(done, " done", ToggleTweakStyle.Blue)) +
                   (plan.RegroupCount > 0 ? "  ·  " + plan.RegroupCount + " change group" : "");
             Label line = ToggleTweakUi.MakeLabel(text, ToggleTweakStyle.LightGrey, wrap: true, marginLeft: 3);
-            line.tooltip = "Row dots: green = moves, blue = done, orange = blocked.";
             treeSummary.Add(line);
             if (plan.animationError != null)
                 treeSummary.Add(ToggleTweakUi.MakeLabel("Could not read the avatar's animations: " + plan.animationError +
                     ". Components that depend on them stay where they are (blocked).", ToggleTweakStyle.NoteText, wrap: true, marginLeft: 3));
+        }
+
+        // A zero stays in the normal text colour: nothing to look at.
+        private static string InColor(int count, string words, Color color)
+        {
+            string text = count + words;
+            return count == 0 ? text : "<color=#" + ColorUtility.ToHtmlStringRGB(color) + ">" + text + "</color>";
         }
 
         // ------------------------------------------------------------- Organize / Back to bones (change the avatar)
@@ -301,14 +308,14 @@ namespace Sildar.ComponentTweak.Editor
                 line.style.marginTop = 2;
 
                 var nameField = new TextField { value = g.name, isDelayed = true };
-                nameField.tooltip = "Group name. Press Enter to rename.";
+                nameField.tooltip = "Press Enter to rename.";
                 nameField.style.width = 120;
                 nameField.style.flexShrink = 0;
                 nameField.RegisterValueChangedCallback(evt => RenameGroup(index, evt.previousValue, evt.newValue, nameField));
                 line.Add(nameField);
 
                 var keyField = new TextField { value = g.keywords, isDelayed = true };
-                keyField.tooltip = "Keywords, separated by commas. Press Enter to save.";
+                keyField.tooltip = "Separate keywords with commas. Press Enter to save.";
                 keyField.style.flexGrow = 1;
                 keyField.style.flexShrink = 1;
                 ToggleTweakUi.RelaxMinWidth(keyField);
@@ -316,7 +323,7 @@ namespace Sildar.ComponentTweak.Editor
                     projectData.groups[index].keywords = evt.newValue ?? ""));
                 line.Add(keyField);
 
-                Button remove = ToggleTweakUi.MakeSmallButton("x", "Remove this group.", () =>
+                Button remove = ToggleTweakUi.MakeSmallButton("x", null, () =>
                 {
                     if (projectData == null)
                         return;
@@ -340,7 +347,7 @@ namespace Sildar.ComponentTweak.Editor
             var buttons = new VisualElement();
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.marginTop = 4;
-            buttons.Add(ToggleTweakUi.MakeSmallButton("+ Add group", "Add an empty group at the end of the list. Name it and give it keywords.", () =>
+            buttons.Add(ToggleTweakUi.MakeSmallButton("+ Add group", null, () =>
                 EditGroups("Component Tweak: Add Group", () =>
                 {
                     List<string> names = KeywordGroups.AllGroupNames(projectData);
@@ -354,7 +361,7 @@ namespace Sildar.ComponentTweak.Editor
             reset.SetEnabled(projectData.picks != null && projectData.picks.Count > 0);
             buttons.Add(reset);
             Button defaults = ToggleTweakUi.MakeSmallButton("Reset to defaults",
-                "Use the default groups again (" + string.Join(", ", KeywordGroups.DefaultGroups().Select(g => g.name).ToArray()) + ").", () =>
+                null, () =>
                 {
                     if (!EditorUtility.DisplayDialog(DialogTitle, "Use the default groups and keywords again?", "Reset", "Cancel"))
                         return;

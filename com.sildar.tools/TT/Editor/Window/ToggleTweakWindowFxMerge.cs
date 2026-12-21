@@ -39,14 +39,13 @@ namespace Sildar.ToggleTweak.Editor
         private VisualElement BuildFxMergePanel()
         {
             VisualElement box = ToggleTweakUi.MakeSettingsSection("Merge controller",
-                "Copy the layers, states and parameters of another controller into the TT_ FX copy. The other controller is only read.");
+                "The other controller is only read.");
 
             var pickLine = new VisualElement();
             ToggleTweakUi.Row(pickLine);
             pickLine.style.flexShrink = 0;
             var field = new ObjectField { objectType = typeof(AnimatorController), allowSceneObjects = false };
             field.SetValueWithoutNotify(fxMergeSource);
-            field.tooltip = "The controller to copy from.";
             ToggleTweakUi.Flex(field, 1, 1);
             field.RegisterValueChangedCallback(evt =>
             {
@@ -81,10 +80,10 @@ namespace Sildar.ToggleTweak.Editor
             ToggleTweakUi.Row(buttons);
             buttons.style.flexShrink = 0;
             buttons.style.marginTop = 3;
-            Button merge = ToggleTweakUi.MakeSmallButton("Merge", "Copy the layers and parameters into the TT_ FX copy (asks first).", ConfirmFxMerge, 0f);
+            Button merge = ToggleTweakUi.MakeSmallButton("Merge", null, ConfirmFxMerge, 0f);
             merge.SetEnabled(plan != null && plan.error.Length == 0 && plan.layers.Count > 0 && !plan.parameters.Any(p => p.conflict));
             buttons.Add(merge);
-            buttons.Add(ToggleTweakUi.MakeSmallButton("Cancel", "Close the merge panel.", () =>
+            buttons.Add(ToggleTweakUi.MakeSmallButton("Cancel", null, () =>
             {
                 fxMergeOpen = false;
                 ResetFxMerge(null);
@@ -158,7 +157,6 @@ namespace Sildar.ToggleTweak.Editor
             else
             {
                 var rename = new TextField { value = p.target, isDelayed = true };
-                rename.tooltip = "The name in the FX controller after the merge.";
                 rename.style.width = FxMergeNameWidth;
                 rename.style.flexShrink = 0;
                 string source = p.source;

@@ -69,7 +69,7 @@ namespace Sildar.ToggleTweak.Editor
                 property.style.borderBottomLeftRadius = property.style.borderBottomRightRadius = 3;
             ToggleTweakUi.Ellipsis(property, true);
             head.Add(property);
-            head.Add(MakeSmallRemoveButton("Remove this action from the card.", () => RemoveAction(toggle, action)));
+            head.Add(MakeSmallRemoveButton(() => RemoveAction(toggle, action)));
 
             // Line 2: one fixed-width cell per option, so the columns line up from row to row.
             var values = new VisualElement();
@@ -305,7 +305,7 @@ namespace Sildar.ToggleTweak.Editor
                 }
                 case ToggleActionType.Transform:
                 {
-                    field = MakeXyzFields("", current.vector, "The value in this option.", value => set(e => e.vector = value));
+                    field = MakeXyzFields("", current.vector, null, value => set(e => e.vector = value));
                     break;
                 }
                 default:

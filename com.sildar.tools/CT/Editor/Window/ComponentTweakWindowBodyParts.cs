@@ -84,13 +84,13 @@ namespace Sildar.ComponentTweak.Editor
             string status = blocked ? "blocked" : r.state == OldBodyState.Keep ? "keep (other shape)" : "replace";
             Label name = ToggleTweakUi.MakeLabel(rs.Count == 2 ? BodyFit.PairName(r.col.DisplayName, rs[1].col.DisplayName) : r.col.DisplayName);
             ToggleTweakUi.PickRow pick = MakeNamedPickRow(BodyRowLevel + level, chosen == rs.Count,
-                ToggleTweakUi.MakeStatusDot(dot, r.why ?? "Same shape as the new one."), name, "collider");
+                ToggleTweakUi.MakeStatusDot(dot), name, "collider");
             VisualElement line = pick.Root;
             line.style.marginLeft = BodyListLeft;
             Toggle tick = pick.Box;
             // A pair row: mixed when only one side is replaced.
             tick.showMixedValue = chosen > 0 && chosen < rs.Count;
-            tick.tooltip = blocked ? "Blocked: it stays." : "Checked = replaced.";
+            tick.tooltip = blocked ? "Blocked: it stays." : "";
             tick.SetEnabled(!blocked);
             tick.RegisterValueChangedCallback(evt =>
             {
@@ -102,11 +102,11 @@ namespace Sildar.ComponentTweak.Editor
 
 
             VRCPhysBoneColliderBase c = r.col.component;
-            name.style.width = 175 - level * ToggleTweakUi.PickStep; // wide enough for "Upper arm L/R" next to the Edit Mode button (P9)
+            name.style.width = 175 - level * ToggleTweakUi.PickStep; // wide enough for "Upper arm L/R" next to the Edit mode button (P9)
             name.style.flexGrow = 0;
             name.style.flexShrink = 0;
             name.style.overflow = Overflow.Hidden;
-            name.tooltip = string.Join("\n", rs.ConvertAll(o => o.col.objectPath).ToArray()) + " (click to select)";
+            name.tooltip = string.Join("\n", rs.ConvertAll(o => o.col.objectPath).ToArray());
             if (c != null)
                 name.RegisterCallback<ClickEvent>(evt => ShowObject(c));
 
@@ -141,14 +141,12 @@ namespace Sildar.ComponentTweak.Editor
             Color dot = !anyOk ? ToggleTweakStyle.Grey : warned != null ? ToggleTweakStyle.Orange : ToggleTweakStyle.Green;
             Label name = ToggleTweakUi.MakeLabel(fps.Count == 2 ? BodyFit.PairName(fp.name, fps[1].name) : fp.name, allOk ? (Color?)null : ToggleTweakStyle.Grey);
             int on = fps.FindAll(x => bodyTicked.Contains(x.part)).Count;
-            ToggleTweakUi.PickRow pick = MakeNamedPickRow(BodyRowLevel + level, on == fps.Count, ToggleTweakUi.MakeStatusDot(dot, warned == null ? "Measured."
-                : !warned.ok ? warned.name + " not measured: " + warned.note : warned.name + " measured, but " + warned.warning + "."), name);
+            ToggleTweakUi.PickRow pick = MakeNamedPickRow(BodyRowLevel + level, on == fps.Count, ToggleTweakUi.MakeStatusDot(dot), name);
             VisualElement line = pick.Root;
             line.style.marginLeft = BodyListLeft;
             Toggle tick = pick.Box;
             // A pair row: mixed when only one side is ticked.
             tick.showMixedValue = on > 0 && on < fps.Count;
-            tick.tooltip = "Checked = gets a body collider.";
             tick.SetEnabled(anyOk);
             tick.RegisterValueChangedCallback(evt =>
             {
@@ -164,7 +162,7 @@ namespace Sildar.ComponentTweak.Editor
             name.style.flexShrink = 0;
             if (fp.bone != null)
             {
-                name.tooltip = "Bone: " + string.Join(", ", fps.ConvertAll(x => x.bone != null ? x.bone.name : "-").ToArray()) + " (click to select)";
+                name.tooltip = "Bone: " + string.Join(", ", fps.ConvertAll(x => x.bone != null ? x.bone.name : "-").ToArray());
                 name.RegisterCallback<ClickEvent>(evt => ShowObject(fp.bone));
             }
 
@@ -185,17 +183,17 @@ namespace Sildar.ComponentTweak.Editor
             bool canEdit = allOk && fp.shape != VRCPhysBoneColliderBase.ShapeType.Plane && !EditorApplication.isPlayingOrWillChangePlaymode;
             if (editing)
             {
-                Button lockButton = ToggleTweakUi.MakeSmallButton("Lock", "Keep this placement and close the sliders. Ctrl+Z undoes the whole edit.",
+                Button lockButton = ToggleTweakUi.MakeSmallButton("Lock", "Keeps this placement and closes the sliders.",
                     LockBodyEdit, 0f);
                 ToggleTweakStyle.StyleColorBold(lockButton, ToggleTweakStyle.Green, Color.white);
                 edit.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
                 edit.Add(lockButton);
-                edit.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Reset", "Back to the measured shape.", () => ResetBodyEdit(fps), 4f), "rotate-ccw", "Reset"));
+                edit.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Reset", null, () => ResetBodyEdit(fps), 4f), "rotate-ccw", "Reset"));
             }
             else if (fp.shape != VRCPhysBoneColliderBase.ShapeType.Plane)
             {
-                Button editButton = ToggleTweakUi.MakeSmallButton(edited ? "Edited" : "Edit Mode",
-                    shapeTip + "\n" + (edited ? "Placed by hand. " : "") + "Move, resize or turn it by hand.", () => StartBodyEdit(fps), 0f);
+                Button editButton = ToggleTweakUi.MakeSmallButton(edited ? "Edited" : "Edit mode",
+                    null, () => StartBodyEdit(fps), 0f);
                 if (edited)
                     editButton.style.unityFontStyleAndWeight = FontStyle.Bold;
                 editButton.SetEnabled(canEdit);

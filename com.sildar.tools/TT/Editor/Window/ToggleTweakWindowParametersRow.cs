@@ -99,27 +99,22 @@ namespace Sildar.ToggleTweak.Editor
         // without Avatar Data get a greyed button whose tooltip says why.
         private VisualElement ParameterDeleteCell(ParameterRow row)
         {
-            string tip;
+            string tip = null; // why the button is greyed
             System.Action click = null;
             if (projectData == null)
                 tip = "Read only: no Avatar Data for this avatar.";
             else if ((row.owner == ParameterOwner.TtCard || row.owner == ParameterOwner.Dbt) && row.card != null)
             {
                 ToggleConfiguration card = row.card;
-                tip = "Remove the card '" + card.toggleName + "' with its parameter, like the red button in the Menus tab.";
                 click = () => { DeleteToggle(card); RebuildParametersTab(); };
             }
             else if (row.owner == ParameterOwner.TtPreset && row.preset != null)
             {
                 PresetConfiguration preset = row.preset;
-                tip = "Remove the preset '" + preset.presetName + "' with its parameter, like the red button in the Menus tab.";
                 click = () => { DeletePreset(preset); RebuildParametersTab(); };
             }
             else if (ParameterEdit.CanEditOther(row, true))
-            {
-                tip = paramUnused.Contains(row.name ?? "") ? "Remove it: no layer or menu control uses it." : "Remove it from the Expression Parameters.";
                 click = () => RemoveParameter(row);
-            }
             else if (row.owner == ParameterOwner.BuiltIn)
                 tip = "VRChat owns this parameter: it cannot be removed.";
             else if (row.owner == ParameterOwner.BuildTime)
@@ -127,7 +122,7 @@ namespace Sildar.ToggleTweak.Editor
             else
                 tip = "This row cannot be removed here.";
 
-            Button button = ToggleTweakUi.MakeRemoveButton(tip, click);
+            Button button = ToggleTweakUi.MakeRemoveButton(click, click == null ? tip : null);
             ToggleTweakUi.SizeFixed(button, ParamActionWidth);
             if (click == null)
                 button.SetEnabled(false);
@@ -258,14 +253,13 @@ namespace Sildar.ToggleTweak.Editor
             return indent;
         }
 
-        // The "!" cell of a row: a yellow mark with the hint as tooltip, an empty slot when the row has no hint.
-        private static VisualElement ParameterHintSlot(ParameterHint hint, string unusedText = null)
+        // The first cell of a row: a yellow dot when the row has a hint (its text is a line under the row, or on the name),
+        // else an empty slot.
+        private static VisualElement ParameterHintSlot(bool hasHint)
         {
             VisualElement dot;
-            if (hint != null)
-                dot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Yellow, hint.text);
-            else if (unusedText != null)
-                dot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Yellow, unusedText);
+            if (hasHint)
+                dot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Yellow);
             else
             {
                 dot = new VisualElement();
@@ -289,7 +283,6 @@ namespace Sildar.ToggleTweak.Editor
             }
             string key = ParameterRowKey(projectData, row);
             Toggle check = ToggleTweakUi.MakePickBox(paramSelected.Contains(key));
-            check.tooltip = "Select this row for the Saved and Synced buttons above the list.";
             check.RegisterValueChangedCallback(evt =>
             {
                 if (evt.newValue)
@@ -336,7 +329,6 @@ namespace Sildar.ToggleTweak.Editor
             paramHeaderIndent = ParameterIndent(ParameterBoxX());
             cell.Add(paramHeaderIndent);
             Toggle check = ToggleTweakUi.MakePickBox(false);
-            check.tooltip = "Select every shown row that can be changed, or none.";
             check.SetEnabled(projectData != null);
             paramSelectAll = check;
             check.RegisterValueChangedCallback(evt =>
@@ -414,8 +406,7 @@ namespace Sildar.ToggleTweak.Editor
             if (group.folded)
                 group.box.SetEnabled(false);
             group.box.tooltip = count.total == 0 ? "Nothing in this group can be selected."
-                : group.folded ? "Open the group to select its rows."
-                : "Select every shown row of this group, or none.";
+                : group.folded ? "Open the group to select its rows." : "";
         }
 
         // The row, then its hint under it (with "Unsync" for a parameter nothing drives).
@@ -432,7 +423,7 @@ namespace Sildar.ToggleTweak.Editor
             ToggleTweakUi.Flex(text, 1, 1);
             note.Add(text);
             if (hint.kind == ParameterHintKind.NeverDriven && row.synced && ParameterEdit.CanEditFlags(row, projectData != null))
-                note.Add(ToggleTweakUi.MakeSmallButton("Unsync", "Stop syncing it. Other players stop seeing it.",
+                note.Add(ToggleTweakUi.MakeSmallButton("Unsync", "Other players stop seeing it.",
                     () => RunParameterEdit(asset => ParameterEdit.SetSynced(projectData, asset, row, false), row.name + ": Synced off."), 4f));
             box.Add(note);
             return box;
@@ -491,12 +482,12 @@ namespace Sildar.ToggleTweak.Editor
             paramBulkLabel.style.flexShrink = 0;
             bar.Add(paramBulkLabel);
             paramBulkButtons.Clear();
-            AddBulkButton(bar, "Saved on", "Turn Saved on for the selected rows.", true, true, 6f);
-            AddBulkButton(bar, "Saved off", "Turn Saved off for the selected rows.", true, false, 3f);
-            AddBulkButton(bar, "Synced on", "Turn Synced on for the selected rows. Costs sync bits.", false, true, 3f);
-            AddBulkButton(bar, "Synced off", "Turn Synced off for the selected rows. Other players stop seeing them.", false, false, 3f);
+            AddBulkButton(bar, "Saved on", null, true, true, 6f);
+            AddBulkButton(bar, "Saved off", null, true, false, 3f);
+            AddBulkButton(bar, "Synced on", "Costs sync bits.", false, true, 3f);
+            AddBulkButton(bar, "Synced off", "Other players stop seeing them.", false, false, 3f);
             // Only when not grouped: the group boxes unselect then (STYLE.md "Pick lists").
-            paramBulkClear = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Clear", "Unselect every row.", ClearParameterSelection, 8f), "eraser", "Clear");
+            paramBulkClear = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Clear", null, ClearParameterSelection, 8f), "eraser", "Clear");
             bar.Add(paramBulkClear);
             UpdateParameterBulkBar();
             return bar;
@@ -598,7 +589,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             VisualElement line = ParameterRowShell(false, ParameterStripe(stripe));
             var cells = ParameterCells(item.name, "FX only", item.detail, "-", "-", "-", "-");
-            cells[0].tooltip = item.name + "\nOnly in the FX controller: no layer reads it.";
+            cells[0].tooltip = item.name + "\nOnly in the FX controller: no layer reads it, and it costs no sync bits. OSC, contacts and PhysBones may still use the name.";
             cells[1].style.color = ToggleTweakStyle.LightGrey;
             if (paramNarrow)
             {
@@ -606,8 +597,7 @@ namespace Sildar.ToggleTweak.Editor
                 cells[0].tooltip += "\nOwner: FX only";
             }
             cells[7] = LeftoverDeleteCell(item);
-            cells.Insert(0, ParameterHintSlot(null, "No layer of the FX reads this parameter and it is not in the Expression Parameters, so it costs no sync bits. " +
-                                                    "OSC, contacts and PhysBones may still use the name."));
+            cells.Insert(0, ParameterHintSlot(true));
             var select = new VisualElement();
             ToggleTweakUi.Row(select);
             select.style.flexShrink = 0;
@@ -626,11 +616,8 @@ namespace Sildar.ToggleTweak.Editor
             System.Action click = null;
             string tip = "Read only: no Avatar Data for this avatar.";
             if (projectData != null)
-            {
-                tip = "Remove '" + item.name + "' from the FX controller: no layer reads it. Ctrl+Z brings it back.";
                 click = () => RemoveLeftover(item);
-            }
-            Button button = ToggleTweakUi.MakeRemoveButton(tip, click);
+            Button button = ToggleTweakUi.MakeRemoveButton(click, click == null ? tip : null);
             ToggleTweakUi.SizeFixed(button, ParamActionWidth);
             if (click == null)
                 button.SetEnabled(false);

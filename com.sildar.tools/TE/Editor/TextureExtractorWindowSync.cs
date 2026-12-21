@@ -24,7 +24,6 @@ namespace Sildar.TextureExtractor
 
         internal const string SyncEmptyText = "Add a material.";
         internal const string SyncNoMatchText = "No match.";
-        internal const string SyncLockedDotTip = "Locked shader.";
         internal const string SyncAllLockedGroupTip = "Every material here is locked, so none can be checked.";
 
         private List<Material> SyncAllMaterials()
@@ -157,12 +156,11 @@ namespace Sildar.TextureExtractor
 
             // Four sections of one look (TeUi.MakeSection), top to bottom: Source, Targets, Sections to copy, Preview.
             // Source: the dropdown and the ping button, the warning about the source below them.
-            VisualElement sourceBox = TeUi.MakeSection("Source", "The material whose values are copied to the targets.");
+            VisualElement sourceBox = TeUi.MakeSection("Source", null);
             sourceBox.name = "te-sync-source";
             var sourceRow = new VisualElement();
             ToggleTweakUi.Row(sourceRow);
             var dropdown = new DropdownField(SyncNames(all), all.IndexOf(_sync.Source)) { name = "te-sync-source-dropdown" };
-            dropdown.tooltip = "The material whose values are copied to the targets.";
             ToggleTweakUi.Flex(dropdown, 1, 1);
             dropdown.RegisterValueChangedCallback(evt =>
             {
@@ -174,7 +172,7 @@ namespace Sildar.TextureExtractor
                 rootVisualElement.schedule.Execute(RebuildSyncTab); // Deferred: the dropdown is replaced by the rebuild.
             });
             sourceRow.Add(dropdown);
-            sourceRow.Add(TeUi.MakePingButton(() => _sync.Source, "Show the source material in the Project window."));
+            sourceRow.Add(TeUi.MakePingButton(() => _sync.Source));
             sourceBox.Add(sourceRow);
 
             Material source = _sync.Source;
@@ -187,7 +185,7 @@ namespace Sildar.TextureExtractor
 
             // Targets, grouped by renderer (STYLE.md "Pick lists"). Header row: Collapse all / Expand all, then the search.
             // Under it: the Select all box and a thin line, then the groups. The ticked count is in the bottom bar.
-            VisualElement targets = TeUi.MakeSection("Targets", "The materials that get the values, grouped by mesh.");
+            VisualElement targets = TeUi.MakeSection("Targets", null);
             targets.name = "te-sync-targets";
             VisualElement bar = targets[0];
             bar.name = "te-sync-bar";
@@ -195,7 +193,6 @@ namespace Sildar.TextureExtractor
             // Collapse all / Expand all get no tooltip (STYLE.md: what they do is obvious).
             TeUi.MakeFoldAllButtons(bar, () => SetAllSyncFolds(true), () => SetAllSyncFolds(false), "te-sync");
             var search = new TextField { name = "te-sync-search", value = _sync.Search ?? "" };
-            search.tooltip = "Show only materials whose name contains this text.";
             ToggleTweakUi.Flex(search, 1, 1);
             TeUi.Margin(search, right: 0, left: 6);
             search.RegisterValueChangedCallback(evt => { _sync.Search = evt.newValue; BuildSyncRows(); });
@@ -204,7 +201,6 @@ namespace Sildar.TextureExtractor
             ToggleTweakUi.PickRow selectAll = ToggleTweakUi.MakePickRow(0, true);
             selectAll.Root.name = "te-sync-select-all";
             selectAll.Name.text = "Select all";
-            selectAll.Box.tooltip = "Check or uncheck every material in the list.";
             ToggleTweakUi.OnGroupBox(selectAll.Box, on => { _sync.SetTicked(SyncMaterialList.MaterialsOf(_syncGroups), on); OnSyncTicksChanged(); });
             _syncSelectAll = selectAll.Box;
             targets.Add(selectAll.Root);
@@ -310,7 +306,6 @@ namespace Sildar.TextureExtractor
                 head.Fold.Add(TeUi.MakeFoldButton(folded, () => { _sync.SetFolded(group, !_sync.IsFolded(group)); RedrawSyncRows(); }));
                 head.Name.text = group.Name;
                 head.Name.style.unityFontStyleAndWeight = FontStyle.Bold;
-                head.Name.tooltip = group.Renderer != null ? "Materials of the mesh " + group.Name + "." : "Materials that no mesh of an added avatar holds.";
                 int n = group.Materials.Count;
                 head.Rest.Add(ToggleTweakUi.MakeLabel(n + (n == 1 ? " material" : " materials"), ToggleTweakStyle.LightGrey, null, false, 0f, null, null, 6f));
                 ToggleTweakUi.OnGroupBox(head.Box, on => { _sync.SetTicked(group.Materials, on); OnSyncTicksChanged(); });
@@ -334,7 +329,6 @@ namespace Sildar.TextureExtractor
             row.Root.name = "te-sync-row";
             TeUi.Margin(row.Root, top: 2);
 
-            row.Box.tooltip = "Copy the values to this material.";
             row.Box.RegisterValueChangedCallback(evt =>
             {
                 if (evt.newValue) _sync.Checked.Add(target); else _sync.Checked.Remove(target);
@@ -349,20 +343,26 @@ namespace Sildar.TextureExtractor
             _syncMaterialBoxes.Add(new KeyValuePair<Toggle, Material>(row.Box, target));
 
             int major = PoiVersion.Major(target);
-            VisualElement dot;
+            // Why the dot is not green, on the row's name (a locked row says it in its note and on its box).
+            Color dotColor = ToggleTweakStyle.Green;
+            string why = "";
             if (!ready)
-                dot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Orange, "Another shader than the source: it has none of these sections, so nothing is copied.");
+            {
+                dotColor = ToggleTweakStyle.Orange;
+                why = "\nAnother shader than the source: nothing is copied.";
+            }
             else if (locked)
-                dot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Orange, SyncLockedDotTip);
+                dotColor = ToggleTweakStyle.Orange;
             else if (sourceMajor > 0 && major > 0 && major != sourceMajor)
-                dot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Yellow, "Poiyomi " + major + " but the source is Poiyomi " + sourceMajor + ": the properties differ.");
-            else
-                dot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Green, "Ready.");
-            row.Dot.Add(ToggleTweakUi.MakeDotSlot(dot));
+            {
+                dotColor = ToggleTweakStyle.Yellow;
+                why = "\nPoiyomi " + major + ", but the source is Poiyomi " + sourceMajor + ": the properties differ.";
+            }
+            row.Dot.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(dotColor)));
 
             // Name: fixed width with an ellipsis (STYLE.md rows), the ping button right after it.
             row.Name.text = target.name;
-            row.Name.tooltip = target.name;
+            row.Name.tooltip = target.name + why;
             ToggleTweakUi.Flex(row.Name, 0, 1);
             row.Name.style.width = 160;
             row.Name.style.textOverflow = TextOverflow.Ellipsis;
@@ -379,7 +379,7 @@ namespace Sildar.TextureExtractor
 
         private static Button MakeSyncRowPing(Material target)
         {
-            Button ping = TeUi.MakePingButton(() => target, "Show this material in the Project window.");
+            Button ping = TeUi.MakePingButton(() => target);
             ping.style.marginLeft = 4;
             ping.style.flexShrink = 0;
             return ping;
@@ -399,19 +399,19 @@ namespace Sildar.TextureExtractor
             foreach (KeyValuePair<Toggle, Material> pair in _syncMaterialBoxes)
                 pair.Key.SetValueWithoutNotify(_sync.Checked.Contains(pair.Value));
             foreach (KeyValuePair<Toggle, SyncTargetGroup> pair in _syncGroupBoxes)
-                SetSyncGroupBox(pair.Key, pair.Value.Materials, "Check or uncheck every material of this group.");
+                SetSyncGroupBox(pair.Key, pair.Value.Materials);
             if (_syncSelectAll != null)
-                SetSyncGroupBox(_syncSelectAll, SyncMaterialList.MaterialsOf(_syncGroups), "Check or uncheck every material in the list.");
+                SetSyncGroupBox(_syncSelectAll, SyncMaterialList.MaterialsOf(_syncGroups));
         }
 
         // A group box over some materials: locked ones do not count; all locked -> greyed with the reason.
-        private void SetSyncGroupBox(Toggle box, List<Material> materials, string tooltip)
+        private void SetSyncGroupBox(Toggle box, List<Material> materials)
         {
             int on, total;
             _sync.TickCounts(materials, out on, out total);
             ToggleTweakUi.SetGroupBox(box, on, total);
             box.tooltip = materials.Count == 0 ? "Nothing to check: no material matches the search."
-                : total == 0 ? SyncAllLockedGroupTip : tooltip;
+                : total == 0 ? SyncAllLockedGroupTip : "";
         }
     }
 }

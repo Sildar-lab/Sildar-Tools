@@ -11,7 +11,7 @@ namespace Sildar.ToggleTweak.Editor
         internal const string Sentence = "Ctrl+Z undoes it.";
 
         // Starts a named Undo group and returns its id (for Undo.CollapseUndoOperations). own = false: no new group, the
-        // records join the caller's group (Apply All, Apply Menu); the id is still the current one.
+        // records join the caller's group (Apply all, Apply menu); the id is still the current one.
         internal static int Begin(string name, bool own = true)
         {
             if (own)

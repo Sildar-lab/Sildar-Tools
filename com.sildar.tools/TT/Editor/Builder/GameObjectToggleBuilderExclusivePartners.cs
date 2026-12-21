@@ -18,7 +18,7 @@ namespace Sildar.ToggleTweak.Editor
 
         // The Exclusive partners of a Bool card that are on the avatar with a Bool parameter in this controller.
         // applying: the card being applied right now counts as on the avatar (it is marked applied only at the end of
-        // its Apply; without this, the last card of a group in Apply All took the state away from the others).
+        // its Apply; without this, the last card of a group in Apply all took the state away from the others).
         private static List<ToggleConfiguration> ExclusivePartners(ToggleTweakProjectData project, ToggleConfiguration toggle, AnimatorController controller,
                                                                    ToggleConfiguration applying = null)
         {

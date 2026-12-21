@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 
 namespace Sildar.ComponentTweak.Editor
 {
-    // Colliders tab, Add Body Colliders: hand placement of one part row (dcain, 2026-11-16). "Edit Mode" opens sliders under
+    // Colliders tab, Add Body Colliders: hand placement of one part row (dcain, 2026-11-16). "Edit mode" opens sliders under
     // the row (X / Y / Z Offset in cm along the avatar's axes, Size, Height, Direction), "Lock" closes them, "Reset" goes back
     // to the measured shape. The edits are saved in the avatar's CT data (ComponentTweakProjectData.bodyEdits) and applied on
     // top of every measure (BodyFit.Measure, ApplyEdit). A left / right pair row edits both sides, X mirrored (+ = outward).

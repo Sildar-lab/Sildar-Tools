@@ -142,7 +142,7 @@ namespace Sildar.ComponentTweak.Editor
                 {
                     if (!assets)
                         return false;
-                    // The Edit Mode sliders write the CT data on every tick: no rescan for that, or the panel (and the slider being
+                    // The Edit mode sliders write the CT data on every tick: no rescan for that, or the panel (and the slider being
                     // dragged) is rebuilt mid-drag (audit COL-5). A material, texture or shader can not change the scan either.
                     stream.GetChangeAssetObjectPropertiesEvent(i, out var e);
                     if (bodyEditParts.Count > 0 && projectData != null && e.instanceId == projectData.GetInstanceID())

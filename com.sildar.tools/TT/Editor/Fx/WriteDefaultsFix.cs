@@ -9,7 +9,7 @@ namespace Sildar.ToggleTweak.Editor
 {
     // Write Defaults list and fix (FX Layers tab): the states of a layer with their motion and Write Defaults, the warnings
     // (mixed, no motion, direct blend tree), and "set all on / off" on the TT_ FX copy. TT-owned layers (cards, old option
-    // layers, the combined DBT layer, presets, rules, vector defaults) and synced layers are never written: Apply (Apply Rules for
+    // layers, the combined DBT layer, presets, rules, vector defaults) and synced layers are never written: Apply (Apply rules for
     // the rule layers) rebuilds them with its own Write Defaults and the DBT layer needs it on. Direct blend tree states are skipped unless asked. A copy of the controller goes to the Trash folder
     // first, then one Undo group writes the states. Only a TT_ copy is ever written, never the creator's original.
     internal sealed class FxStateRow
@@ -140,7 +140,7 @@ namespace Sildar.ToggleTweak.Editor
             string text = "Set Write Defaults " + value + " on " + plan.willChange + (plan.willChange == 1 ? " state" : " states") +
                 " in " + plan.layers + (plan.layers == 1 ? " layer" : " layers") + " of the TT_ FX copy?";
             if (plan.skippedTtLayers > 0)
-                text += "\n\nToggle Tweak layers (" + plan.skippedTtLayers + ": cards, presets, rules, DBT) keep their own Write Defaults: Apply (or Apply Rules) rebuilds them, and the combined DBT layer needs it on.";
+                text += "\n\nToggle Tweak layers (" + plan.skippedTtLayers + ": cards, presets, rules, DBT) keep their own Write Defaults: Apply (or Apply rules) rebuilds them, and the combined DBT layer needs it on.";
             if (plan.skippedSynced > 0)
                 text += "\nSynced layers (" + plan.skippedSynced + ") use the states of the layer they sync and are left alone.";
             if (skipDirect && plan.skippedDirect > 0)

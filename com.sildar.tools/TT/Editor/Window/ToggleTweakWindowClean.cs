@@ -19,7 +19,6 @@ namespace Sildar.ToggleTweak.Editor
             var area = MakeTabArea(out top);
             // The Clean up page has no tab of its own: a short bold title, the buttons right after it.
             var trashTitle = new Label("Clean up");
-            trashTitle.tooltip = "Clean unused files and settings.";
             trashTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
             trashTitle.style.marginRight = 6;
             top.Add(trashTitle);
@@ -30,7 +29,7 @@ namespace Sildar.ToggleTweak.Editor
             trashEntries = ListTrashFolders();
             trashChecked.RemoveWhere(p => !trashEntries.Any(e => e.path == p));
 
-            var scanButton = MakeSmallButton(cleanScan == null ? "Scan" : "Scan again", "Look for unused files and settings. Nothing is removed yet.", () =>
+            var scanButton = MakeSmallButton(cleanScan == null ? "Scan" : "Scan again", null, () =>
             {
                 cleanScan = CleanScanner.Scan(projectData, avatarRoot);
                 cleanFolds.Clear();
@@ -44,7 +43,7 @@ namespace Sildar.ToggleTweak.Editor
                 : ToggleAssetManager.LegacyTrash;
             if (AssetDatabase.IsValidFolder(trashPath))
             {
-                top.Add(MakeSmallButton("Show Trash folder", trashPath + "\nMove files back to restore them.", () =>
+                top.Add(MakeSmallButton("Show Trash folder", trashPath, () =>
                 {
                     Object folder = AssetDatabase.LoadAssetAtPath<Object>(trashPath);
                     AssetShow.Show(folder);
@@ -307,7 +306,7 @@ namespace Sildar.ToggleTweak.Editor
                 row.Rest.style.flexGrow = 0;
                 row.Rest.style.flexShrink = 0;
                 row.Rest.style.marginRight = 6;
-                Button show = ToggleTweakUi.WithLucide(MakeSmallButton("Show", "Show this file or folder in the Project window.", () =>
+                Button show = ToggleTweakUi.WithLucide(MakeSmallButton("Show", null, () =>
                 {
                     AssetShow.Show(AssetDatabase.LoadAssetAtPath<Object>(captured.path), false);
                 }), "eye", "Show");

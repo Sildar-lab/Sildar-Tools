@@ -50,7 +50,7 @@ namespace Sildar.ToggleTweak.Editor
 
         private VisualElement BuildSettingTab()
         {
-            // No top row: Detect Avatar sits next to the Avatar field in Setup.
+            // No top row: Detect avatar sits next to the Avatar field in Setup.
             VisualElement area = MakeTabArea(out _);
 
             var scroll = new ScrollView(ScrollViewMode.Vertical);
@@ -75,7 +75,7 @@ namespace Sildar.ToggleTweak.Editor
 
         private VisualElement BuildAvatarAndDataBox()
         {
-            VisualElement box = MakeSettingsSection("Setup", "The avatar, its Avatar Data asset and how Apply All behaves.");
+            VisualElement box = MakeSettingsSection("Setup", null);
             box.Add(statusLabel);
 
             // The Avatar and Avatar Data fields are made once and reused by every redraw: a new field would cut off Unity's
@@ -97,13 +97,13 @@ namespace Sildar.ToggleTweak.Editor
                 });
             }
             avatarField.SetValueWithoutNotify(avatarRoot);
-            // Detect Avatar right of the field it fills.
+            // Detect avatar right of the field it fills.
             var avatarRow = new VisualElement();
             ToggleTweakUi.Row(avatarRow);
             ToggleTweakUi.Flex(avatarField, 1, 1);
             avatarField.style.minWidth = 0;
             avatarRow.Add(avatarField);
-            avatarRow.Add(ToggleTweakUi.WithLucide(MakeSmallButton("Detect Avatar", "Use the avatar selected in the Hierarchy, else the one in the open scenes.", DetectAvatar), "scan-search", "Detect Avatar"));
+            avatarRow.Add(ToggleTweakUi.WithLucide(MakeSmallButton("Detect avatar", null, DetectAvatar), "scan-search", "Detect avatar"));
             box.Add(avatarRow);
 
             if (dataField == null)
@@ -112,14 +112,14 @@ namespace Sildar.ToggleTweak.Editor
                 dataField.RegisterValueChangedCallback(evt => SetProject(evt.newValue as ToggleTweakProjectData));
             }
             dataField.SetValueWithoutNotify(projectData);
-            // New sits right of the field it fills (like Detect Avatar), not on a row of its own.
+            // New sits right of the field it fills (like Detect avatar), not on a row of its own.
             var dataRow = new VisualElement();
             ToggleTweakUi.Row(dataRow);
             ToggleTweakUi.Flex(dataField, 1, 1);
             dataField.style.minWidth = 0;
             dataRow.Add(dataField);
             dataRow.Add(MakeSmallButton("New",
-                "Create New Data Asset: creates '" + ToggleAssetManager.TtRoot + "/<avatar name>' for all files Toggle Tweak makes. Set the avatar first.", CreateDataAsset));
+                "Creates '" + ToggleAssetManager.TtRoot + "/<avatar name>' for all files Toggle Tweak makes.", CreateDataAsset));
             box.Add(dataRow);
 
             var dataButtons = new VisualElement();
@@ -128,18 +128,16 @@ namespace Sildar.ToggleTweak.Editor
             if (projectData != null && !ToggleAssetManager.IsInStandardPlace(projectData))
             {
                 Button moveButton = MakeSmallButton("Move to " + ToggleAssetManager.DataRoot,
-                    "Move this project folder (" + projectData.assetRoot + ") to '" + ToggleAssetManager.TtRoot + "/<avatar name>'. Links are kept.",
+                    "Moves '" + projectData.assetRoot + "' there. Links are kept.",
                     MoveProjectFolder);
-                moveButton.style.flexGrow = 1;
                 dataButtons.Add(moveButton);
             }
             if (dataButtons.childCount > 0)
                 box.Add(dataButtons);
 
-            // On by default: Build & Publish (and Build & Test) first applies what is not applied yet, like Apply All.
+            // On by default: Build & Publish (and Build & Test) first applies what is not applied yet, like Apply all.
             Toggle applyBeforeBuild = ToggleTweakUi.MakeLabeledCheck("Apply before build", BuildApply.Enabled,
-                "When you build or publish the avatar from the VRChat SDK, Toggle Tweak first applies everything that is not applied yet. " +
-                "If something cannot be applied, the build is stopped.");
+                "Also applies everything when you build or publish with the VRChat SDK. If something cannot be applied, the build stops.");
             applyBeforeBuild.RegisterValueChangedCallback(evt => BuildApply.Enabled = evt.newValue);
             box.Add(applyBeforeBuild);
             return box;
@@ -148,12 +146,12 @@ namespace Sildar.ToggleTweak.Editor
         // The "Tools" section: Import Menu (bring toggles from an older menu) and Clean up, side by side.
         private VisualElement BuildToolsBox()
         {
-            VisualElement box = MakeSettingsSection("Tools", "Import toggles from an older menu, and clean files, parameters and layers that nothing uses.");
+            VisualElement box = MakeSettingsSection("Tools", null);
             var row = new VisualElement();
             ToggleTweakUi.Row(row);
 
             var importButton = MakeSmallButton("Import Menu...",
-                "Open Import Menu: add the toggles of an existing menu to Toggle Tweak.", OpenImportWindow);
+                null, OpenImportWindow);
             row.Add(importButton);
             row.Add(BuildTrashButton());
             box.Add(row);
@@ -162,7 +160,7 @@ namespace Sildar.ToggleTweak.Editor
 
         private VisualElement BuildAvatarFilesBox()
         {
-            VisualElement box = MakeSettingsSection("Avatar files", "The FX controller, Parameters and Menu from the avatar descriptor.");
+            VisualElement box = MakeSettingsSection("Avatar files", null);
 
             fxFileField = MakeAvatarFileField("FX Controller", typeof(AnimatorController));
             parametersFileField = MakeAvatarFileField("Parameters", typeof(VRCExpressionParameters));
@@ -191,7 +189,7 @@ namespace Sildar.ToggleTweak.Editor
                                       HelpBoxMessageType.Warning);
             ToggleTweakUi.Flex(warning, 1, 1);
             baseLayerWarning.Add(warning);
-            baseLayerWarning.Add(MakeSmallButton("Use creator's files", "Put the prefab's FX, Parameters and Menu back on the avatar. Ctrl+Z undoes it.",
+            baseLayerWarning.Add(MakeSmallButton("Use creator's files", null,
                 UseCreatorFiles));
             box.Add(baseLayerWarning);
 
@@ -363,7 +361,7 @@ namespace Sildar.ToggleTweak.Editor
             return avatarRoot != null && projectData != null && AvatarDescriptorUtility.GetDescriptor(avatarRoot) != null;
         }
 
-        // "Eyes setup..." (main "+" menu): opens the dialog for this avatar and its Avatar Data. After a Build the window is refreshed like after Apply All.
+        // "Eyes setup..." (main "+" menu): opens the dialog for this avatar and its Avatar Data. After a Build the window is refreshed like after Apply all.
         internal void OpenBlinkSetup()
         {
             if (!CanOpenBlinkSetup())

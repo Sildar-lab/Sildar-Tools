@@ -82,18 +82,14 @@ namespace Sildar.ToggleTweak.Editor
             int count = inside.Count + presetsInside.Count;
             int appliedCount = inside.Count(t => !IsPendingToggle(t)) +
                                presetsInside.Count(p => !p.NeedsApply);
-            string statusText = "Applied (toggles and presets): " + appliedCount + " of " + count + " in this menu and its sub-menus.";
 
             if (groupWarning != null)
                 groupHeader.Add(groupWarning);
-            groupHeader.Add(count == 0
-                ? MakeStatusDot(ToggleTweakStyle.Grey, "No toggles in this menu or its sub-menus yet.")
-                : appliedCount == count
-                    ? MakeStatusDot(ToggleTweakStyle.Green, statusText)
-                    : MakeStatusDot(ToggleTweakStyle.Orange, statusText));
+            groupHeader.Add(MakeStatusDot(count == 0 ? ToggleTweakStyle.Grey
+                : appliedCount == count ? ToggleTweakStyle.Green : ToggleTweakStyle.Orange));
 
             var applyMenu = MakeSmallButton("Apply",
-                "Apply this menu and the menus inside it that are not applied yet.",
+                null,
                 () => ApplyMenu(capturedGroup), 4f);
             ToggleTweakUi.StyleApplyButton(applyMenu);
             groupHeader.Add(applyMenu);
@@ -113,9 +109,8 @@ namespace Sildar.ToggleTweak.Editor
             bar.style.marginBottom = 2;
             var title = new Label(RootMenuTitle());
             StyleMainMenuTitle(title);
-            title.tooltip = "Drop a menu, toggle or preset here to put it in the root menu.";
             bar.Add(title);
-            // Far right, left to right: green "+" (Menu, Toggle, Preset), blue "++", then Slots. Apply All is in the action bar.
+            // Far right, left to right: green "+" (Menu, Toggle, Preset), blue "++", then Slots. Apply all is in the action bar.
             bar.Add(MakeRowSpacer());
             // Remove extras (clip extras of all cards) is a Check tab line (AddClipExtrasLine).
             Button plus = MakeAddButton(null);
@@ -313,6 +308,26 @@ namespace Sildar.ToggleTweak.Editor
         internal static string CountText(int count, string one, string many)
         {
             return count + " " + (count == 1 ? one : many);
+        }
+
+        // Why a row is orange, for the tooltip of its name (dots have none, STYLE.md). Null when the dot says it all
+        // (applied, or simply not applied yet; the help text says orange = press Apply).
+        private string StatusReason(ToggleConfiguration toggle)
+        {
+            if (CountUnsupportedActions(toggle) > 0)
+                return "Some actions are not used by " + (toggle.kind == ToggleKind.Puppet ? "puppets" : "Radial toggles") +
+                       ". Remove them before Apply.";
+            switch (GameObjectToggleBuilder.GetStatus(toggle, avatarRoot))
+            {
+                case ToggleStatus.NoActions:
+                case ToggleStatus.InvalidActions:
+                case ToggleStatus.MissingFromAvatar:
+                    return GetStatusText(toggle) + ".";
+                case ToggleStatus.Applied:
+                    return IsOutOfDateApplied(toggle) ? "Changed after the last Apply. Apply again." : null;
+                default:
+                    return null;
+            }
         }
 
         private string GetStatusText(ToggleConfiguration toggle)

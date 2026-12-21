@@ -44,9 +44,7 @@ namespace Sildar.ToggleTweak.Editor
             });
             // Group box (STYLE.md "Pick lists"): [x] all picked, [-] some, [ ] none; a click picks all or none.
             ToggleTweakUi.SetGroupBox(pick.Box, picked, importable);
-            pick.Box.tooltip = importable > 0
-                ? "Pick all or none (add-on toggles stay in their add-on). Picked toggles become cards; their VRCFury / MA components are removed."
-                : "Every toggle here belongs to an add-on: they stay in VRCFury / MA.";
+            pick.Box.tooltip = importable > 0 ? "" : "Every toggle here belongs to an add-on: they stay in VRCFury / MA.";
             ToggleTweakUi.OnGroupBox(pick.Box, value =>
             {
                 importExternalPicked.Clear();
@@ -83,7 +81,7 @@ namespace Sildar.ToggleTweak.Editor
             bool picked = importable && importExternalPicked.Contains(card.component);
             ExternalCard captured = card;
             SetImportBox(pick.Box, picked, importable,
-                importable ? "Import this toggle as a card and remove its component." : AddOnTip(card.addOn), value =>
+                importable ? null : AddOnTip(card.addOn), value =>
             {
                 if (captured.component == null)
                     return;

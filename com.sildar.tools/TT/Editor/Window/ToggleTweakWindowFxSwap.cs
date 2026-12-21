@@ -31,7 +31,7 @@ namespace Sildar.ToggleTweak.Editor
         private Button BuildFxSwapButton(FxLayerRow row, bool leftAlone)
         {
             string layerName = row.name ?? "";
-            Button button = ToggleTweakUi.MakeSmallButton("Swap clips", "Replace a clip with another one in the states of this layer.", () =>
+            Button button = ToggleTweakUi.MakeSmallButton("Swap clips", null, () =>
             {
                 fxSwapLayer = fxSwapLayer == layerName ? null : layerName;
                 fxSwapMap.Clear();
@@ -84,7 +84,6 @@ namespace Sildar.ToggleTweak.Editor
                 var field = new ObjectField { objectType = typeof(AnimationClip), allowSceneObjects = false };
                 AnimationClip current;
                 field.SetValueWithoutNotify(fxSwapMap.TryGetValue(clip, out current) ? current : null);
-                field.tooltip = "The new clip for " + clip.name + ".";
                 field.style.width = 150;
                 field.style.flexShrink = 0;
                 field.RegisterValueChangedCallback(evt =>
@@ -100,8 +99,8 @@ namespace Sildar.ToggleTweak.Editor
             buttons.style.flexShrink = 0;
             buttons.style.marginTop = 2;
             string layerName = row.name ?? "";
-            buttons.Add(ToggleTweakUi.MakeSmallButton("Swap", "Replace the clips you picked (asks first).", () => ConfirmFxSwap(layerName), 0f));
-            buttons.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Reset", "Forget the clips you picked.", () =>
+            buttons.Add(ToggleTweakUi.MakeSmallButton("Swap", null, () => ConfirmFxSwap(layerName), 0f));
+            buttons.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Reset", null, () =>
             {
                 fxSwapMap.Clear();
                 RebuildFxList();

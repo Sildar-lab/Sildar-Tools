@@ -82,7 +82,7 @@ private VisualElement BuildToggleBox(ToggleConfiguration toggle)
             {
                 string id = toggle.Id ?? "";
                 var more = MakeSmallButton("Show " + CountText(allRows.Count - rowsShown, "more row", "more rows"),
-                    "This card has many rows; the first " + ShortCardRows + " are shown.", () =>
+                    null, () =>
                 {
                     rowListsShownInFull.Add(id);
                     RebuildList();
@@ -131,7 +131,7 @@ private VisualElement BuildToggleHeader(ToggleConfiguration toggle)
             row.Add(MakeFoldButton(folded, () => SetToggleCollapsed(toggle, !toggle.collapsed)));
 
             // Folded: a name chip. Opened: the name field.
-            VisualElement name = folded ? MakeNameChip(toggle.toggleName, GetToggleSummary(toggle)) : BuildNameField(toggle);
+            VisualElement name = folded ? MakeNameChip(toggle.toggleName, WithReason(GetToggleSummary(toggle), StatusReason(toggle))) : BuildNameField(toggle);
             // Opened: the parent button sits right after the name field; the header does not wrap.
             if (!folded)
                 row.style.flexWrap = Wrap.NoWrap;
@@ -157,15 +157,20 @@ private VisualElement BuildToggleHeader(ToggleConfiguration toggle)
                     },
                     IconTarget.For(toggle)),
                 MakeRemoveButton(
-                    "Remove from the avatar and the list. Files stay. Asks first.",
                     () => DeleteToggle(toggle))));
             return row;
         }
 
+        private static string WithReason(string tip, string reason)
+        {
+            return reason == null ? tip : string.IsNullOrEmpty(tip) ? reason : tip + "\n" + reason;
+        }
+
         // The name field of a toggle (renaming is delayed until Enter or focus loss).
-private VisualElement BuildNameField(ToggleConfiguration toggle)
+        private VisualElement BuildNameField(ToggleConfiguration toggle)
         {
             var name = new TextField { value = toggle.toggleName, isDelayed = true };
+            name.tooltip = StatusReason(toggle);
             if (focusNameToggleId != null && focusNameToggleId == toggle.Id)
             {
                 focusNameToggleId = null;
@@ -260,22 +265,13 @@ private VisualElement BuildDefaultToggle(ToggleConfiguration toggle)
         // The status text and the green/orange dot of a toggle.
         private VisualElement BuildStatusBox(ToggleConfiguration toggle)
         {
-            // Only the dot (saves width). The status text is the dot tooltip.
-            // Green only when Apply All would not take it (not out of date): the same test as the action bar count (audit MENUS-2).
+            // Only the dot (saves width).
+            // Green only when Apply all would not take it (not out of date): the same test as the action bar count (audit MENUS-2).
             bool isApplied = !IsPendingToggle(toggle);
 
-            bool isSlider = GameObjectToggleBuilder.GetKind(projectData, toggle) == ToggleParameterKind.Slider;
-            string tip = GetStatusText(toggle);
-            if (isSlider)
-                tip += "\nFirst value: Radial at 1. Second value: Radial at 0.";
-            if (CountUnsupportedActions(toggle) > 0)
-                tip += toggle.kind == ToggleKind.Puppet ? "\nSome actions are not used by puppets. Remove them before Apply."
-                    : "\nSome actions are not used by Radial toggles. Remove them before Apply.";
             // The warning icon is added by the header, left of this fixed dot slot.
             // Green dot = applied, orange dot = not applied (or needs attention).
-            return MakeDotSlot(MakeStatusDot(
-                isApplied ? ToggleTweakStyle.Green : ToggleTweakStyle.Orange,
-                tip));
+            return MakeDotSlot(MakeStatusDot(isApplied ? ToggleTweakStyle.Green : ToggleTweakStyle.Orange));
         }
 
         // A Radial or Puppet (Float) card cannot use GameObject, Component or Material swap actions.
@@ -424,38 +420,38 @@ private VisualElement BuildDefaultToggle(ToggleConfiguration toggle)
             addRow.style.marginTop = 2;
 
             // "+", the type's icon and its name (the rows above show only the icon).
-            var addObject = MakeSmallButton("+ GameObject", "+ GameObject: turn an object on or off when the toggle is switched.",
+            var addObject = MakeSmallButton("+ GameObject", null,
                 () => AddAction(toggle, ToggleActionType.GameObject));
             ToggleTweakUi.SetButtonIcon(addObject, "GameObject Icon", "+", 14f, "GameObject");
             if (!BlendsOnly(toggle))
                 addRow.Add(addObject);
 
-            var addShape = MakeSmallButton("+ BlendShape", "+ BlendShape: change a BlendShape value when the toggle is switched.",
+            var addShape = MakeSmallButton("+ BlendShape", null,
                 () => AddAction(toggle, ToggleActionType.BlendShape));
             ToggleTweakUi.SetButtonIcon(addShape, "SkinnedMeshRenderer Icon", "+", 14f, "BlendShape");
             addRow.Add(addShape);
 
             var addMaterial = MakeSmallButton("+ Material",
-                "+ Material: change a float property of a material.",
+                "Changes a float or color of a material.",
                 () => AddAction(toggle, ToggleActionType.MaterialProperty));
             ToggleTweakUi.SetButtonIcon(addMaterial, "Material Icon", "+", 14f, "Material");
             addRow.Add(addMaterial);
 
             var addSwap = MakeSmallButton("+ Material swap",
-                "+ Material swap: replace the material in one slot of a renderer (for example outfit color variants in a Choice card).",
+                "Replaces the material in one slot, for example outfit colors in a Choice card.",
                 () => AddAction(toggle, ToggleActionType.MaterialSwap));
             ToggleTweakUi.SetButtonIcon(addSwap, "d_PreMatSphere", "+", 14f, "Material swap");
             if (!BlendsOnly(toggle))
                 addRow.Add(addSwap);
 
             var addComponent = MakeSmallButton("+ Component",
-                "+ Component: turn a component on or off.",
+                null,
                 () => AddAction(toggle, ToggleActionType.Component));
             ToggleTweakUi.SetButtonIcon(addComponent, "cs Script Icon", "+", 14f, "Component");
             if (!BlendsOnly(toggle))
                 addRow.Add(addComponent);
 
-            var addTransform = MakeSmallButton("+ Transform", "+ Transform: change position, rotation or scale of an object.",
+            var addTransform = MakeSmallButton("+ Transform", "Changes position, rotation or scale.",
                 () => AddAction(toggle, ToggleActionType.Transform));
             ToggleTweakUi.SetButtonIcon(addTransform, "Transform Icon", "+", 14f, "Transform");
             addRow.Add(addTransform);
@@ -496,9 +492,6 @@ private VisualElement BuildDefaultToggle(ToggleConfiguration toggle)
                 allowSceneObjects = true,
                 value = GameObjectToggleBuilder.ResolveTarget(avatarRoot, action.targetPath)
             };
-            target.tooltip = isShape
-                ? "The mesh object (it needs a SkinnedMeshRenderer with blend shapes)."
-                : "The object to show or hide.";
             SizeFlexible(target);
             RelaxMinWidth(target);
             // Keeps the object name readable when the row is narrow (set after RelaxMinWidth, which clears it).
@@ -542,7 +535,6 @@ private VisualElement BuildDefaultToggle(ToggleConfiguration toggle)
             {
                 // Blendshape name (typed or picked from the list).
                 var shapeName = new TextField { value = action.blendShapeName, isDelayed = true };
-                shapeName.tooltip = "Blend shape name. Type it or pick with '...'.";
                 SizeFlexible(shapeName);
                 RelaxMinWidth(shapeName);
                 shapeName.RegisterValueChangedCallback(evt =>
@@ -566,7 +558,6 @@ private VisualElement BuildDefaultToggle(ToggleConfiguration toggle)
             {
                 var modeOptions = new List<string> { ShowWhenOn, HideWhenOn };
                 var modePopup = new PopupField<string>("", modeOptions, action.activeWhenOn ? 0 : 1);
-                modePopup.tooltip = "Show when on: the object is active with the toggle.\nHide when on: it is hidden with the toggle.";
                 SizeFixed(modePopup, ModeWidth);
                 RelaxMinWidth(modePopup);
                 modePopup.RegisterValueChangedCallback(evt =>
@@ -612,7 +603,7 @@ private VisualElement BuildDefaultToggle(ToggleConfiguration toggle)
                 ? "Choose an object with a SkinnedMeshRenderer first."
                 : !PropertyPicker.HasBlendShapes(renderer.sharedMesh) ? "This mesh has no blend shapes to pick." : "";
             pick.SetEnabled(problem.Length == 0);
-            pick.tooltip = problem.Length == 0 ? "Pick a blend shape from the mesh (search and groups)." : problem;
+            pick.tooltip = problem;
         }
 
         private void ShowBlendShapePicker(ToggleConfiguration toggle, ToggleAction action, Rect buttonBounds)

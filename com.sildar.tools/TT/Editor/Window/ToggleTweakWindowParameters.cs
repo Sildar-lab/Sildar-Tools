@@ -35,9 +35,9 @@ namespace Sildar.ToggleTweak.Editor
                 return area;
             }
 
-            top.Add(ToggleTweakUi.MakeSmallButton("Open Inspector", "Open the Expression Parameters asset in its own Inspector.",
+            top.Add(ToggleTweakUi.MakeSmallButton("Open inspector", null,
                 () => OpenParametersInspector(asset), 0f));
-            Button ping = ToggleTweakUi.MakePingButton(() => asset, "Show the Expression Parameters asset in the Project window.");
+            Button ping = ToggleTweakUi.MakePingButton(() => asset);
             ping.style.marginLeft = 4;
             top.Add(ping);
             area.Add(top);
@@ -112,7 +112,7 @@ namespace Sildar.ToggleTweak.Editor
                     label.style.color = ToggleTweakStyle.LightGrey;
                 }
             paramHeaderOwner = header[1];
-            header.Insert(0, ParameterHintSlot(null));
+            header.Insert(0, ParameterHintSlot(false));
             header.Insert(0, ParameterSelectAllCell());
             return header;
         }
@@ -147,7 +147,9 @@ namespace Sildar.ToggleTweak.Editor
             AddParameterEditCells(row, cells);
             cells[7] = ParameterDeleteCell(row);
             bool unusedOther = hint == null && ParameterEdit.CanRemoveUnused(row, projectData != null, paramUnused);
-            cells.Insert(0, ParameterHintSlot(hint, unusedOther ? "No layer or menu control uses it." : null));
+            if (unusedOther)
+                cells[0].tooltip += "\nNo layer or menu control uses it.";
+            cells.Insert(0, ParameterHintSlot(hint != null || unusedOther));
             cells.Insert(0, ParameterSelectCell(row));
             foreach (VisualElement cell in cells)
                 line.Add(cell);
@@ -280,7 +282,7 @@ namespace Sildar.ToggleTweak.Editor
         private VisualElement paramHeaderOwner;
         private const float ParamNarrowWidth = 480f;
         private Label paramTitleLabel;
-        // " · 23 / 256 bits" (and "(25 after Apply All)"): the end of the card title, kept while the count part changes.
+        // " · 23 / 256 bits" (and "(25 after Apply all)"): the end of the card title, kept while the count part changes.
         private string paramBudgetText = "";
 
         private void RebuildParameterList()
@@ -413,7 +415,7 @@ namespace Sildar.ToggleTweak.Editor
         }
 
         // Menu order: rows in the menu first (menu order), then the rest in avatar order. Name: A-Z. Cost: most bits first
-        // (now or after Apply All, whichever is higher), then name. Stable: equal rows keep their avatar order.
+        // (now or after Apply all, whichever is higher), then name. Stable: equal rows keep their avatar order.
         internal static List<ParameterRow> SortParameterRows(IEnumerable<ParameterRow> rows, ParameterSortMode mode,
             Dictionary<string, ParameterMenuPlace> places)
         {

@@ -7,7 +7,7 @@ using VRC.SDK3.Avatars.Components;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // The checks every "resolve the avatar" step shares (toggle Apply, preset Apply, Remove, Apply Rules). Each caller keeps
+    // The checks every "resolve the avatar" step shares (toggle Apply, preset Apply, Remove, Apply rules). Each caller keeps
     // its own order of errors; these only stop the same lines from being written four times.
     internal static partial class GameObjectToggleBuilder
     {

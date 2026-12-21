@@ -48,8 +48,8 @@ namespace Sildar.TextureExtractor
             tab.Add(scroll);
 
             // Section 1: unused references.
-            _scanButton = ToggleTweakUi.MakeSmallButton("Scan", "Read all materials again and look for unused, missing and identical textures.", ScanCleanerClicked, 4f);
-            _fixButton = TeUi.MakeRedTrashButton("Remove unused", "Remove the listed references from the materials. The look does not change.", CleanUnused, 4f);
+            _scanButton = ToggleTweakUi.MakeSmallButton("Scan", null, ScanCleanerClicked, 4f);
+            _fixButton = TeUi.MakeRedTrashButton("Remove unused", CleanUnused, 4f);
             _barSlot.Add(_scanButton);
             _barSlot.Add(_fixButton);
             VisualElement unused = TeUi.MakeSection("Unused references",
@@ -59,10 +59,9 @@ namespace Sildar.TextureExtractor
             scroll.Add(unused);
 
             // Section 2: missing references.
-            VisualElement missing = TeUi.MakeSection("Missing references", "Texture slots whose texture is gone.", out _missingTitle);
+            VisualElement missing = TeUi.MakeSection("Missing references", null, out _missingTitle);
             missing.name = "te-missing-section";
-            _clearMissingButton = ToggleTweakUi.MakeSmallButton("Clear missing", "Set the listed slots to \"no texture\".", ClearMissing, 4f);
-            ToggleTweakStyle.StyleColorBold(_clearMissingButton, ToggleTweakStyle.Red, Color.white);
+            _clearMissingButton = ToggleTweakUi.MakeSmallButton("Clear missing", null, ClearMissing, 4f);
             AddSectionButtons(missing, _clearMissingButton);
             _missingBody = new VisualElement { name = "te-missing-body" };
             missing.Add(_missingBody);
@@ -73,15 +72,15 @@ namespace Sildar.TextureExtractor
 
             _issueRebuild = () =>
             {
-                BuildIssues(_cleaner, _issueBody, _fixButton, ToggleTweakStyle.Yellow, "The shader does not use this slot.", _unusedTitle, "Unused references");
-                BuildIssues(_missing, _missingBody, _clearMissingButton, ToggleTweakStyle.Red, "The texture is deleted or cannot be loaded.", _missingTitle, "Missing references");
+                BuildIssues(_cleaner, _issueBody, _fixButton, ToggleTweakStyle.Yellow, _unusedTitle, "Unused references");
+                BuildIssues(_missing, _missingBody, _clearMissingButton, ToggleTweakStyle.Red, _missingTitle, "Missing references");
                 BuildDuplicates();
             };
             _issueRebuild();
             return tab;
         }
 
-        private void BuildIssues(IssueState state, VisualElement body, Button fix, Color slotColor, string dotMeaning, Label title, string baseTitle)
+        private void BuildIssues(IssueState state, VisualElement body, Button fix, Color slotColor, Label title, string baseTitle)
         {
             if (body == null) return;
             if (title != null) title.text = TitleWithCount(baseTitle, state.Scanned, state.Total());
@@ -111,10 +110,10 @@ namespace Sildar.TextureExtractor
             }
 
             foreach (var pair in state.Data)
-                body.Add(MakeIssueCard(pair.Key, pair.Value, slotColor, dotMeaning));
+                body.Add(MakeIssueCard(pair.Key, pair.Value, slotColor));
         }
 
-        private static VisualElement MakeIssueCard(Material material, List<SlotInfo> slots, Color slotColor, string dotMeaning)
+        private static VisualElement MakeIssueCard(Material material, List<SlotInfo> slots, Color slotColor)
         {
             var card = new VisualElement { name = "te-issue-card" };
             ToggleTweakStyle.StyleBox(card);
@@ -127,7 +126,7 @@ namespace Sildar.TextureExtractor
             ToggleTweakUi.Ellipsis(name, true);
             name.tooltip = title;
             // The ping follows the name (ADR 2026-11-23); only the count stays at the right edge.
-            VisualElement ping = material != null ? TeUi.MakePingButton(() => material, "Show this material in the Project window.") : null;
+            VisualElement ping = material != null ? TeUi.MakePingButton(() => material) : null;
             header.Add(TypeIcons.Slot(TypeIcons.ForKind("material")));
             header.Add(ToggleTweakUi.MakeRowMiddle(name, ping));
 
@@ -140,11 +139,10 @@ namespace Sildar.TextureExtractor
                 var row = new VisualElement { name = "te-issue-row" };
                 ToggleTweakUi.Row(row);
                 TeUi.Margin(row, top: 2);
-                row.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(slotColor, slot.Property + ": " + dotMeaning)));
+                row.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(slotColor)));
                 row.Add(TypeIcons.Slot(TypeIcons.ForKind("texture")));
                 var text = ToggleTweakUi.MakeLabel(slot.Description, ToggleTweakStyle.LightGrey, null, true, 1f, 0f, 10f);
                 ToggleTweakUi.Flex(text, 1, 1);
-                text.tooltip = slot.Description;
                 row.Add(text);
                 card.Add(row);
             }

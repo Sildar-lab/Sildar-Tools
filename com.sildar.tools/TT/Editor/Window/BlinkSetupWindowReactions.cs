@@ -250,7 +250,7 @@ namespace Sildar.ToggleTweak.Editor
             AddReactionGestureRows(box);
 
             if (!update)
-                AddMenuPlace(box, "ReactionsMenuPlace", "Where the Reactions control goes in the menu.", () => reactionGroupId, v => reactionGroupId = v);
+                AddMenuPlace(box, "ReactionsMenuPlace", null, () => reactionGroupId, v => reactionGroupId = v);
 
             reactionRefusalBox = new HelpBox("", HelpBoxMessageType.Warning) { name = "ReactionsRefusal" };
             reactionRefusalBox.style.marginTop = 6;
@@ -280,8 +280,7 @@ namespace Sildar.ToggleTweak.Editor
             string refusal = ReactionsRefusal();
             bool update = ReactionsCard() != null;
             reactionBuildButton.SetEnabled(refusal == null);
-            reactionBuildButton.tooltip = refusal ?? (update ? "Save the reactions and rebuild their layer. Ctrl+Z undoes it."
-                : "Add the Reactions toggle and its layer. Ctrl+Z undoes it.");
+            reactionBuildButton.tooltip = refusal ?? "";
             reactionRefusalBox.text = refusal ?? "";
             reactionRefusalBox.style.display = refusal != null ? DisplayStyle.Flex : DisplayStyle.None;
         }
@@ -310,7 +309,7 @@ namespace Sildar.ToggleTweak.Editor
         private void AddReceiverButton(VisualElement box, PartChoice choice)
         {
             string refusal = EyeReceiverAdd.Refusal(avatar, PartOf(choice.kind));
-            Button add = ToggleTweakUi.MakeSmallButton("Add receiver", refusal ?? "Adds a contact receiver under a Contacts object at the avatar root: on top of the head (Hand) or just in front of the eye (Finger), sized to the avatar, Proximity, Self and Others. Ctrl+Z undoes it.", () =>
+            Button add = ToggleTweakUi.MakeSmallButton("Add receiver", refusal ?? "Adds a contact receiver at this spot, sized to the avatar.", () =>
             {
                 EyeReceiverAdd.Result added = EyeReceiverAdd.Add(avatar, PartOf(choice.kind));
                 if (added.ok)
@@ -340,7 +339,6 @@ namespace Sildar.ToggleTweak.Editor
             row.Root.style.marginTop = 6;
             row.Box.SetValueWithoutNotify(choice.on);
             row.Box.name = "Reaction" + key + "Box";
-            row.Box.tooltip = "Build this reaction.";
             row.Box.RegisterValueChangedCallback(evt =>
             {
                 choice.on = evt.newValue;
@@ -380,7 +378,6 @@ namespace Sildar.ToggleTweak.Editor
                 }
             }
             var receiverField = new DropdownField(labels, at + 1) { name = "Reaction" + key + "Receiver" };
-            receiverField.tooltip = "The contact receiver this reaction reads. It is never changed.";
             receiverField.style.minWidth = 180;
             receiverField.style.flexShrink = 1;
             receiverField.RegisterValueChangedCallback(evt =>
@@ -440,7 +437,6 @@ namespace Sildar.ToggleTweak.Editor
                 {
                     List<string> layerNames = readers.Select(r => r.layerName).Distinct().ToList();
                     var layerField = new DropdownField(layerNames, Math.Max(0, layerNames.IndexOf(choice.sourceLayer))) { name = "Reaction" + key + "Layer" };
-                    layerField.tooltip = "The creator layer to replace.";
                     layerField.RegisterValueChangedCallback(evt =>
                     {
                         choice.sourceLayer = evt.newValue;
@@ -483,7 +479,6 @@ namespace Sildar.ToggleTweak.Editor
             if (clipChoice.useClip)
             {
                 var field = new ObjectField { objectType = typeof(AnimationClip), allowSceneObjects = false, value = clipChoice.clip, name = prefix + "ClipField" };
-                field.tooltip = "A clip of blend shapes only. It is never changed.";
                 field.style.flexGrow = 1;
                 field.RegisterValueChangedCallback(evt =>
                 {
@@ -495,7 +490,7 @@ namespace Sildar.ToggleTweak.Editor
                 if (clipChoice.clip != null && !GameObjectToggleBuilder.IsTtReactionClip(project, clipChoice.clip))
                 {
                     Button copy = ToggleTweakUi.MakeSmallButton("Make editable copy",
-                        "Make a TT_ copy of this clip to edit. The original stays as it is.", () =>
+                        "The original clip stays as it is.", () =>
                         {
                             TogglePreview.Stop();
                             try
@@ -533,7 +528,6 @@ namespace Sildar.ToggleTweak.Editor
                 row.style.marginLeft = indent + 8;
                 row.style.marginTop = 2;
                 var nameField = new TextField { value = shape.shape, isDelayed = true, name = prefix + "ShapeName" + i };
-                nameField.tooltip = "The blend shape name on the avatar's mesh. Type it or pick with '...'.";
                 nameField.style.flexGrow = 1;
                 nameField.style.flexShrink = 1;
                 nameField.style.flexBasis = 60;
@@ -551,11 +545,9 @@ namespace Sildar.ToggleTweak.Editor
                 pick.name = prefix + "ShapePick" + i;
                 pick.style.marginRight = 4;
                 pick.SetEnabled(choices.Count > 0);
-                pick.tooltip = choices.Count > 0 ? "Pick a blend shape of the avatar's meshes (search and groups)." :
-                    avatar == null ? "Select the avatar first." : "No mesh of the avatar has blend shapes to pick.";
+                pick.tooltip = choices.Count > 0 ? "" : avatar == null ? "Select the avatar first." : "No mesh of the avatar has blend shapes to pick.";
                 row.Add(pick);
-                var valueField = new FloatField { value = shape.value, isDelayed = true, name = prefix + "ShapeValue" + i };
-                valueField.tooltip = "How far the shape is set, 0 to 100.";
+                var valueField = new FloatField { value = shape.value, isDelayed = true, name = prefix + "ShapeValue" + i, tooltip = "0 to 100" };
                 valueField.style.width = 52;
                 valueField.style.flexShrink = 0;
                 valueField.RegisterValueChangedCallback(evt =>
@@ -566,7 +558,7 @@ namespace Sildar.ToggleTweak.Editor
                 });
                 row.Add(valueField);
                 int at = i;
-                Button remove = ToggleTweakUi.MakeSmallRemoveButton("Remove this blend shape.", () =>
+                Button remove = ToggleTweakUi.MakeSmallRemoveButton(() =>
                 {
                     clipChoice.shapes.RemoveAt(at);
                     clipChoice.edited = true;
@@ -576,7 +568,7 @@ namespace Sildar.ToggleTweak.Editor
                 row.Add(remove);
                 box.Add(row);
             }
-            Button add = ToggleTweakUi.MakeSmallButton("+ Shape", "Add a blend shape to this clip.", () =>
+            Button add = ToggleTweakUi.MakeSmallButton("+ Shape", null, () =>
             {
                 clipChoice.shapes.Add(new ReactionShape { shape = "", value = 100f });
                 clipChoice.edited = true;
@@ -629,8 +621,7 @@ namespace Sildar.ToggleTweak.Editor
         private void StylePreviewAvailability(Button button, ClipChoice choice)
         {
             string reason = ReactionPreviewReason(choice);
-            button.tooltip = "Shows this reaction on the avatar in the Scene view. Nothing is saved. Press again to reset." +
-                             (reason != null ? "\nNot available: " + reason : "");
+            button.tooltip = reason != null ? "Not available: " + reason : "";
             button.SetEnabled(reason == null);
         }
 

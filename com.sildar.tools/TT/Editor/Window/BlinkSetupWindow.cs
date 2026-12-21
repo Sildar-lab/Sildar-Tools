@@ -200,14 +200,14 @@ namespace Sildar.ToggleTweak.Editor
             root.Add(scroll);
 
             // Part 1: the Blink (its own box, its own Build / Update button).
-            VisualElement blinkBox = ToggleTweakUi.MakeSettingsSection("Blink", "Replaces the creator's blink with a Blink toggle.");
+            VisualElement blinkBox = ToggleTweakUi.MakeSettingsSection("Blink", null);
             blinkBox.name = "EyesBlinkPart";
             blinkBox.style.marginTop = 0;
             scroll.Add(blinkBox);
             BuildBlinkPart(blinkBox);
 
             // Part 2: the headpat and eye poke reactions.
-            VisualElement reactionsBox = ToggleTweakUi.MakeSettingsSection("Reactions", "Headpat and eye poke close the eyelids. Needs the contact receivers on the avatar.");
+            VisualElement reactionsBox = ToggleTweakUi.MakeSettingsSection("Reactions", null);
             reactionsBox.name = "EyesReactionsPart";
             scroll.Add(reactionsBox);
             BuildReactionsPart(reactionsBox);
@@ -218,7 +218,7 @@ namespace Sildar.ToggleTweak.Editor
             buttons.style.marginTop = 6;
             root.Add(buttons);
             Button close = ToggleTweakUi.MakeSmallButton(result == null && reactionResult == null ? "Cancel" : "Close",
-                result == null && reactionResult == null ? "Close without changing anything." : "Close this window.", Close);
+                null, Close);
             close.name = "BlinkClose";
             buttons.Add(close);
 
@@ -279,7 +279,7 @@ namespace Sildar.ToggleTweak.Editor
                     AddCandidateList(scroll, found);
                 if (older.Count > 0)
                     AddOlderCards(scroll, older);
-                AddMenuPlace(scroll, "BlinkMenuPlace", "Where the Blink control goes in the menu.", () => groupId, v => groupId = v);
+                AddMenuPlace(scroll, "BlinkMenuPlace", null, () => groupId, v => groupId = v);
             }
 
             blinkRefusalBox = null;
@@ -303,8 +303,7 @@ namespace Sildar.ToggleTweak.Editor
             scroll.Add(buttons);
             if (result == null && update)
             {
-                Button updateButton = ToggleTweakUi.MakeSmallButton("Update", refusal != null ? refusal
-                    : "Save the picked gestures and rebuild the blink transitions (also after a hand edit). Ctrl+Z undoes it.", RunUpdate);
+                Button updateButton = ToggleTweakUi.MakeSmallButton("Update", refusal, RunUpdate);
                 updateButton.name = "BlinkUpdate";
                 ToggleTweakUi.StyleApplyButton(updateButton);
                 updateButton.SetEnabled(refusal == null);
@@ -313,8 +312,7 @@ namespace Sildar.ToggleTweak.Editor
             }
             else if (result == null)
             {
-                Button build = ToggleTweakUi.MakeSmallButton("Build", refusal != null ? refusal
-                    : "Replace the blink layer and add the Blink toggle. Ctrl+Z undoes it.", () => Run(null));
+                Button build = ToggleTweakUi.MakeSmallButton("Build", refusal, () => Run(null));
                 build.name = "BlinkBuild";
                 ToggleTweakUi.StyleApplyButton(build);
                 build.SetEnabled(refusal == null);
@@ -363,9 +361,7 @@ namespace Sildar.ToggleTweak.Editor
             blinkRefusalBox.text = refusal ?? "";
             blinkRefusalBox.style.display = refusal != null ? DisplayStyle.Flex : DisplayStyle.None;
             blinkActionButton.SetEnabled(refusal == null);
-            blinkActionButton.tooltip = refusal ?? (blinkUpdateMode
-                ? "Save the picked gestures and rebuild the blink transitions (also after a hand edit). Ctrl+Z undoes it."
-                : "Replace the blink layer and add the Blink toggle. Ctrl+Z undoes it.");
+            blinkActionButton.tooltip = refusal ?? "";
         }
 
         private string UpdateRefusal()
@@ -520,7 +516,6 @@ namespace Sildar.ToggleTweak.Editor
             {
                 var field = new ObjectField("Animation (.anim)") { objectType = typeof(AnimationClip), allowSceneObjects = false, value = loop };
                 field.name = "BlinkLoopField";
-                field.tooltip = "The looping blink clip. Filled in from the creator's blink layer when one is found.";
                 field.RegisterValueChangedCallback(evt =>
                 {
                     loop = evt.newValue as AnimationClip;
@@ -611,7 +606,7 @@ namespace Sildar.ToggleTweak.Editor
                 row.Add(label);
                 string refusal = Refusal(target);
                 Button convert = ToggleTweakUi.MakeSmallButton("Convert",
-                    refusal ?? "Turn this card into the Blink setup. Ctrl+Z undoes it.", () => Run(target));
+                    refusal, () => Run(target));
                 convert.name = "BlinkConvert";
                 convert.SetEnabled(refusal == null);
                 row.Add(convert);

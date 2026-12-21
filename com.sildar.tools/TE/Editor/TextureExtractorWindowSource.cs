@@ -11,7 +11,7 @@ using Sildar.ToggleTweak.Editor;
 namespace Sildar.TextureExtractor
 {
     // The Add section (UI Toolkit) above every tab except Mask and Log (BuildShell): drop zone, the three pickers and the
-    // material list that all work tabs share. The list row: fold "N materials" (left), Add Selected and Clear (right); the
+    // material list that all work tabs share. The list row: fold "N materials" (left), Add selected and Clear (right); the
     // fold opens the list (ping and remove per row, scrolls after about 8 rows; starts closed, kept in the session).
     // The shell is built once per render; adding, removing, clearing and folding only update the list row,
     // so an open object picker is never rebuilt (a rebuilt field loses the pick).
@@ -53,7 +53,6 @@ namespace Sildar.TextureExtractor
         {
             var drop = new Label("Drop materials, folders or avatars here");
             drop.name = "te-drop";
-            drop.tooltip = "Drag materials, folders or an avatar here, or use Add Selected.";
             ToggleTweakStyle.StyleBox(drop);
             drop.style.minHeight = 28; // no top margin: the card's padding is the same above and below, so the box sits centred
             drop.style.unityTextAlign = TextAnchor.MiddleCenter;
@@ -75,7 +74,7 @@ namespace Sildar.TextureExtractor
                 rootVisualElement.schedule.Execute(() =>
                 {
                 // One dropped item of a kind fills its field (taking it out of the field takes its materials out of the list);
-                // several of a kind have no single field row and are kept like Add Selected.
+                // several of a kind have no single field row and are kept like Add selected.
                 // A field that gets replaced keeps its old materials in the list as hand-added ones (no field row removes them any more).
                 if (mats.Count == 1) { KeepPickedByHand(_lastPickedMaterial, null, null); _lastPickedMaterial = mats[0]; }
                 else foreach (Material m in mats) _addedByHand.Add(m);
@@ -102,7 +101,6 @@ namespace Sildar.TextureExtractor
         {
             // The field shows the last picked material, so the name stays visible.
             _materialField = new ObjectField("Material") { objectType = typeof(Material), allowSceneObjects = false };
-            _materialField.tooltip = "Pick a material to add it to the list.";
             _materialField.SetValueWithoutNotify(_lastPickedMaterial);
             _materialField.style.marginTop = 4;
             ToggleTweakUi.RelaxMinWidth(_materialField);
@@ -121,7 +119,7 @@ namespace Sildar.TextureExtractor
         {
             // Folder input: adds every .mat file inside the folder and its subfolders.
             _folderField = new ObjectField("Folder") { objectType = typeof(DefaultAsset), allowSceneObjects = false };
-            _folderField.tooltip = "Pick a folder. Every .mat file inside it (and its subfolders) is added.";
+            _folderField.tooltip = "Adds every material file in the folder and its subfolders.";
             _folderField.SetValueWithoutNotify(_lastPickedFolder);
             _folderField.style.marginTop = 2;
             ToggleTweakUi.RelaxMinWidth(_folderField);
@@ -159,7 +157,7 @@ namespace Sildar.TextureExtractor
         {
             // Avatar input: adds every material used by the avatar's renderers (scene object or prefab).
             _avatarField = new ObjectField("Avatar") { objectType = typeof(GameObject), allowSceneObjects = true };
-            _avatarField.tooltip = "Pick an avatar (scene object or prefab). Every material its renderers use is added.";
+            _avatarField.tooltip = "Adds every material its renderers use.";
             _avatarField.SetValueWithoutNotify(_lastPickedAvatar);
             _avatarField.style.marginTop = 2;
             ToggleTweakUi.RelaxMinWidth(_avatarField);
@@ -184,7 +182,7 @@ namespace Sildar.TextureExtractor
 
         private void AddListRow(VisualElement add)
         {
-            // The list row: fold + count on the left, Add Selected and Clear on the right; the list opens under it.
+            // The list row: fold + count on the left, Add selected and Clear on the right; the list opens under it.
             var listRow = new VisualElement { name = "te-list" };
             ToggleTweakUi.Row(listRow);
             listRow.style.marginTop = 4;
@@ -193,12 +191,11 @@ namespace Sildar.TextureExtractor
             _listCount = ToggleTweakUi.MakeLabel("", null, null, false, 1f, 0f);
             ToggleTweakUi.Flex(_listCount, 1, 1); // the count takes the free space: the buttons sit at the right edge
             _listCount.name = "te-list-count";
-            _listCount.tooltip = "All materials the tabs work on. Open the list to show or remove one.";
             _listCount.RegisterCallback<ClickEvent>(evt => ToggleMaterialsList());
             listRow.Add(_listCount);
-            listRow.Add(ToggleTweakUi.MakeSmallButton("Add Selected",
-                "Add the materials and folders that are selected in the Project window.", AddSelectedFromProject, 4f));
-            _listClear = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Clear", "Take every material out of the list. No file is touched.", ClearListClicked, 4f), "eraser", "Clear");
+            listRow.Add(ToggleTweakUi.MakeSmallButton("Add selected",
+                null, AddSelectedFromProject, 4f));
+            _listClear = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Clear", null, ClearListClicked, 4f), "eraser", "Clear");
             listRow.Add(_listClear);
             add.Add(listRow);
             _addedHost = new VisualElement { name = "te-added" };
@@ -380,12 +377,12 @@ namespace Sildar.TextureExtractor
                 row.Add(name);
                 if (current.Material != null)
                 {
-                    Button ping = TeUi.MakePingButton(() => current.Material, "Show this material in the Project window.");
+                    Button ping = TeUi.MakePingButton(() => current.Material);
                     ping.style.marginLeft = 4;
                     row.Add(ping);
                 }
-                // Every material can leave by hand, also the ones no field brought (several dropped at once, Add Selected).
-                Button remove = TeUi.MakeSmallRemoveButton("Remove this material from the list. The file is not touched.", () => RemoveMaterialFromList(current), 2f, 3f);
+                // Every material can leave by hand, also the ones no field brought (several dropped at once, Add selected).
+                Button remove = TeUi.MakeSmallRemoveButton(() => RemoveMaterialFromList(current), 2f, 3f);
                 remove.style.marginLeft = StyleKeyword.Auto;
                 row.Add(remove);
                 list.Add(row);
@@ -425,7 +422,7 @@ namespace Sildar.TextureExtractor
         }
 
         // An asset was taken out of its field (None): its materials leave the list, unless another field (still filled) brought
-        // the same material. Materials added by the drop box or Add Selected have no field and stay.
+        // the same material. Materials added by the drop box or Add selected have no field and stay.
         private void RemovePicked(IEnumerable<Material> picked)
         {
             var gone = new HashSet<Material>(picked.Where(m => m != null));

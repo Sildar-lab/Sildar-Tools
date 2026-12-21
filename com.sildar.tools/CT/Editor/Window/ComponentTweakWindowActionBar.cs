@@ -30,7 +30,7 @@ namespace Sildar.ComponentTweak.Editor
                 }, "Choose another avatar or data asset in the Settings tab.", out right);
 
             // The scan state sits at the right end of the bar.
-            actionDot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Grey, "");
+            actionDot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Grey);
             right.Add(actionDot);
             actionScanLabel = new Label();
             actionScanLabel.style.flexShrink = 0;
@@ -71,7 +71,6 @@ namespace Sildar.ComponentTweak.Editor
                 text = CountText.Of(scan.sdkComponents, "PhysBone") + ", " + CountText.Of(scan.sdkColliders, "collider");
             }
             actionDot.style.backgroundColor = dot;
-            actionDot.tooltip = text;
             actionScanLabel.text = text;
             DisplayStyle shown = text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             actionDot.style.display = shown;

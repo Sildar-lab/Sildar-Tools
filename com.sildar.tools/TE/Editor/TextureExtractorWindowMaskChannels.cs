@@ -19,7 +19,7 @@ namespace Sildar.TextureExtractor
 
         private VisualElement MakeMaskRgbaSection()
         {
-            VisualElement card = TeUi.MakeSection("RGBA Maker", "Pack: build one RGBA texture from channels of up to four textures. Split: save the channels of one texture as grayscale files.");
+            VisualElement card = TeUi.MakeSection("RGBA Maker", null);
             card.name = "te-mask-rgba";
             card.Add(MakeMaskRgbaModeRow());
             _maskPackButton = null;
@@ -36,11 +36,11 @@ namespace Sildar.TextureExtractor
             ToggleTweakUi.Row(row);
             row.style.marginBottom = 4;
             string[] names = { "Pack", "Split" };
-            string[] tips = { "R, G, B, A -> RGBA: build one texture from channels of up to four textures.", "RGBA -> R, G, B, A: save the channels of one texture as grayscale files." };
+            string[] about = { "R, G, B, A -> RGBA: build one texture from channels of up to four textures.", "RGBA -> R, G, B, A: save the channels of one texture as grayscale files." };
             for (int i = 0; i < 2; i++)
             {
                 int mode = i;
-                Button button = ToggleTweakUi.MakeSmallButton(names[i], tips[i], () => { if (_maskRgbaMode == mode) return; _maskRgbaMode = mode; _message = ""; BuildShell(); }, i == 0 ? 0f : -1f);
+                Button button = ToggleTweakUi.MakeSmallButton(names[i], null, () => { if (_maskRgbaMode == mode) return; _maskRgbaMode = mode; _message = ""; BuildShell(); }, i == 0 ? 0f : -1f);
                 button.name = "te-mask-rgba-mode-" + names[i].ToLowerInvariant();
                 ToggleTweakUi.Size(button, 64, StyleKeyword.Auto);
                 if (i == 0) { button.style.borderTopRightRadius = 0; button.style.borderBottomRightRadius = 0; button.style.marginRight = 0; }
@@ -52,7 +52,7 @@ namespace Sildar.TextureExtractor
                 }
                 row.Add(button);
             }
-            row.Add(ToggleTweakUi.MakeLabel(tips[_maskRgbaMode], ToggleTweakStyle.LightGrey, null, true, 1f, null, null, 8f));
+            row.Add(ToggleTweakUi.MakeLabel(about[_maskRgbaMode], ToggleTweakStyle.LightGrey, null, true, 1f, null, null, 8f));
             return row;
         }
 
@@ -79,7 +79,6 @@ namespace Sildar.TextureExtractor
                 VisualElement column = MakeMaskFlexColumn(TeUi.MakeChannelIcon(k), 1f);
                 column.name = "te-mask-route-" + MaskChannelNames[k];
                 var field = new ObjectField { name = "te-mask-route-tex-" + MaskChannelNames[k], objectType = typeof(Texture2D), allowSceneObjects = false, value = route.Texture };
-                field.tooltip = "The texture that feeds output channel " + MaskChannelNames[k] + ".";
                 field.style.marginLeft = 0; field.style.marginRight = 0;
                 field.style.alignSelf = Align.Stretch;
                 // A narrow column ends the name with "..." instead of a hard cut ("None (Texture 2", P9).
@@ -98,7 +97,7 @@ namespace Sildar.TextureExtractor
                 options.style.alignSelf = Align.Stretch;
                 options.style.marginTop = 2;
                 var from = new DropdownField(new List<string>(MaskFromNames), (int)route.From) { name = "te-mask-route-from-" + MaskChannelNames[k] };
-                from.tooltip = "The channel taken from the texture (Max = largest of R, G, B).";
+                from.tooltip = "Max = the largest of R, G and B.";
                 ToggleTweakUi.Flex(from, 1, 1);
                 from.style.minWidth = 44;
                 from.style.marginLeft = 0;
@@ -106,19 +105,18 @@ namespace Sildar.TextureExtractor
                 options.Add(from);
                 var invert = new Toggle("Invert") { name = "te-mask-route-invert-" + MaskChannelNames[k], value = route.Invert };
                 CompactMaskToggle(invert);
-                invert.tooltip = "Make white black and black white in this channel.";
                 invert.style.marginLeft = 4;
                 invert.RegisterValueChangedCallback(evt => { route.Invert = evt.newValue; refresh(); });
                 options.Add(invert);
                 column.Add(options);
-                thumbs[k] = MakeMaskRgbaThumb("te-mask-route-thumb-" + MaskChannelNames[k], "What goes into output channel " + MaskChannelNames[k] + ".");
+                thumbs[k] = MakeMaskRgbaThumb("te-mask-route-thumb-" + MaskChannelNames[k], null);
                 column.Add(thumbs[k]);
                 row.Add(column);
             }
             row.Add(MakeMaskArrow());
             VisualElement result = MakeMaskFlexColumn(TeUi.MakeRgbaIcon(), 0f);
             result.style.width = MaskRgbaThumb;
-            output = MakeMaskRgbaThumb("te-mask-pack-thumb", "The packed texture (alpha shows as see-through).");
+            output = MakeMaskRgbaThumb("te-mask-pack-thumb", "Alpha shows as see-through.");
             result.Add(output);
             row.Add(result);
             card.Add(row);
@@ -129,12 +127,11 @@ namespace Sildar.TextureExtractor
             VisualElement actions = MakeMaskRgbaActions();
             actions.Add(ToggleTweakUi.MakeLabel("File name", null, null, false, 0f, null, null, null, 6f));
             var nameField = new TextField { name = "te-mask-pack-name", value = _maskPackName };
-            nameField.tooltip = "The name of the packed file (without .png).";
             ToggleTweakUi.Flex(nameField, 1, 1);
             nameField.style.marginLeft = 0;
             nameField.RegisterValueChangedCallback(evt => { _maskPackName = evt.newValue; UpdateMaskButtons(); });
             actions.Add(nameField);
-            _maskPackButton = ToggleTweakUi.MakeSmallButton("Pack", "Save the routing table as one RGBA texture.", MaskPackClicked, 4f);
+            _maskPackButton = ToggleTweakUi.MakeSmallButton("Pack", null, MaskPackClicked, 4f);
             _maskPackButton.name = "te-mask-pack-button";
             ToggleTweakUi.StyleApplyButton(_maskPackButton);
             actions.Add(_maskPackButton);
@@ -158,12 +155,11 @@ namespace Sildar.TextureExtractor
 
             VisualElement sourceColumn = MakeMaskFlexColumn(TeUi.MakeRgbaIcon(), 1.5f);
             var sourceField = new ObjectField { name = "te-mask-source", objectType = typeof(Texture2D), allowSceneObjects = false, value = _maskSource };
-            sourceField.tooltip = "The texture to split, for example an RGBA mask.";
             sourceField.style.marginLeft = 0; sourceField.style.marginRight = 0;
             sourceField.style.alignSelf = Align.Stretch;
             sourceField.RegisterValueChangedCallback(evt => { _maskSource = evt.newValue as Texture2D; _message = ""; UpdateBar(); refresh(); });
             sourceColumn.Add(sourceField);
-            source = MakeMaskRgbaThumb("te-mask-split-thumb", "The texture (alpha shows as see-through).");
+            source = MakeMaskRgbaThumb("te-mask-split-thumb", "Alpha shows as see-through.");
             sourceColumn.Add(source);
             row.Add(sourceColumn);
             row.Add(MakeMaskArrow());
@@ -176,11 +172,10 @@ namespace Sildar.TextureExtractor
                 var toggle = new Toggle { name = "te-mask-split-" + MaskChannelNames[k], value = _maskSplitOn[k] };
                 CompactMaskToggle(toggle);
                 toggle.style.marginLeft = 4;
-                toggle.tooltip = "Save channel " + MaskChannelNames[k] + " as a grayscale file.";
                 toggle.RegisterValueChangedCallback(evt => { _maskSplitOn[k] = evt.newValue; UpdateMaskButtons(); });
                 header.Add(toggle);
                 VisualElement column = MakeMaskFlexColumn(header, 1f);
-                thumbs[k] = MakeMaskRgbaThumb("te-mask-split-thumb-" + MaskChannelNames[k], "Channel " + MaskChannelNames[k] + " of the texture.");
+                thumbs[k] = MakeMaskRgbaThumb("te-mask-split-thumb-" + MaskChannelNames[k], null);
                 column.Add(thumbs[k]);
                 row.Add(column);
             }
@@ -192,13 +187,12 @@ namespace Sildar.TextureExtractor
             VisualElement actions = MakeMaskRgbaActions();
             var invert = new Toggle("Invert") { name = "te-mask-split-invert", value = _maskSplitInvert };
             CompactMaskToggle(invert);
-            invert.tooltip = "Make white black and black white in the saved files.";
             invert.RegisterValueChangedCallback(evt => _maskSplitInvert = evt.newValue);
             actions.Add(invert);
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1;
             actions.Add(spacer);
-            _maskSplitButton = ToggleTweakUi.MakeSmallButton("Split", "Save the checked channels of the texture as grayscale files.", MaskSplitClicked, 4f);
+            _maskSplitButton = ToggleTweakUi.MakeSmallButton("Split", null, MaskSplitClicked, 4f);
             _maskSplitButton.name = "te-mask-split-button";
             ToggleTweakUi.StyleApplyButton(_maskSplitButton);
             actions.Add(_maskSplitButton);

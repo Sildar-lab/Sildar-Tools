@@ -32,7 +32,6 @@ namespace Sildar.ToggleTweak.Editor
             row.Add(label);
             var pick = new PopupField<string>(names, 0);
             pick.name = "tt-iconmaker-preset";
-            pick.tooltip = "A saved look: camera, light and layers. Picking one puts it on this icon.";
             pick.style.flexGrow = 1;
             pick.style.flexShrink = 1;
             pick.style.flexBasis = 0;
@@ -46,7 +45,7 @@ namespace Sildar.ToggleTweak.Editor
             row.Add(pick);
             presetName = new TextField { value = "" };
             presetName.name = "tt-iconmaker-presetname";
-            presetName.tooltip = "Name for the preset. Saving the same name replaces that preset.";
+            presetName.tooltip = "Saving the same name replaces that preset.";
             presetName.style.flexGrow = 1;
             presetName.style.flexShrink = 1;
             presetName.style.flexBasis = 0;
@@ -54,7 +53,7 @@ namespace Sildar.ToggleTweak.Editor
             presetName.style.marginLeft = 0;
             presetName.style.marginRight = 4;
             row.Add(presetName);
-            Button save = ToggleTweakUi.MakeSmallButton("Save preset", "Keep this icon's camera, light and layers under the name.", SavePreset);
+            Button save = ToggleTweakUi.MakeSmallButton("Save preset", null, SavePreset);
             save.name = "tt-iconmaker-presetsave";
             save.style.flexShrink = 0;
             row.Add(save);

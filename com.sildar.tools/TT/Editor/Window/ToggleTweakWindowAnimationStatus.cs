@@ -148,7 +148,6 @@ namespace Sildar.ToggleTweak.Editor
             else
             {
                 state.color = ToggleTweakStyle.Green;
-                state.tooltip = "Applied. Clips and targets are found. Nothing changed since the last Apply.";
             }
             return state;
         }
@@ -168,7 +167,7 @@ namespace Sildar.ToggleTweak.Editor
         private void AddAnimGroupDot(VisualElement header, ToggleGroup group)
         {
             if (animOrangeGroups.Contains(group.Id))
-                header.Add(MakeStatusDot(ToggleTweakStyle.Orange, "A toggle in this menu or its sub-menus needs attention."));
+                header.Add(MakeStatusDot(ToggleTweakStyle.Orange));
         }
 
         private void AddAnimItemDot(VisualElement row, object item)
@@ -176,25 +175,31 @@ namespace Sildar.ToggleTweak.Editor
             var toggle = item as ToggleConfiguration;
             if (toggle == null)
             {
-                row.Add(MakeStatusDot(ToggleTweakStyle.Grey, "A preset has no clip of its own."));
+                row.Add(MakeStatusDot(ToggleTweakStyle.Grey));
                 return;
             }
             AnimToggleState state = AnimStateOf(toggle);
-            row.Add(MakeStatusDot(state.color, state.tooltip));
+            row.Add(MakeStatusDot(state.color));
         }
 
         // A clip row only gets a dot when the clip is missing or a target of its curves is missing.
-        private void AddAnimClipDot(VisualElement line, AnimClipRow clipRow)
+        // The reason goes on the row's name (the dot has no tooltip, STYLE.md).
+        private void AddAnimClipDot(VisualElement line, AnimClipRow clipRow, Label name)
         {
+            string why = null;
             if (AnimClipMissing(clipRow.clip))
+                why = "The clip is missing (no reference, or the file is gone). Apply again.";
+            else
             {
-                line.Add(MakeStatusDot(ToggleTweakStyle.Orange, "The clip is missing (no reference, or the file is gone). Apply again."));
-                return;
+                List<string> paths = AnimMissingPathsOf(clipRow.clip);
+                if (paths.Count > 0)
+                    why = "Target missing on the avatar: " + string.Join(", ", paths.Take(3).ToArray()) +
+                          (paths.Count > 3 ? " and " + (paths.Count - 3) + " more." : ".");
             }
-            List<string> paths = AnimMissingPathsOf(clipRow.clip);
-            if (paths.Count > 0)
-                line.Add(MakeStatusDot(ToggleTweakStyle.Orange, "Target missing on the avatar: " + string.Join(", ", paths.Take(3).ToArray()) +
-                                                               (paths.Count > 3 ? " and " + (paths.Count - 3) + " more." : ".")));
+            if (why == null)
+                return;
+            name.tooltip = string.IsNullOrEmpty(name.tooltip) ? why : name.tooltip + "\n" + why;
+            line.Add(MakeStatusDot(ToggleTweakStyle.Orange));
         }
 
         // Filter options 6 to 8: Not applied, Out of date, Target missing (toggles only).

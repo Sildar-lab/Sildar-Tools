@@ -244,9 +244,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             var thumb = new VisualElement();
             thumb.pickingMode = PickingMode.Ignore;
-            thumb.tooltip = isOn
-                ? "On value (solid dot, field on the right): drag it, or type the number. The thumbs can cross."
-                : "Off value (ring, field on the left): drag it, or type the number. The thumbs can cross.";
+            thumb.tooltip = isOn ? "On value" : "Off value";
             thumb.style.position = Position.Absolute;
             thumb.style.top = 3;
             ToggleTweakUi.Size(thumb, ThumbSize, ThumbSize);

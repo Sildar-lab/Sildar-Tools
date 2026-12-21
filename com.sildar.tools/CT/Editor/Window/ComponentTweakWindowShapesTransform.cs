@@ -30,7 +30,7 @@ namespace Sildar.ComponentTweak.Editor
         [NonSerialized] private bool shapesTfNotFoundOpen;
         private static readonly string[] TransformFilterNames = { "Changed", "All bones" };
 
-        // [Blendshapes | Transform]: a view switch (ToggleTweakUi.MakeViewSwitch), the open view green.
+        // [Blendshapes | Transform]: a view switch (ToggleTweakUi.MakeViewSwitch), the open view blue.
         private VisualElement MakeShapesSwitch()
         {
             VisualElement row = ToggleTweakUi.MakeViewSwitch(new[] { "Blendshapes", "Transform" },
@@ -66,7 +66,6 @@ namespace Sildar.ComponentTweak.Editor
             bar.Add(MakeFoldIconButton("d_scrolldown", "Expand All", () => FoldAllTransform(false), -1f));
             var search = new ToolbarSearchField { value = shapesTfSearch };
             search.name = "TransformSearch";
-            search.tooltip = "Bone names and paths. Only the matching bones are listed.";
             search.style.flexGrow = 1;
             search.style.flexShrink = 1;
             search.style.marginLeft = 6;
@@ -78,7 +77,7 @@ namespace Sildar.ComponentTweak.Editor
             bar.Add(search);
             var filter = new DropdownField(new List<string>(TransformFilterNames), shapesTfAllBones ? 1 : 0);
             filter.name = "TransformFilter";
-            filter.tooltip = "Changed: bones that differ from the avatar prefab, or have a Modular Avatar Scale Adjuster. All bones: the whole armature.";
+            filter.tooltip = "Changed: differs from the prefab, or has a Modular Avatar Scale Adjuster.";
             filter.style.width = 100;
             filter.style.flexShrink = 0;
             filter.style.marginLeft = 4;
@@ -249,7 +248,7 @@ namespace Sildar.ComponentTweak.Editor
             row.style.flexDirection = FlexDirection.Row;
             row.style.alignItems = Align.Center;
             row.style.backgroundColor = stripe;
-            row.tooltip = e.path + "\nClick: select the bone.";
+            row.tooltip = e.path;
             Label name = ToggleTweakUi.MakeLabel(e.bone != null ? e.bone.name : e.path, null, e.Changed ? FontStyle.Bold : FontStyle.Normal);
             name.style.width = 150;
             name.style.minWidth = 70;
@@ -334,11 +333,11 @@ namespace Sildar.ComponentTweak.Editor
                 info.style.alignSelf = Align.Center;
                 ToggleTweakUi.Ellipsis(info, true);
                 shapesBottom.Add(info);
-                Button cancel = ToggleTweakUi.MakeSmallButton("Cancel", "Leave the loaded file; nothing changes.", CancelTransformLoad);
+                Button cancel = ToggleTweakUi.MakeSmallButton("Cancel", null, CancelTransformLoad);
                 cancel.name = "TransformCancel";
                 shapesBottom.Add(cancel);
                 Button apply = ToggleTweakUi.MakeSmallButton("Apply" + (n > 0 ? " (" + n + ")" : ""),
-                    "Set the checked values of the file on " + workAvatar.name + ". Ctrl+Z undoes it in one step.", ApplyTransformLoad);
+                    null, ApplyTransformLoad);
                 apply.name = "TransformApply";
                 ToggleTweakUi.StyleApplyButton(apply);
                 apply.SetEnabled(n > 0);
@@ -352,19 +351,19 @@ namespace Sildar.ComponentTweak.Editor
             count.style.alignSelf = Align.Center;
             shapesBottom.Add(count);
             bool has = workAvatar != null && BoneTransforms.ArmatureRoot(workAvatar) != null;
-            Button transfer = ToggleTweakUi.MakeSmallButton("Transfer...", "Copy the changed bones onto an outfit or hair armature of this avatar. You see what changes before Apply.", OpenTransfer);
+            Button transfer = ToggleTweakUi.MakeSmallButton("Transfer...", "Copies the changed bones onto an outfit or hair armature. Shows the changes first.", OpenTransfer);
             transfer.name = "TransformTransfer";
             transfer.SetEnabled(has && shapesTfChanged > 0);
             shapesBottom.Add(transfer);
-            Button load = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Load...", "Read a transforms file and see what it would change. Nothing changes until you press Apply.", LoadTransformsFile, 4), "folder-open", "Load...");
+            Button load = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Load...", "Shows what would change first.", LoadTransformsFile, 4), "folder-open", "Load...");
             load.name = "TransformLoad";
             load.SetEnabled(has);
             shapesBottom.Add(load);
-            Button save = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Save...", "Write the position, rotation and scale of every changed bone (and Scale Adjusters) to a transforms file (text).", SaveTransformsFile, 4), "save", "Save...");
+            Button save = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Save...", "Saves position, rotation and scale of every changed bone.", SaveTransformsFile, 4), "save", "Save...");
             save.name = "TransformSave";
             save.SetEnabled(has);
             shapesBottom.Add(save);
-            Button reset = ToggleTweakUi.MakeSmallButton("Reset to prefab", "Put every changed bone back to its prefab values and Scale Adjusters to 1. Ctrl+Z undoes it in one step.", ResetTransformsToPrefab, 4);
+            Button reset = ToggleTweakUi.MakeSmallButton("Reset to prefab", "Every changed bone back to its prefab values, Scale Adjusters to 1.", ResetTransformsToPrefab, 4);
             reset.name = "TransformResetAll";
             reset.SetEnabled(has && shapesTfChanged > 0);
             shapesBottom.Add(reset);
@@ -534,7 +533,7 @@ namespace Sildar.ComponentTweak.Editor
             int ticked = list.Count(TransformEntryOn);
             bool open = shapesTfLoadOpen.Contains(group);
             var box = new VisualElement();
-            ToggleTweakUi.PickRow groupRow = MakePickCheck(0, true, group, group + "\nCheck or uncheck every bone of this region below.", FontStyle.Bold);
+            ToggleTweakUi.PickRow groupRow = MakePickCheck(0, true, group, null, FontStyle.Bold);
             groupRow.Fold.Add(ToggleTweakUi.MakeFoldButton(!open, () =>
             {
                 if (!shapesTfLoadOpen.Remove(group))
@@ -617,7 +616,6 @@ namespace Sildar.ComponentTweak.Editor
             line.style.alignItems = Align.Center;
             line.style.marginLeft = ToggleTweakUi.PickBoxX(1, true);
             var box = new Toggle { name = "TransformKindBox" };
-            box.tooltip = "Check to set this value.";
             box.SetValueWithoutNotify(!shapesTfSkip.Contains(key));
             box.RegisterValueChangedCallback(evt =>
             {

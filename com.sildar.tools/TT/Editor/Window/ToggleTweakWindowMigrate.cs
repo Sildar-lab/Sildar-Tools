@@ -27,7 +27,7 @@ namespace Sildar.ToggleTweak.Editor
             dbtSyncLabel = ToggleTweakUi.MakeLabel("Sync DBT", ToggleTweakStyle.LightGrey, null, false, null, null, null, 4f, 0f);
             dbtSyncLabel.style.alignSelf = Align.Center;
 
-            dbtSyncDot = MakeStatusDot(ToggleTweakStyle.Grey, "");
+            dbtSyncDot = MakeStatusDot(ToggleTweakStyle.Grey);
             dbtSyncDot.style.alignSelf = Align.Center;
             dbtSyncDot.style.marginLeft = 6;
             dbtSyncDot.style.marginRight = 6;
@@ -185,10 +185,7 @@ namespace Sildar.ToggleTweak.Editor
                 headerSyncDbtButton.tooltip = tip + "\nShows the plan first. Nothing changes until you confirm.";
             }
             if (dbtSyncDot != null)
-            {
                 dbtSyncDot.style.backgroundColor = color;
-                dbtSyncDot.tooltip = tip;
-            }
             if (dbtSyncLabel != null)
                 dbtSyncLabel.tooltip = tip;
             RefreshDbtList();
@@ -397,7 +394,7 @@ namespace Sildar.ToggleTweak.Editor
         // The "DBT" section of the Settings tab.
         private VisualElement BuildDbtBox()
         {
-            VisualElement box = MakeSettingsSection("DBT", "The direct blend tree that drives the toggles in the FX controller.");
+            VisualElement box = MakeSettingsSection("DBT", null);
 
             var row = new VisualElement();
             ToggleTweakUi.Row(row);

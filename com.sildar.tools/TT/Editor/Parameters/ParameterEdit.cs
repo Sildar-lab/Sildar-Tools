@@ -84,7 +84,7 @@ namespace Sildar.ToggleTweak.Editor
                 else
                     p.networkSynced = value;
             }
-            // Every card with this parameter name, so Apply All writes the same value again.
+            // Every card with this parameter name, so Apply all writes the same value again.
             if (row.owner == ParameterOwner.TtCard && project.toggles != null)
                 foreach (ToggleConfiguration card in project.toggles)
                     if (WritesCard(row, card))

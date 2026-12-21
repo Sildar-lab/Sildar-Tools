@@ -33,11 +33,10 @@ namespace Sildar.TextureExtractor
         private VisualElement MakeMaskLevelsSection()
         {
             ClearLevelsTextures();
-            VisualElement section = TeUi.MakeSection("Adjust Texture", "Change the black point, midpoint, white point and output range of a mask. Bake saves a new file.");
+            VisualElement section = TeUi.MakeSection("Adjust Texture", null);
             section.name = "te-mask-levels";
 
             var sourceField = new ObjectField("Mask") { name = "te-mask-levels-source", objectType = typeof(Texture2D), allowSceneObjects = false, value = _levelsSource };
-            sourceField.tooltip = "The mask to adjust (a Bake file is adjusted from its original).";
             sourceField.RegisterValueChangedCallback(evt =>
             {
                 _levelsSource = evt.newValue as Texture2D;
@@ -62,7 +61,6 @@ namespace Sildar.TextureExtractor
                 var toggle = new Toggle { name = "te-mask-levels-ch-" + MaskChannelNames[k], value = _levels.Hits(k) };
                 CompactMaskToggle(toggle);
                 toggle.style.marginLeft = 4;
-                toggle.tooltip = "The levels change channel " + MaskChannelNames[k] + ".";
                 toggle.RegisterValueChangedCallback(evt =>
                 {
                     if (k == 0) _levels.R = evt.newValue; else if (k == 1) _levels.G = evt.newValue; else if (k == 2) _levels.B = evt.newValue; else _levels.A = evt.newValue;
@@ -70,7 +68,7 @@ namespace Sildar.TextureExtractor
                 });
                 header.Add(toggle);
                 VisualElement column = MakeMaskFlexColumn(header, 1f);
-                _levelsImages[k] = MakeMaskRgbaThumb("te-mask-levels-thumb-" + MaskChannelNames[k], "Channel " + MaskChannelNames[k] + ", original or adjusted.");
+                _levelsImages[k] = MakeMaskRgbaThumb("te-mask-levels-thumb-" + MaskChannelNames[k], null);
                 column.Add(_levelsImages[k]);
                 previewRow.Add(column);
             }
@@ -90,17 +88,15 @@ namespace Sildar.TextureExtractor
             optionRow.style.marginTop = 2;
             var invert = new Toggle("Invert") { name = "te-mask-levels-invert", value = _levels.Invert };
             CompactMaskToggle(invert);
-            invert.tooltip = "Make white black and black white after the levels.";
             invert.style.marginRight = 8;
             invert.RegisterValueChangedCallback(evt => { _levels.Invert = evt.newValue; RefreshLevels(); });
             optionRow.Add(invert);
             var adjusted = new Toggle("Show adjusted") { name = "te-mask-levels-show", value = _levelsShowAdjusted };
             CompactMaskToggle(adjusted);
-            adjusted.tooltip = "On: the preview shows the result. Off: the preview shows the original.";
             adjusted.style.marginRight = 8;
             adjusted.RegisterValueChangedCallback(evt => { _levelsShowAdjusted = evt.newValue; RefreshLevels(); });
             optionRow.Add(adjusted);
-            optionRow.Add(TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Reset", "Put the values back to no change (the checked channels stay).", () =>
+            optionRow.Add(TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Reset", null, () =>
             {
                 _levels.ResetValues();
                 BuildShell();
@@ -167,7 +163,7 @@ namespace Sildar.TextureExtractor
             {
                 bool can = _levelsSource != null && LevelsAnyChannel();
                 _levelsBakeButton.SetEnabled(can);
-                _levelsBakeButton.tooltip = _levelsSource == null ? "Pick a mask to adjust first." : !LevelsAnyChannel() ? "Check at least one channel." : "Save the adjusted mask as a new file.";
+                _levelsBakeButton.tooltip = _levelsSource == null ? "Pick a mask to adjust first." : !LevelsAnyChannel() ? "Check at least one channel." : "";
             }
             if (_levelsBakeAgainButton != null)
             {
@@ -180,16 +176,16 @@ namespace Sildar.TextureExtractor
                 _levelsBakeAgainButton.tooltip = recipe == null ? "Pick a file made by Bake first."
                     : originalGone ? "The original file of this bake is gone, so this file can not be replaced. Use Bake instead."
                     : !LevelsAnyChannel() ? "Check at least one channel."
-                    : "Replace this file: bake it again from its original, with the values above. Asks before it replaces the file.";
+                    : "Bakes it again from its original, with the values above. Asks first.";
             }
         }
 
         private void AddMaskLevelsCardButtons(VisualElement into)
         {
-            _levelsBakeAgainButton = ToggleTweakUi.MakeSmallButton("Replace this file", "Bake this file again from its original and replace it.", MaskLevelsBakeAgainClicked, 4f);
+            _levelsBakeAgainButton = ToggleTweakUi.MakeSmallButton("Replace this file", null, MaskLevelsBakeAgainClicked, 4f);
             _levelsBakeAgainButton.name = "te-mask-levels-bakeagain-button";
             ToggleTweakStyle.StyleColorBold(_levelsBakeAgainButton, ToggleTweakStyle.Red, Color.white);
-            _levelsBakeButton = ToggleTweakUi.MakeSmallButton("Bake", "Save the adjusted mask as a new file.", MaskLevelsBakeClicked, 4f);
+            _levelsBakeButton = ToggleTweakUi.MakeSmallButton("Bake", null, MaskLevelsBakeClicked, 4f);
             _levelsBakeButton.name = "te-mask-levels-bake-button";
             ToggleTweakUi.StyleApplyButton(_levelsBakeButton);
             into.Add(_levelsBakeAgainButton);

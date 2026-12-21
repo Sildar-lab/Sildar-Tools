@@ -16,8 +16,8 @@ namespace Sildar.ToggleTweak.Editor
         internal static readonly Color IntBadgeColor = new Color(0.25f, 0.65f, 0.40f);
         private static readonly Color PresetBadgeColor = new Color(0.85f, 0.38f, 0.45f);
 
-        private static VisualElement MakeStatusDot(Color color, string tooltip)
-            => ToggleTweakUi.MakeStatusDot(color, tooltip);
+        private static VisualElement MakeStatusDot(Color color)
+            => ToggleTweakUi.MakeStatusDot(color);
 
         private static string LastPathPart(string path)
         {
@@ -95,23 +95,22 @@ namespace Sildar.ToggleTweak.Editor
             {
                 case ToggleParameterKind.Slider:
                     text = "F";
-                    description = "F = Float (radial)\nA Radial from 0 to 1 (Radial Puppet control).";
+                    description = "Radial (Float): 0 to 1.\nIn its rows the first value is Radial at 1, the second Radial at 0.";
                     color = FloatBadgeColor;
                     break;
                 case ToggleParameterKind.Puppet:
                     text = "F";
-                    description = "F = Float (puppet)\nA " + GameObjectToggleBuilder.PuppetAxisCount(toggle) +
-                                  "-axis puppet control with " + GameObjectToggleBuilder.PuppetAxisCount(toggle) + " Float parameters.";
+                    description = "Puppet (Float): " + GameObjectToggleBuilder.PuppetAxisCount(toggle) + " axes.";
                     color = FloatBadgeColor;
                     break;
                 case ToggleParameterKind.ChoiceCard:
                     text = "I";
-                    description = "I = Int (Choice card)\nSeveral options of one Int parameter. One option is On at a time.";
+                    description = "Choice (Int): several options, one on at a time.";
                     color = IntBadgeColor;
                     break;
                 default:
                     text = "B";
-                    description = "B = Bool (toggle)\nOn or off.";
+                    description = "Toggle (Bool): on or off.";
                     color = BoolBadgeColor;
                     break;
             }
@@ -122,7 +121,7 @@ namespace Sildar.ToggleTweak.Editor
         // The P badge of a preset, with a drag grip in front of it, like a toggle.
         private VisualElement MakePresetBadge(PresetConfiguration preset)
         {
-            return MakeDragBadge("P", "P = Preset\nOne menu Button that sets several toggles at once.", PresetBadgeColor, HeaderLeftMargin, preset, () => preset.presetName);
+            return MakeDragBadge("P", "Preset: one menu button that sets several toggles.", PresetBadgeColor, HeaderLeftMargin, preset, () => preset.presetName);
         }
     }
 }

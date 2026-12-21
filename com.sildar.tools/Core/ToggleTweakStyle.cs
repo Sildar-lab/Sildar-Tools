@@ -20,6 +20,8 @@ namespace Sildar.ToggleTweak.Editor
         public static readonly Color DarkGrey = new Color(0.4f, 0.4f, 0.4f);
         public static readonly Color AdvancedButtonBg = new Color(0.32f, 0.32f, 0.32f); // background of every "Advanced" fold button
         public static readonly Color AdvancedButtonOpenBg = new Color(0.20f, 0.40f, 0.70f); // the same button while its card shows the advanced settings
+        // Every "this one is on" switch (view switch, Copy / Move, body regions): blue, so green only means Apply or OK.
+        public static readonly Color SwitchOn = AdvancedButtonOpenBg;
         // Text on a bright colored button (orange, yellow): the same in both Editor themes.
         public static readonly Color DarkText = new Color(0.1f, 0.1f, 0.1f);
         public static readonly Color Blue = new Color(0.35f, 0.60f, 0.90f);

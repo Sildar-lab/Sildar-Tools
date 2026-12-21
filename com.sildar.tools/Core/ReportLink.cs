@@ -26,13 +26,13 @@ namespace Sildar.ToggleTweak.Editor
         internal static Button Attach(VisualElement header, string toolName, string toolVersion)
         {
             Button help = ToggleTweakUi.MakeSmallButton("?",
-                "Open this tool's guide on GitHub (for your installed version).",
+                null,
                 () => OpenUrl(HelpUrl(toolName, toolVersion)),
                 6f);
             help.name = HelpButtonName;
             header.Add(help);
             Button button = ToggleTweakUi.MakeSmallButton("Report",
-                "Open a bug report on GitHub with the tool and Unity versions filled in.",
+                "Opens a bug report on GitHub with the versions filled in.",
                 () => OpenUrl(BuildUrl(toolName, toolVersion, Application.unityVersion, FindSdkVersion())),
                 6f);
             button.name = "tool-report-button";

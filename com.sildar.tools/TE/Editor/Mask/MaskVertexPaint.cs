@@ -96,6 +96,16 @@ namespace Sildar.TextureExtractor
             return result;
         }
 
+        // Where to dab between two mouse events: points after `from` up to and including `to`, at most `step` apart (a fast drag
+        // leaves no gaps). At most 64 points, so a very long jump with a tiny brush cannot stall the editor. Used by both brushes.
+        internal static List<Vector2> StrokePoints(Vector2 from, Vector2 to, float step)
+        {
+            int n = Mathf.Clamp(Mathf.CeilToInt((to - from).magnitude / Mathf.Max(1f, step)), 1, 64);
+            var points = new List<Vector2>(n);
+            for (int i = 1; i <= n; i++) points.Add(Vector2.Lerp(from, to, i / (float)n));
+            return points;
+        }
+
         // ---- The Scene view part ----
 
         private Renderer _renderer;
@@ -114,6 +124,7 @@ namespace Sildar.TextureExtractor
         private bool _hasHit;
         private Vector3 _hitPoint, _hitNormal;
         private int _undoGroup;
+        private Vector2 _lastMouse;         // where the running stroke last was (the drag fills the way from here)
 
         internal bool Active { get { return _active; } }
         internal bool Stroking { get { return _stroking; } } // a Scene view stroke is running
@@ -182,18 +193,41 @@ namespace Sildar.TextureExtractor
             return true;
         }
 
-        private void Dab()
+        // The dab places of the last Hit. Projected: every surface the ray crosses (the list is made only for a dab, not for the cursor).
+        private void AddDabPoints(List<Vector3> points)
         {
-            // Projected: one dab at every surface the ray crosses (the list is made only here, not for the cursor on every mouse move).
-            var points = new List<Vector3>();
+            int before = points.Count;
             if (_projected())
                 foreach (float hit in RaycastAll(_hitRay.origin, _hitRay.direction, _world, _triangles)) points.Add(_hitRay.origin + _hitRay.direction * hit);
-            if (points.Count == 0) points.Add(_hitPoint);
+            if (points.Count == before) points.Add(_hitPoint);
+        }
+
+        private void Dab(List<Vector3> points)
+        {
+            if (points.Count == 0) return;
             float radius = _radiusMetres(), falloff = _falloff();
             bool add = _adding();
             Dictionary<int, float> next = _selection.ToAmounts();
             foreach (Vector3 point in points) next = Paint(_world, _used, point, radius, falloff, add, next);
             _selection.AssignAmounts(next, UndoName);
+        }
+
+        // Half the brush radius as it looks on screen at the last hit (a few pixels when the stroke has not hit the mesh yet).
+        private float StepPixels(SceneView view)
+        {
+            if (!_hasHit) return 4f;
+            Vector3 edge = _hitPoint + view.camera.transform.right * _radiusMetres();
+            return Mathf.Max(3f, (HandleUtility.WorldToGUIPoint(edge) - HandleUtility.WorldToGUIPoint(_hitPoint)).magnitude * 0.5f);
+        }
+
+        // Dabs along the way from the last mouse event to this one, written into the selection once.
+        private void DabAlong(Vector2 mouse, float step)
+        {
+            var points = new List<Vector3>();
+            foreach (Vector2 p in StrokePoints(_lastMouse, mouse, step))
+                if (Hit(p)) AddDabPoints(points);
+            _lastMouse = mouse;
+            Dab(points);
         }
 
         private void OnScene(SceneView view)
@@ -221,12 +255,13 @@ namespace Sildar.TextureExtractor
                         Undo.SetCurrentGroupName(UndoName);
                         _selection.HoldSave = true; // no SessionState write per dab: once on mouse-up
                         if (_replacing != null && _replacing() && _selection.Count > 0) _selection.Assign(new HashSet<int>(), UndoName); // Replace: start again
-                        if (Hit(e.mousePosition)) Dab();
+                        _lastMouse = e.mousePosition;
+                        if (Hit(e.mousePosition)) { var first = new List<Vector3>(); AddDabPoints(first); Dab(first); }
                         e.Use();
                         break;
                     case EventType.MouseDrag:
                         if (!_stroking) break;
-                        if (Hit(e.mousePosition)) Dab();
+                        DabAlong(e.mousePosition, StepPixels(view));
                         e.Use();
                         view.Repaint();
                         break;

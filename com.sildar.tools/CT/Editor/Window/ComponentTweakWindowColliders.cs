@@ -81,7 +81,7 @@ namespace Sildar.ComponentTweak.Editor
                 if (avatarRoot != null && EditorApplication.isPlayingOrWillChangePlaymode)
                     body.Add(new HelpBox("Paused in Play mode.", HelpBoxMessageType.Info));
                 else
-                    body.Add(MakeNoAvatarBox("No avatar chosen yet. Click Change... in the bar above."));
+                    body.Add(MakeEmptyState("No avatar chosen yet. Click Change... in the bar above."));
                 return;
             }
 
@@ -153,8 +153,8 @@ namespace Sildar.ComponentTweak.Editor
             return suggestions == 0 ? "nothing to drop" : CleanFinder.Count(suggestions, "suggestion", "suggestions");
         }
 
-        // [Body colliders | Balance] under the stat bar: a view switch (ToggleTweakUi.MakeViewSwitch), the open view green.
-        // A switch starts the new view at its top, and ends body Edit Mode (its slider steps become one Undo step).
+        // [Body colliders | Balance] under the stat bar: a view switch (ToggleTweakUi.MakeViewSwitch), the open view blue.
+        // A switch starts the new view at its top, and ends body Edit mode (its slider steps become one Undo step).
         private VisualElement MakeCollidersViewSwitch()
         {
             VisualElement row = ToggleTweakUi.MakeViewSwitch(new[] { "Body colliders", "Balance" },
@@ -176,7 +176,7 @@ namespace Sildar.ComponentTweak.Editor
             return row;
         }
 
-        // The By PhysBone / By collider switch: a view switch (ToggleTweakUi.MakeViewSwitch), the open view green.
+        // The By PhysBone / By collider switch: a view switch (ToggleTweakUi.MakeViewSwitch), the open view blue.
         private VisualElement MakeBalanceSwitch()
         {
             VisualElement row = ToggleTweakUi.MakeViewSwitch(new[] { "By PhysBone", "By collider" },

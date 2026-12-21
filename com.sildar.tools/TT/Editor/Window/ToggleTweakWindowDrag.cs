@@ -68,10 +68,10 @@ namespace Sildar.ToggleTweak.Editor
         }
 
         // The drag handle: six small dots (2 columns, 3 rows). Made of boxes, so it needs no font or image.
-        private static VisualElement MakeDragGrip(string tooltip, object data, Func<string> dragTitle)
+        private static VisualElement MakeDragGrip(object data, Func<string> dragTitle)
         {
             var grip = new VisualElement();
-            grip.tooltip = tooltip;
+            grip.name = "tt-grip";
             ToggleTweakUi.Size(grip, GripWidth, 16f);
             grip.style.minWidth = GripWidth;
             grip.style.flexShrink = 0;
@@ -103,7 +103,7 @@ namespace Sildar.ToggleTweak.Editor
             row.style.flexShrink = 0;
             row.style.marginLeft = marginLeft;
 
-            row.Add(MakeDragGrip("Drag to move.\nDrop it on a menu to put it inside, or on another row to change the order.", data, dragTitle));
+            row.Add(MakeDragGrip(data, dragTitle));
 
             var badge = new Label(text);
             badge.tooltip = tooltip;
@@ -208,7 +208,7 @@ namespace Sildar.ToggleTweak.Editor
 
         private static VisualElement MakeRowGrip(System.Collections.IList list, object item, Func<string> dragTitle)
         {
-            return MakeDragGrip("Drag to change the order of the rows.", new RowDragData { list = list, item = item }, dragTitle);
+            return MakeDragGrip(new RowDragData { list = list, item = item }, dragTitle);
         }
 
         // A row of a card: drop a row of the SAME list on its top half to put it before, on its bottom half to put it after.

@@ -12,14 +12,14 @@ namespace Sildar.ComponentTweak.Editor
         private VisualElement BuildTabs()
         {
             VisualElement bar = ToolWindowChrome.MakeTabBar();
-            bar.Add(MakeTab("Find", "d_Search Icon", "", "Every PhysBone and collider and its cost."));
-            bar.Add(MakeTab("Clean", "d_TreeEditor.Trash", "clean", "Remove what the avatar doesn't need."));
-            bar.Add(MakeTab("Colliders", "d_SphereCollider Icon", "colliders", "Add Body Colliders, and which colliders each PhysBone needs."));
-            bar.Add(MakeTab("Copy", "d_Prefab Icon", "copy", "Copy PhysBones, contacts and constraints from another avatar."));
-            bar.Add(MakeTab("Shapes", "d_SkinnedMeshRenderer Icon", "shapes", "See and edit the blendshapes of an avatar's meshes."));
+            bar.Add(MakeTab("Find", "d_Search Icon", ""));
+            bar.Add(MakeTab("Clean", "d_TreeEditor.Trash", "clean"));
+            bar.Add(MakeTab("Colliders", "d_SphereCollider Icon", "colliders"));
+            bar.Add(MakeTab("Copy", "d_Prefab Icon", "copy"));
+            bar.Add(MakeTab("Shapes", "d_SkinnedMeshRenderer Icon", "shapes"));
 
             bar.Add(ToolWindowChrome.MakeTabSpacer());
-            bar.Add(MakeTab("Settings", "d_Settings", "settings", "The avatar, its data asset and the log."));
+            bar.Add(MakeTab("Settings", "d_Settings", "settings"));
             return bar;
         }
 
@@ -29,11 +29,11 @@ namespace Sildar.ComponentTweak.Editor
             return hasData || tab == "settings" || tab == "copy" || tab == "shapes";
         }
 
-        private VisualElement MakeTab(string text, string iconName, string tab, string tooltip)
+        private VisualElement MakeTab(string text, string iconName, string tab)
         {
             bool enabled = TabEnabled(tab, projectData != null);
-            return ToolWindowChrome.MakeTab(text, iconName, currentTab == tab,
-                enabled ? tooltip : "Create or pick a data asset in Settings first.", () => SwitchTab(tab), enabled);
+            return ToolWindowChrome.MakeTab(text, iconName, currentTab == tab, () => SwitchTab(tab), enabled,
+                "Create or pick a data asset in Settings first.");
         }
 
         // Shows another tab. The Scene view preview of Balance (By PhysBone) stops when the tab changes (dcain, Nov 9).
@@ -84,7 +84,7 @@ namespace Sildar.ComponentTweak.Editor
         private void FillLog(VisualElement list)
         {
             bool recentOpen;
-            VisualElement recent = MakeFoldSection("Recent actions", "What Component Tweak did in this Unity session, newest first.", "SettingsRecent", out recentOpen);
+            VisualElement recent = MakeFoldSection("Recent actions", null, "SettingsRecent", out recentOpen);
             var entries = ActionLog.Read();
             if (recentOpen)
             {
@@ -107,7 +107,7 @@ namespace Sildar.ComponentTweak.Editor
             if (projectData != null && projectData.cleanReports != null && projectData.cleanReports.Count > 0)
             {
                 bool historyOpen;
-                VisualElement history = MakeFoldSection("Change history", "What Clean, Balance, Apply all suggestions and Make body colliders changed, saved in the data asset, newest first.", "SettingsHistory", out historyOpen);
+                VisualElement history = MakeFoldSection("Change history", "What Clean, Balance and Make changed, saved in the data asset.", "SettingsHistory", out historyOpen);
                 foreach (CleanReport report in projectData.cleanReports)
                 {
                     if (!historyOpen)

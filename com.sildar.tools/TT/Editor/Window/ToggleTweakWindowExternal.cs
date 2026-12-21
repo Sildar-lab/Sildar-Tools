@@ -61,8 +61,7 @@ namespace Sildar.ToggleTweak.Editor
             if (importable > 0)
             {
                 Button import = MakeSmallButton("Import...",
-                    "Open Import Menu: " + CountText(importable, "of these toggles can", "of these toggles can") +
-                    " become Toggle Tweak cards.", () =>
+                    null, () =>
                     {
                         if (importWindow != null)
                             RescanImportLater();
@@ -163,13 +162,11 @@ namespace Sildar.ToggleTweak.Editor
             // Right side, left to right: status dot, magnifier (the dots line up from row to row, ADR 2026-11-23).
             row.Add(MakeRowSpacer());
             if (conflicts.Count > 0)
-                row.Add(MakeStatusDot(ToggleTweakStyle.Orange, string.Join("\n", conflicts.Select(c => c.text).ToArray())));
-            else
-                row.Add(MakeStatusDot(ToggleTweakStyle.Grey, "No overlap with Toggle Tweak toggles."));
+                name.tooltip = tip + "\n" + string.Join("\n", conflicts.Select(c => c.text).ToArray());
+            row.Add(MakeStatusDot(conflicts.Count > 0 ? ToggleTweakStyle.Orange : ToggleTweakStyle.Grey));
 
             Component component = ext.component;
-            Button ping = ToggleTweakUi.MakePingButton(() => component != null ? component.gameObject : null,
-                "Show the " + (vf ? "VRCFury" : "Modular Avatar") + " component's object in the Hierarchy");
+            Button ping = ToggleTweakUi.MakePingButton(() => component != null ? component.gameObject : null);
             ping.style.marginLeft = 4;
             row.Add(ping);
             return row;

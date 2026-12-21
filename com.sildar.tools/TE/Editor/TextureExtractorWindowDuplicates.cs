@@ -24,9 +24,9 @@ namespace Sildar.TextureExtractor
             VisualElement section = TeUi.MakeSection("Identical textures",
                 "Texture files with the same bytes. Files with different import settings are never merged; no file is deleted.", out _dupTitle);
             section.name = "te-dups-section";
-            _dupMergeAll = ToggleTweakUi.MakeSmallButton("Merge all", "Point every group's slots to its keeper file. " + UndoGroup.Sentence,
+            _dupMergeAll = ToggleTweakUi.MakeSmallButton("Merge all", "Points every group's slots to the file it keeps.",
                 MergeAllClicked, 4f);
-            ToggleTweakStyle.StyleColorBold(_dupMergeAll, ToggleTweakStyle.Red, Color.white);
+            ToggleTweakUi.StyleApplyButton(_dupMergeAll); // green: it changes slots, no file is deleted
             AddSectionButtons(section, _dupMergeAll);
             _dupHost = new VisualElement { name = "te-dups" };
             section.Add(_dupHost);
@@ -63,7 +63,6 @@ namespace Sildar.TextureExtractor
             {
                 // A sub-heading (not a section bar): it belongs to the Identical textures section.
                 Label t2 = ToggleTweakUi.MakeLabel("Same file, different import settings (not merged): " + _dups.Mismatches.Count, ToggleTweakStyle.WarningText, FontStyle.Bold, true, null, null, null, null, null, 6f);
-                t2.tooltip = "Same bytes, different import settings. Merging could change the look, so they are left.";
                 _dupHost.Add(t2);
                 foreach (DuplicateGroup group in _dups.Mismatches)
                     _dupHost.Add(MakeMismatchCard(group));
@@ -81,7 +80,7 @@ namespace Sildar.TextureExtractor
                 null, FontStyle.Bold, false, 1f, 0f, null, 4f);
             ToggleTweakUi.Flex(name, 0, 1);
             // "Merge" follows the group's name (ADR 2026-11-23: row buttons sit next to their content).
-            Button use = ToggleTweakUi.MakeSmallButton("Merge", "Point this group's slots to its keeper file. " + UndoGroup.Sentence,
+            Button use = ToggleTweakUi.MakeSmallButton("Merge", null,
                 () => MergeGroups(new List<DuplicateGroup> { group }), 4f);
             header.Add(ToggleTweakUi.MakeRowMiddle(name, use));
             card.Add(header);
@@ -91,12 +90,12 @@ namespace Sildar.TextureExtractor
             var keeperField = new PopupField<string>("Keep", choices, Mathf.Max(0, choices.IndexOf(group.Keeper)),
                 path => Path.GetFileName(path) + "  (" + group.SlotCount(path) + " slots)",
                 path => Path.GetFileName(path) + "  (" + group.SlotCount(path) + " slots)");
-            keeperField.tooltip = "The file all slots of this group will use. " + (string.IsNullOrEmpty(group.Keeper) ? "" : "Now: " + group.Keeper);
+            keeperField.tooltip = group.Keeper;
             TeUi.Margin(keeperField, top: 2);
             keeperField.RegisterValueChangedCallback(e =>
             {
                 group.Keeper = e.newValue;
-                keeperField.tooltip = "The file all slots of this group will use. Now: " + e.newValue;
+                keeperField.tooltip = e.newValue;
                 rootVisualElement.schedule.Execute(BuildDuplicates); // dots follow the new keeper (deferred: this dropdown is rebuilt)
             });
             card.Add(keeperField);
@@ -107,8 +106,7 @@ namespace Sildar.TextureExtractor
                 var row = new VisualElement { name = "te-dup-row" };
                 ToggleTweakUi.Row(row);
                 TeUi.Margin(row, top: 2);
-                row.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(keeper ? ToggleTweakStyle.Green : ToggleTweakStyle.LightGrey,
-                    keeper ? "Keeper: the other files in this group are replaced by this one." : "Slots using this file will be pointed to the keeper.")));
+                row.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(keeper ? ToggleTweakStyle.Green : ToggleTweakStyle.LightGrey)));
                 Label text = ToggleTweakUi.MakeLabel(path, ToggleTweakStyle.LightGrey, null, true, 1f, 0f, 10f);
                 ToggleTweakUi.Flex(text, 1, 1);
                 text.tooltip = path;
@@ -130,7 +128,7 @@ namespace Sildar.TextureExtractor
                 var row = new VisualElement();
                 ToggleTweakUi.Row(row);
                 TeUi.Margin(row, top: 2);
-                row.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Orange, "Same bytes as the other files here, but other import settings.")));
+                row.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Orange)));
                 Label text = ToggleTweakUi.MakeLabel(path, ToggleTweakStyle.LightGrey, null, true, 1f, 0f, 10f);
                 ToggleTweakUi.Flex(text, 1, 1);
                 text.tooltip = path;

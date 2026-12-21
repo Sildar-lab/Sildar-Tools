@@ -13,21 +13,13 @@ namespace Sildar.TextureExtractor
     // work tabs show an empty-state line until materials are added.
     public partial class TextureExtractorWindow
     {
-        private const string Version = "0.1.4";
+        private const string Version = "0.1.5";
 
         // Same order and length as TabNames (a test checks it).
         private static readonly string[] TabIcons = { "d_Search Icon", "d_TreeEditor.Trash", "d_Refresh", "d_Texture2D Icon", "d_UnityEditor.ConsoleWindow" };
-        private static readonly string[] TabTooltips =
-        {
-            "Copy or move the textures of the materials into a folder next to each material.",
-            "Find texture slots that the shader does not use or whose texture is missing, and clear them.",
-            "Copy the values of Poiyomi sections (Color & Normals, Shading, Outlines) from one material to others.",
-            "RGBA Maker (Pack and Split channels), Mask from Mesh (a mask from the UV layout) and Adjust Texture (levels of a mask).",
-            "Recent actions of this Unity session."
-        };
         private static readonly string[] TabHelp =
         {
-            "Pick Copy or Move, check the textures, then press Copy Selected Textures or Move Selected Textures.",
+            "Pick Copy or Move, check the textures, then press Copy selected textures or Move selected textures.",
             "Press Scan, then Remove unused / Clear missing to clear the texture slots the shader does not use or whose texture is gone. Scan also lists copies of one file; Merge all points them to a single file.",
             "Pick the source and the targets, check what to copy (nothing is checked at the start), look at the preview, then press Apply at the bottom. Locked (optimized) Poiyomi materials are skipped.",
             "RGBA Maker: Pack builds one texture from channels of up to four textures, Split saves the channels of one texture. Mask from Mesh draws a mask from the mesh's UV layout, Adjust Texture changes a mask. New files only; nothing is overwritten.",
@@ -76,7 +68,7 @@ namespace Sildar.TextureExtractor
             root.name = "te-root";
             ToggleTweakUi.Pad(root, 4);
 
-            VisualElement header = TeUi.MakeHeader(Title, "v" + Version);
+            VisualElement header = TeUi.MakeHeader(Title, Version);
             header.name = "te-header";
             ReportLink.Attach(header, Title, Version);
             ToolUpdateButton.Attach(header, Title, typeof(TextureExtractorWindow).Assembly);
@@ -84,7 +76,8 @@ namespace Sildar.TextureExtractor
             // so it has none either (one button for one job). The header is rebuilt on every tab switch.
             if (_tab != MaskTab && _tab != LogTab && _tab != CleanerTab)
             {
-                Button rescan = ToggleTweakUi.MakeSmallButton("Rescan", "Read all materials again (after changing textures or shaders).", RescanButton);
+                Button rescan = ToggleTweakUi.MakeSmallButton("Rescan", null, RescanButton);
+                rescan.name = "te-rescan";
                 TeUi.SetLucideButtonIcon(rescan, "refresh-cw", "d_Refresh");
                 header.Add(rescan);
             }
@@ -149,7 +142,7 @@ namespace Sildar.TextureExtractor
 
             if (!_helpClosed)
             {
-                HelpBox help = TeUi.MakeClosableHelpBox(TabHelp[_tab], "Hide this help.", "d_winbtn_win_close", () => { _helpClosed = true; BuildShell(); });
+                HelpBox help = TeUi.MakeClosableHelpBox(TabHelp[_tab], "d_winbtn_win_close", () => { _helpClosed = true; BuildShell(); });
                 help.name = "te-help";
                 root.Add(help);
             }
@@ -163,7 +156,7 @@ namespace Sildar.TextureExtractor
             {
                 int index = i;
                 if (i == LogTab) _tabBar.Add(ToolWindowChrome.MakeTabSpacer());
-                _tabBar.Add(TeUi.MakeTab(TabNames[i], TabIcons[i], i == _tab, TabTooltips[i], () => SelectTab(index)));
+                _tabBar.Add(TeUi.MakeTab(TabNames[i], TabIcons[i], i == _tab, () => SelectTab(index)));
             }
         }
 
@@ -246,7 +239,7 @@ namespace Sildar.TextureExtractor
         // Log tab: the recent actions, newest first.
         private VisualElement MakeLog(VisualElement top)
         {
-            top.Add(ToggleTweakUi.MakeSmallButton("Clear log", "Remove all entries from this list.", () => { ActionLog.Clear(); BuildShell(); }, 4f));
+            top.Add(ToggleTweakUi.MakeSmallButton("Clear log", null, () => { ActionLog.Clear(); BuildShell(); }, 4f));
             var list = new ScrollView();
             list.name = "te-log";
             list.style.flexGrow = 1;
@@ -262,7 +255,7 @@ namespace Sildar.TextureExtractor
                 var row = new VisualElement();
                 ToggleTweakUi.Row(row);
                 row.style.marginTop = 2;
-                row.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(color, entry.level.ToString())));
+                row.Add(ToggleTweakUi.MakeDotSlot(ToggleTweakUi.MakeStatusDot(color)));
                 row.Add(ToggleTweakUi.MakeLabel(entry.time, ToggleTweakStyle.LightGrey, null, false, 0f));
                 // The action name has one width (cut with "..."), so the result text starts at the same x on every row (P9).
                 Label actionLabel = ToggleTweakUi.MakeLabel(entry.action, null, FontStyle.Bold, false, 0f, null, null, 6f);

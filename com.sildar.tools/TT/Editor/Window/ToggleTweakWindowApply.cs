@@ -7,9 +7,9 @@ using UnityEngine.UIElements;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // "Apply Menu" (one menu and the menus inside it) and "Apply All" (every menu and the presets).
+    // "Apply menu" (one menu and the menus inside it) and "Apply all" (every menu and the presets).
     // Both apply only what is pending: toggles that are not applied, or were changed after the last apply.
-    // Apply All and Reapply all also apply the pending rules, in the same confirm and Undo step (ApplyRulesAfterBatch).
+    // Apply all and Reapply all also apply the pending rules, in the same confirm and Undo step (ApplyRulesAfterBatch).
     // The action bar dot, and the list again when the avatar was edited outside TT (AvatarStamp, RefreshIfAvatarChanged).
     public partial class ToggleTweakWindow
     {
@@ -21,7 +21,7 @@ namespace Sildar.ToggleTweak.Editor
         // The dot in the action bar (ToggleTweakWindowActionBar.cs). Set by UpdateApplyAllDot.
         private VisualElement applyAllDot;
 
-        // Green: everything is applied. Orange: something waits for Apply All. Grey: nothing to apply yet.
+        // Green: everything is applied. Orange: something waits for Apply all. Grey: nothing to apply yet.
         // One counting rule for both dots.
         private void UpdateApplyAllDot()
         {
@@ -39,24 +39,18 @@ namespace Sildar.ToggleTweak.Editor
             int pendingMenus = avatarRoot != null ? GameObjectToggleBuilder.GetMenusToCreate(projectData, avatarRoot, projectData.groups).Count : 0;
 
             Color color;
-            string tip;
+            string tip = "";
             if (toggleCount + presetCount + pendingMenus == 0)
-            {
                 color = ToggleTweakStyle.Grey;
-                tip = "No toggles, presets or new menus yet.";
-            }
             else if (pendingToggles + pendingPresets + pendingMenus == 0)
-            {
                 color = ToggleTweakStyle.Green;
-                tip = "Everything is applied.";
-            }
             else
             {
                 color = ToggleTweakStyle.Orange;
-                tip = "Not applied yet - toggles: " + pendingToggles + ", presets: " + pendingPresets + ", new menus: " + pendingMenus + ".";
+                tip = "Toggles: " + pendingToggles + ", presets: " + pendingPresets + ", new menus: " + pendingMenus + ".";
             }
 
-            SetApplyDot(applyAllDot, color, tip);
+            applyAllDot.style.backgroundColor = color;
             int pending = pendingToggles + pendingPresets + pendingMenus;
             applyCountLabel.text = pending > 0 ? pending + " not applied" : toggleCount + presetCount > 0 ? "All applied" : "Nothing to apply";
             applyCountLabel.tooltip = tip;
@@ -128,17 +122,9 @@ namespace Sildar.ToggleTweak.Editor
             avatarStampCheck = rootVisualElement.schedule.Execute(RefreshIfAvatarChanged).Every(AvatarStampCheckMs);
         }
 
-        private static void SetApplyDot(VisualElement dot, Color color, string tip)
-        {
-            if (dot == null)
-                return;
-            dot.style.backgroundColor = color;
-            dot.tooltip = tip;
-        }
-
         // Pending = Apply would change something: not applied, or applied but its clip data changed since that Apply
         // (signature) or a clip file is gone. The last two make the Animation tab dot orange with "Apply again", so
-        // Apply All / Apply Menu must take them too (they said "Nothing to Apply" while the dot was orange).
+        // Apply all / Apply menu must take them too (they said "Nothing to Apply" while the dot was orange).
         private bool IsPendingToggle(ToggleConfiguration toggle)
         {
             return BatchApply.IsPendingToggle(projectData, avatarRoot, toggle);
@@ -170,7 +156,7 @@ namespace Sildar.ToggleTweak.Editor
             ApplyBatch("all menus", members, presets, projectData.groups.Where(g => g != null).ToList(), true);
         }
 
-        // Apply All / Reapply all: the rules that are not applied yet (same test as the Rules dot and the Check tab),
+        // Apply all / Reapply all: the rules that are not applied yet (same test as the Rules dot and the Check tab),
         // null when none. A report with problems is kept too: the confirm says why the rules are not applied.
         private RuleReport PendingRules()
         {
@@ -183,7 +169,7 @@ namespace Sildar.ToggleTweak.Editor
             return report;
         }
 
-        // Nothing for Apply All to do: no pending card, preset or menu, and no rules it can apply.
+        // Nothing for Apply all to do: no pending card, preset or menu, and no rules it can apply.
         internal static bool NothingToApply(BatchPlan plan, RuleReport rules)
         {
             return plan.IsEmpty && (rules == null || rules.HasProblems);
@@ -239,7 +225,7 @@ namespace Sildar.ToggleTweak.Editor
         // One confirm window for the whole batch. Nothing is changed when a toggle or a preset has a problem.
         // The toggles are applied first, then the menus are sorted, then the presets (they need their toggles).
         // menuScope: the menus of this batch. Menus without a menu file or link are created too, also when they have no toggles.
-        // withRules (Apply All, Reapply all): the pending rules are applied after the cards, in the same confirm and Undo step.
+        // withRules (Apply all, Reapply all): the pending rules are applied after the cards, in the same confirm and Undo step.
         // Returns true only when a real apply finished (not on nothing to apply, problems or cancel).
         private bool ApplyBatch(string scope, List<ToggleConfiguration> members, List<PresetConfiguration> presets, List<ToggleGroup> menuScope,
             bool withRules = false, bool reapply = false)
@@ -277,7 +263,7 @@ namespace Sildar.ToggleTweak.Editor
                 return false;
 
             // One Undo step for the whole batch: every toggle's Apply makes its own group, and they are collapsed
-            // into this one at the end, so one Ctrl+Z undoes all of Apply All / Apply Menu (not only the last toggle).
+            // into this one at the end, so one Ctrl+Z undoes all of Apply all / Apply menu (not only the last toggle).
             string undoName = "Toggle Tweak: " + action;
             // Only the rules pending: no batch, the rules get an Undo step of their own with the batch's name.
             BatchResult result = plan.IsEmpty ? null : BatchApply.Execute(projectData, avatarRoot, plan, undoName, true);
@@ -416,10 +402,10 @@ namespace Sildar.ToggleTweak.Editor
         // the two "all menus" batches can be told apart.
         internal static string BatchActionName(string scope, bool reapply)
         {
-            return reapply ? "Reapply all" : scope == "all menus" ? "Apply All" : "Apply Menu";
+            return reapply ? "Reapply all" : scope == "all menus" ? "Apply all" : "Apply menu";
         }
 
-        // A toggle of Apply All / Apply Menu stopped on an exception: BatchApply.Execute undid the whole batch, so the avatar
+        // A toggle of Apply all / Apply menu stopped on an exception: BatchApply.Execute undid the whole batch, so the avatar
         // is as it was before the click (full-review TT-5). This shows it.
         private void StopBatch(string action, string toggleName, string message)
         {

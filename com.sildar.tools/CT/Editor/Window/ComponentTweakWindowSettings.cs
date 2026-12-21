@@ -14,14 +14,14 @@ namespace Sildar.ComponentTweak.Editor
     {
         private VisualElement BuildSettingsTab()
         {
-            // No title row. Detect Avatar sits next to the Avatar field in Setup; Anchor Override is in the Skinned Mesh Renderer card header.
+            // No title row. Detect avatar sits next to the Avatar field in Setup; Anchor Override is in the Skinned Mesh Renderer card header.
             var area = MakeTabArea();
 
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             scroll.style.flexGrow = 1;
             scroll.style.flexShrink = 1;
-            // Detect Avatar sits next to the Avatar field in Setup (BuildAvatarAndDataBox).
+            // Detect avatar sits next to the Avatar field in Setup (BuildAvatarAndDataBox).
             scroll.Add(BuildAvatarAndDataBox());
             // Bounds of every Skinned Mesh Renderer (ComponentTweakWindowBounds.cs), when there is an avatar.
             if (avatarRoot != null)
@@ -36,12 +36,11 @@ namespace Sildar.ComponentTweak.Editor
         // The "Setup" section: the avatar and the data asset (a section like the Toggle Tweak Settings tab).
         private VisualElement BuildAvatarAndDataBox()
         {
-            VisualElement box = ToggleTweakUi.MakeSettingsSection("Setup", "The avatar and the data asset Component Tweak keeps its settings in.");
+            VisualElement box = ToggleTweakUi.MakeSettingsSection("Setup", null);
 
             if (settingsAvatarField == null)
             {
             var avatarField = settingsAvatarField = new ObjectField("Avatar") { objectType = typeof(GameObject), allowSceneObjects = true };
-            avatarField.tooltip = "The avatar root (the object with the VRC Avatar Descriptor).";
             avatarField.RegisterValueChangedCallback(evt =>
             {
                 GameObject chosen = evt.newValue as GameObject;
@@ -64,19 +63,18 @@ namespace Sildar.ComponentTweak.Editor
             });
             }
             settingsAvatarField.SetValueWithoutNotify(avatarRoot);
-            // Detect Avatar right of the field it fills (same place as in Toggle Tweak).
+            // Detect avatar right of the field it fills (same place as in Toggle Tweak).
             var avatarRow = new VisualElement();
             ToggleTweakUi.Row(avatarRow);
             ToggleTweakUi.Flex(settingsAvatarField, 1, 1);
             settingsAvatarField.style.minWidth = 0;
             avatarRow.Add(settingsAvatarField);
-            avatarRow.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Detect Avatar", "Use the selected avatar, or the only one in the scene.", DetectAvatar), "scan-search", "Detect Avatar"));
+            avatarRow.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Detect avatar", null, DetectAvatar), "scan-search", "Detect avatar"));
             box.Add(avatarRow);
 
             if (settingsDataField == null)
             {
                 settingsDataField = new ObjectField("Data Asset") { objectType = typeof(ComponentTweakProjectData), allowSceneObjects = false };
-                settingsDataField.tooltip = "Where Component Tweak keeps its settings for this avatar.";
                 settingsDataField.RegisterValueChangedCallback(evt => SetProjectData(evt.newValue as ComponentTweakProjectData));
             }
             settingsDataField.SetValueWithoutNotify(projectData);
@@ -84,15 +82,15 @@ namespace Sildar.ComponentTweak.Editor
 
             var dataButtons = new VisualElement();
             dataButtons.style.flexDirection = FlexDirection.Row;
-            Button create = ToggleTweakUi.MakeSmallButton("Create New Data Asset",
-                "Creates the data asset for the avatar above in '" + ToggleAssetManager.CtRoot + "'. Set the avatar first.", CreateDataAsset);
+            Button create = ToggleTweakUi.MakeSmallButton("Create new data asset",
+                "Creates it in '" + ToggleAssetManager.CtRoot + "'. Needs an avatar.", CreateDataAsset);
             create.style.flexGrow = 1;
             dataButtons.Add(create);
             // Only for older data assets that live somewhere else: one move into the fixed place.
             if (projectData != null && !IsInCtFolder(projectData))
             {
                 Button move = ToggleTweakUi.MakeSmallButton("Move asset",
-                    "Move this data asset (" + AssetDatabase.GetAssetPath(projectData) + ") to '" + ToggleAssetManager.CtRoot + "'. Links are kept.", MoveDataAsset);
+                    "Moves it to '" + ToggleAssetManager.CtRoot + "'. Links are kept.", MoveDataAsset);
                 move.style.flexGrow = 1;
                 dataButtons.Add(move);
             }
@@ -121,7 +119,7 @@ namespace Sildar.ComponentTweak.Editor
             SetAvatar(root);
         }
 
-        // A scene object that looks like an avatar without a Descriptor (a model with an Animator or a skinned mesh): Detect Avatar only
+        // A scene object that looks like an avatar without a Descriptor (a model with an Animator or a skinned mesh): Detect avatar only
         // offers the empty Descriptor for those, not for a camera or a light that happens to be selected.
         internal static bool LooksLikeAvatar(GameObject root)
         {
@@ -241,7 +239,7 @@ namespace Sildar.ComponentTweak.Editor
         {
             if (avatarRoot == null)
             {
-                EditorUtility.DisplayDialog(DialogTitle, "Choose the avatar first (or click Detect Avatar).", "OK");
+                EditorUtility.DisplayDialog(DialogTitle, "Choose the avatar first (or click Detect avatar).", "OK");
                 return;
             }
 

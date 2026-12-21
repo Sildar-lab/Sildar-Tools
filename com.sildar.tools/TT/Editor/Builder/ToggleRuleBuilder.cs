@@ -9,7 +9,7 @@ using VRC.SDKBase;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // One FX layer that Apply Rules would make: Idle -> Fire when the trigger is met, Fire -> Idle when it is not.
+    // One FX layer that Apply rules would make: Idle -> Fire when the trigger is met, Fire -> Idle when it is not.
     internal class RuleLayerPlan
     {
         public string layerName;

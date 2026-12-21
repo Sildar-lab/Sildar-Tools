@@ -11,7 +11,7 @@ namespace Sildar.ToggleTweak.Editor
     {
         private VisualElement WithIconBatchButton(VisualElement filterBar)
         {
-            Button icons = ToggleTweakUi.MakeSmallButton("", "Icon batch: make the missing icons, or remake the ones the Icon Maker made.", OpenIconBatch, 2f);
+            Button icons = ToggleTweakUi.MakeSmallButton("", "Makes or remakes the menu icons.", OpenIconBatch, 2f);
             StyleCameraButton(icons, 6f);
             icons.name = "tt-icon-batch";
             icons.SetEnabled(avatarRoot != null && projectData != null);

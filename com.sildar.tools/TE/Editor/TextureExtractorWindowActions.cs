@@ -15,15 +15,15 @@ namespace Sildar.TextureExtractor
     {
         private VisualElement MakeActionBox()
         {
-            VisualElement box = TeUi.MakeSection("Settings", "How the textures are copied or moved.");
+            VisualElement box = TeUi.MakeSection("Settings", null);
             box.name = "te-action";
 
             var modeRow = new VisualElement();
             ToggleTweakUi.Row(modeRow);
             modeRow.style.marginTop = 4;
-            _copyModeButton = ToggleTweakUi.MakeSmallButton("Copy", "Copy the textures into a folder next to each material. The originals stay.",
+            _copyModeButton = ToggleTweakUi.MakeSmallButton("Copy", null,
                 () => SetMode(TransferMode.Copy));
-            _moveModeButton = ToggleTweakUi.MakeSmallButton("Move", "Move the textures into a folder next to each material (no undo).",
+            _moveModeButton = ToggleTweakUi.MakeSmallButton("Move", null,
                 () => SetMode(TransferMode.Move), 2f);
             ToggleTweakUi.Flex(_copyModeButton, 1, 1);
             ToggleTweakUi.Flex(_moveModeButton, 1, 1);
@@ -46,7 +46,7 @@ namespace Sildar.TextureExtractor
             Label skipLabel = ToggleTweakUi.MakeLabel("Folders to skip", null, null, false, 1f, 0f, null, 3f);
             skipLabel.tooltip = "Textures in these folders are never copied or moved. Saved on this computer.";
             skipHead.Add(skipLabel);
-            skipHead.Add(TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("+ Add...", "Pick a folder inside Assets to skip.", PickSkipFolder, 4f), "plus", "Add..."));
+            skipHead.Add(TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("+ Add...", null, PickSkipFolder, 4f), "plus", "Add..."));
             box.Add(skipHead);
             _skipList = new VisualElement { name = "te-skip-list" };
             box.Add(_skipList);
@@ -56,11 +56,11 @@ namespace Sildar.TextureExtractor
             _partsRow = new VisualElement();
             ToggleTweakUi.Row(_partsRow);
             _partsRow.style.marginTop = 4;
-            _partsBoth = ToggleTweakUi.MakeSmallButton("Materials and textures", "Put the materials and their selected textures into the output folder.",
+            _partsBoth = ToggleTweakUi.MakeSmallButton("Materials and textures", null,
                 () => SetParts(TransferParts.Both));
-            _partsMaterials = ToggleTweakUi.MakeSmallButton("Materials only", "Only the .mat files go into the output folder. The textures are not touched.",
+            _partsMaterials = ToggleTweakUi.MakeSmallButton("Materials only", null,
                 () => SetParts(TransferParts.MaterialsOnly), 2f);
-            _partsTextures = ToggleTweakUi.MakeSmallButton("Textures only", "Only the selected textures go into the output folder. The materials stay.",
+            _partsTextures = ToggleTweakUi.MakeSmallButton("Textures only", null,
                 () => SetParts(TransferParts.TexturesOnly), 2f);
             ToggleTweakUi.Flex(_partsBoth, 1, 1);
             ToggleTweakUi.Flex(_partsMaterials, 1, 1);
@@ -147,7 +147,7 @@ namespace Sildar.TextureExtractor
                 Label name = ToggleTweakUi.MakeLabel(path, ToggleTweakStyle.LightGrey, null, true, 1f, 0f, null, 3f);
                 name.tooltip = path;
                 row.Add(name);
-                row.Add(ToggleTweakUi.MakeSmallRemoveButton("Do not skip " + path + " any more.", () => RemoveSkipFolder(path), 4f, 3f, "te"));
+                row.Add(ToggleTweakUi.MakeSmallRemoveButton(() => RemoveSkipFolder(path), 4f, 3f, "te"));
                 _skipList.Add(row);
             }
         }
@@ -247,7 +247,6 @@ namespace Sildar.TextureExtractor
                 _modeHelp.style.display = DisplayStyle.Flex;
                 _modeHelp.text = FolderModeHelp(copy, _parts, _reassignAfterCopy);
                 _applyButton.text = (copy ? "Copy " : "Move ") + noun;
-                _applyButton.tooltip = "Put the " + noun.ToLowerInvariant() + " of the list into " + _destFolder + ".";
                 UpdateSelectionUi();
                 return;
             }
@@ -259,10 +258,7 @@ namespace Sildar.TextureExtractor
                     : "It moves to the folder of the first material only. ") +
                 "Unity Undo cannot revert a move. Use a backup or version control.";
 
-            _applyButton.text = copy ? "Copy Selected Textures" : "Move Selected Textures";
-            _applyButton.tooltip = copy
-                ? "Copy the selected textures into the folder next to each material."
-                : "Move the selected textures into the folder next to each material. Ctrl+Z cannot undo this.";
+            _applyButton.text = copy ? "Copy selected textures" : "Move selected textures";
             UpdateSelectionUi();
         }
 
@@ -289,7 +285,7 @@ namespace Sildar.TextureExtractor
         {
             if (pressed)
             {
-                ToggleTweakStyle.StyleColorBold(button, ToggleTweakStyle.AdvancedButtonOpenBg, Color.white);
+                ToggleTweakStyle.StyleColorBold(button, ToggleTweakStyle.SwitchOn, Color.white);
             }
             else
             {

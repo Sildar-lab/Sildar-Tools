@@ -14,7 +14,7 @@ namespace Sildar.ToggleTweak.Editor
         private Button BuildTrashButton()
         {
             Button button = MakeSmallButton(null,
-                "Open the Clean up window: move unused files, parameters and layers to the Trash folder.", OpenTrashWindow);
+                null, OpenTrashWindow);
             ToggleTweakUi.Row(button);
             button.style.justifyContent = Justify.Center;
             Texture trashIcon = TrashIconTexture();

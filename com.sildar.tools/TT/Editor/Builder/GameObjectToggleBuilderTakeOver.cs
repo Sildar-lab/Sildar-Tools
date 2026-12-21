@@ -14,7 +14,7 @@ namespace Sildar.ToggleTweak.Editor
         // The prefix Duplicate gives the avatar file copies (Settings tab).
         internal const string TtCopyPrefix = "TT_";
 
-        // Controllers already backed up in this Apply / Apply All (one backup per batch, not one per toggle).
+        // Controllers already backed up in this Apply / Apply all (one backup per batch, not one per toggle).
         private static readonly HashSet<int> takeOverBackups = new HashSet<int>();
 
         internal static bool IsTtCopy(AnimatorController controller)
@@ -51,7 +51,7 @@ namespace Sildar.ToggleTweak.Editor
                                       ", which this card does not cover. Both run; check the result in Play mode.");
                 else if (DriverLayerShared(controller, toggle.importedDriver))
                     plan.modify.Add("FX: the creator's layer for '" + DriverParameter(toggle.importedDriver) + "' also holds other toggles; it is removed " +
-                                    "when all of them are applied Toggle Tweak cards (Apply All does that in one go)");
+                                    "when all of them are applied Toggle Tweak cards (Apply all does that in one go)");
                 else
                     plan.modify.Add("FX: remove the creator's driver of '" + DriverParameter(toggle.importedDriver) + "' (backup in Trash)");
             }

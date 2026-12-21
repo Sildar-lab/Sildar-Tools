@@ -65,7 +65,7 @@ namespace Sildar.ComponentTweak.Editor
         // The Rescan button in the window header: a refresh icon (scanning is automatic; this one forces it and logs it).
         private Button MakeRescanButton()
         {
-            Button button = ToggleTweakUi.MakeSmallButton("Rescan", "Scan and measure the avatar again (after a pose or blendshape change, for example).",
+            Button button = ToggleTweakUi.MakeSmallButton("Rescan", null,
                 () => RunScan(true));
             ToggleTweakUi.SetLucideButtonIcon(button, "refresh-cw", "d_Refresh");
             return button;
@@ -123,7 +123,7 @@ namespace Sildar.ComponentTweak.Editor
                         wrap: true, marginTop: 4));
                     return;
                 }
-                body.Add(MakeNoAvatarBox("No avatar chosen yet. Click Change... in the bar above."));
+                body.Add(MakeEmptyState("No avatar chosen yet. Click Change... in the bar above."));
                 return;
             }
 

@@ -160,7 +160,7 @@ namespace Sildar.ToggleTweak.Editor
             };
             List<MultiPickItem> items = MultiPickSources.BuildGameObjects(avatarRoot, isAdded);
             MultiPickWindow.Open("Add GameObjects", "Add GameObjects to " + ToggleNameOf(toggle),
-                "Check the objects this toggle shows or hides. Use Selection checks what is selected in the Hierarchy.",
+                "Check the objects this toggle shows or hides. Use selection checks what is selected in the Hierarchy.",
                 items, picked => OnGameObjectsPicked(toggleId, picked), null, MakePickerValidity());
         }
 
@@ -279,7 +279,7 @@ namespace Sildar.ToggleTweak.Editor
             bool[] activeWhenOn = { true };
             Action<VisualElement> footer = MakeComponentModeFooter("rows", activeWhenOn);
             MultiPickWindow.Open("Add Components", "Add Components to " + ToggleNameOf(toggle),
-                "Check the components this toggle turns on and off. Use Selection checks those on the selected objects.",
+                "Check the components this toggle turns on and off. Use selection checks those on the selected objects.",
                 items, picked => OnComponentsPicked(toggleId, picked, activeWhenOn[0]), footer, MakePickerValidity());
         }
 

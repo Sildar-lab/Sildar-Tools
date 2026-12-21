@@ -145,9 +145,9 @@ namespace Sildar.ToggleTweak.Editor
             return button;
         }
 
-        // View switch [A | B | ...]: a row of small buttons, the active one green with bold white text (like CT's Shapes
+        // View switch [A | B | ...]: a row of small buttons, the active one blue (SwitchOn) with bold white text (like CT's Shapes
         // Blendshapes / Transform switch). A click calls onPick with the button's index; with allowNone a click on the
-        // green button calls onPick(-1), so the switch can be all off. active = -1: no button green. The buttons are the
+        // blue button calls onPick(-1), so the switch can be all off. active = -1: no button blue. The buttons are the
         // row's children, in the order of names (callers set names, SetEnabled or other tooltips on them).
         internal static VisualElement MakeViewSwitch(string[] names, string[] tooltips, int active, Action<int> onPick,
             bool allowNone = false)
@@ -162,7 +162,7 @@ namespace Sildar.ToggleTweak.Editor
                 string tip = tooltips != null && i < tooltips.Length ? tooltips[i] : null;
                 Button button = MakeSmallButton(names[i], tip, () => onPick(on && allowNone ? -1 : index), i == 0 ? 0f : 2f);
                 if (on)
-                    ToggleTweakStyle.StyleColorBold(button, ToggleTweakStyle.Green, Color.white);
+                    ToggleTweakStyle.StyleColorBold(button, ToggleTweakStyle.SwitchOn, Color.white);
                 row.Add(button);
             }
             return row;
@@ -199,7 +199,7 @@ namespace Sildar.ToggleTweak.Editor
             return button;
         }
 
-        // Apply buttons (Apply All, Apply Menu, Component Tweak's Apply): muted green, bold white text and a soft green
+        // Apply buttons (Apply all, Apply menu, Component Tweak's Apply): muted green, bold white text and a soft green
         // outline, so they stand out a little, not much.
         internal static void StyleApplyButton(Button button)
         {
@@ -466,7 +466,9 @@ namespace Sildar.ToggleTweak.Editor
                 input.style.flexGrow = 0;
         }
 
-        internal static VisualElement MakeStatusDot(Color color, string tooltip)
+        // The colour is the whole message (STYLE.md: green / yellow / orange / red). No tooltip: a reason the row does not show goes on the
+        // row's name.
+        internal static VisualElement MakeStatusDot(Color color)
         {
             var dot = new VisualElement();
             Size(dot, 10, 10);
@@ -476,7 +478,6 @@ namespace Sildar.ToggleTweak.Editor
             dot.style.flexShrink = 0;
             ToggleTweakStyle.Round(dot, 5);
             dot.style.backgroundColor = color;
-            dot.tooltip = tooltip;
             return dot;
         }
 
@@ -609,11 +610,12 @@ namespace Sildar.ToggleTweak.Editor
                 button.style.minHeight = 18f;
         }
 
-        // A red "-" button for a row (Remove). The handler asks for confirmation before it removes anything.
-        internal static Button MakeRemoveButton(string tooltip, Action onClick)
+        // A red "-" button for a row (Remove). The handler asks for confirmation before it removes anything. No tooltip: red = remove
+        // (STYLE.md). whyGreyed: only for a button the caller greys out.
+        internal static Button MakeRemoveButton(Action onClick, string whyGreyed = null)
         {
             var minus = new Button(onClick) { text = "-" };
-            minus.tooltip = tooltip;
+            minus.tooltip = whyGreyed;
             StyleBarButton(minus, ToggleTweakStyle.Red, Color.white);
             minus.style.paddingLeft = 0;
             minus.style.paddingRight = 0;
@@ -621,13 +623,12 @@ namespace Sildar.ToggleTweak.Editor
             return minus;
         }
 
-        // The small red "x" button (white icon) that removes one row, action or option. Same size and colors everywhere.
+        // The small red "x" button (white icon) that removes one row, action or option. Same size and colors everywhere. No tooltip.
         // Default margins suit action rows (4 px left gap, 5 px on the right); a Choice option chip passes its own.
         // The 5 px right gap = card header padding (2) + default button margin (3): the "x" right edge is flush with the red "-" above.
-        internal static Button MakeSmallRemoveButton(string tooltip, Action onClick, float marginLeft = 4f, float marginRight = 5f, string namePrefix = "tt")
+        internal static Button MakeSmallRemoveButton(Action onClick, float marginLeft = 4f, float marginRight = 5f, string namePrefix = "tt")
         {
             var remove = new Button(onClick) { text = "x" };
-            remove.tooltip = string.IsNullOrEmpty(tooltip) ? "Remove this row." : tooltip;
             SizeFixed(remove, DeleteWidth);
             remove.style.marginLeft = marginLeft;
             remove.style.marginRight = marginRight;
@@ -639,14 +640,14 @@ namespace Sildar.ToggleTweak.Editor
             return remove;
         }
 
-        // A red Remove button with no word: a white Lucide trash icon on solid red, the size of the small red "x". The word
-        // (with its count, for example "Remove unused (3)") and the explaining tooltip both go into the tooltip. The element name
+        // A red Remove button for more than its own row, with no word: a white Lucide trash icon on solid red, the size of the small red
+        // "x". What it removes (with its count, for example "Remove unused (3)") is the tooltip, or why it is greyed. The element name
         // is namePrefix + "-" + the word without its count ("tt-remove-unused"), so tests find the button by name, not by text.
-        internal static Button MakeRedTrashButton(string word, string tooltip, Action onClick, float marginLeft = 4f, string namePrefix = "tt")
+        internal static Button MakeRedTrashButton(string word, Action onClick, float marginLeft = 4f, string namePrefix = "tt", string whyGreyed = null)
         {
             var button = new Button(onClick) { text = word };
             button.name = RedTrashName(word, namePrefix);
-            button.tooltip = string.IsNullOrEmpty(tooltip) ? word : word + ". " + tooltip;
+            button.tooltip = whyGreyed ?? word;
             SizeFixed(button, DeleteWidth);
             button.style.marginLeft = marginLeft;
             button.style.paddingLeft = 0;
@@ -700,11 +701,10 @@ namespace Sildar.ToggleTweak.Editor
 
         // A small "show in the Hierarchy" button for a row with a target. It pings the CURRENT target (read at click
         // time) and never changes the selection or any data. Greyed out when there is no target.
-        // For a project asset (for example a menu file) the Project window comes to the front first.
-        internal static Button MakePingButton(Func<UnityEngine.Object> getTarget, string tooltip = null, string namePrefix = "tt")
+        // For a project asset (for example a menu file) the Project window comes to the front first. No tooltip (STYLE.md).
+        internal static Button MakePingButton(Func<UnityEngine.Object> getTarget, string namePrefix = "tt")
         {
             var button = new Button();
-            button.tooltip = string.IsNullOrEmpty(tooltip) ? "Show this object in the Hierarchy" : tooltip;
             Size(button, PingWidth, 18);
             button.style.minWidth = PingWidth;
             button.style.maxWidth = PingWidth;

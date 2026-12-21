@@ -78,8 +78,9 @@ namespace Sildar.ToggleTweak.Editor
         private static Button MakeShowMenuButton(UnityEngine.Object asset)
         {
             UnityEngine.Object target = asset;
-            Button button = ToggleTweakUi.MakePingButton(() => target,
-                target != null ? "Show this menu asset in the Project window" : "No menu asset yet. Press Apply Menu first.");
+            Button button = ToggleTweakUi.MakePingButton(() => target);
+            if (target == null)
+                button.tooltip = "No menu asset yet. Press Apply on the menu first.";
             button.style.marginLeft = 6;
             button.style.marginRight = 0;
             button.RegisterCallback<PointerDownEvent>(evt => evt.StopPropagation());
@@ -125,7 +126,6 @@ namespace Sildar.ToggleTweak.Editor
             StyleMainMenuBar(rootBar);
             var rootTitle = new Label(RootMenuTitle());
             StyleMainMenuTitle(rootTitle);
-            rootTitle.tooltip = "Drop a menu, toggle or preset here to put it in the root menu.";
             rootBar.Add(rootTitle);
             rootBar.Add(MakeRowSpacer());
             Label rootSlots = MakeSlotsLabel(null);
@@ -254,8 +254,7 @@ namespace Sildar.ToggleTweak.Editor
 
             VisualElement header = MakeTreeGroupHeader(depth);
 
-            header.Add(MakeDragGrip("Drag to move this menu.\nDrop it on another menu to move the menu into it, or on the 'Root menu' bar to move it to the root menu.",
-                captured, () => captured.groupName));
+            header.Add(MakeDragGrip(captured, () => captured.groupName));
             // No folder icon here: the fold arrow already marks a menu, and the row stays short on the left.
             header.Add(MakeFoldButton(folded, () =>
             {
@@ -265,7 +264,7 @@ namespace Sildar.ToggleTweak.Editor
             }));
 
             Label name = MakeTreeName(string.IsNullOrEmpty(captured.groupName) ? "(no name)" : captured.groupName,
-                true, "Show this menu in the Menus tab.",
+                true, captured.groupName,
                 () => JumpFromTree(captured.Id, captured.parentGroupId));
             header.Add(name);
 
@@ -384,11 +383,11 @@ namespace Sildar.ToggleTweak.Editor
                 AssetShow.Show(target);
             }));
             row.Add(MakeRowSpacer());
-            row.Add(MakeStatusDot(ToggleTweakStyle.Grey, "Outside Toggle Tweak"));
+            row.Add(MakeStatusDot(ToggleTweakStyle.Grey));
             return row;
         }
 
-        // A toggle or preset: grip, kind badge, name and the status dot (the text is the tooltip).
+        // A toggle or preset: grip, kind badge, name (its tooltip says why the row is orange) and the status dot.
         private VisualElement BuildTreeItemRow(object item)
         {
             var toggle = item as ToggleConfiguration;
@@ -406,7 +405,7 @@ namespace Sildar.ToggleTweak.Editor
             string groupId;
             string key;
             Color dotColor;
-            string dotTip;
+            string why;
             if (toggle != null)
             {
                 row.Add(MakeKindBadge(toggle));
@@ -415,7 +414,7 @@ namespace Sildar.ToggleTweak.Editor
                 key = toggle.Id;
                 bool applied = !IsPendingToggle(toggle);
                 dotColor = applied ? ToggleTweakStyle.Green : ToggleTweakStyle.Orange;
-                dotTip = GetStatusText(toggle);
+                why = StatusReason(toggle);
             }
             else
             {
@@ -424,11 +423,10 @@ namespace Sildar.ToggleTweak.Editor
                 groupId = preset.groupId;
                 key = preset.Id;
                 dotColor = !preset.NeedsApply ? ToggleTweakStyle.Green : ToggleTweakStyle.Orange;
-                dotTip = !preset.NeedsApply ? "Applied" : "Not applied";
+                why = null;
             }
 
-            row.Add(MakeTreeName(string.IsNullOrEmpty(displayName) ? "(no name)" : displayName, false,
-                toggle != null ? "Show this toggle in the Menus tab." : "Show this preset in the Menus tab.", () => JumpFromTree(key, groupId)));
+            row.Add(MakeTreeName(string.IsNullOrEmpty(displayName) ? "(no name)" : displayName, false, why, () => JumpFromTree(key, groupId)));
             // DBT / Layer chip (and the orange Sync chip) right after the name.
             if (toggle != null)
             {
@@ -445,7 +443,7 @@ namespace Sildar.ToggleTweak.Editor
                 if (warning != null)
                     row.Add(warning);
             }
-            row.Add(MakeStatusDot(dotColor, dotTip));
+            row.Add(MakeStatusDot(dotColor));
             if (toggle != null && toggle.kind == ToggleKind.Toggle)
                 row.Add(MakeQuickRuleButton(toggle));
             if (toggle != null)
@@ -463,9 +461,6 @@ namespace Sildar.ToggleTweak.Editor
                 List<UnityEngine.Object> now = TreePingTargets(toggle);
                 return now.Count > 0 ? now[0] : null;
             });
-            int count = TreePingTargets(toggle).Count;
-            if (count > 1)
-                ping.tooltip = "Show the first of the " + count + " objects of this toggle in the Hierarchy";
             ping.style.marginLeft = 4;
             return ping;
         }

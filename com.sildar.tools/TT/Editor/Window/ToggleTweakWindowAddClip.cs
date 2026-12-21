@@ -165,7 +165,6 @@ namespace Sildar.ToggleTweak.Editor
             root.Add(title);
 
             var clipField = new ObjectField("Clip") { objectType = typeof(AnimationClip), allowSceneObjects = false, value = clip };
-            clipField.tooltip = "The clip to read. Its curves become rows of this card.";
             clipField.RegisterValueChangedCallback(evt =>
             {
                 clip = evt.newValue as AnimationClip;
@@ -176,7 +175,6 @@ namespace Sildar.ToggleTweak.Editor
             if (targets.Count > 0)
             {
                 var targetField = new DropdownField("Goes to", targetLabels, targetIndex);
-                targetField.tooltip = "Where the clip goes: the card's On or Off state, a Radial step or a Choice option.";
                 targetField.RegisterValueChangedCallback(evt =>
                 {
                     targetIndex = Mathf.Max(0, targetLabels.IndexOf(evt.newValue));
@@ -195,9 +193,9 @@ namespace Sildar.ToggleTweak.Editor
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.style.justifyContent = Justify.FlexEnd;
             buttons.style.marginTop = 6;
-            addButton = ToggleTweakUi.MakeSmallButton("Add", "Add the clip's curves to the card as rows (one Undo step).", AddClicked);
+            addButton = ToggleTweakUi.MakeSmallButton("Add", null, AddClicked);
             ToggleTweakUi.StyleApplyButton(addButton);
-            var cancel = ToggleTweakUi.MakeSmallButton("Cancel", "Close without adding anything.", Close);
+            var cancel = ToggleTweakUi.MakeSmallButton("Cancel", null, Close);
             buttons.Add(cancel);
             buttons.Add(addButton);
             root.Add(buttons);

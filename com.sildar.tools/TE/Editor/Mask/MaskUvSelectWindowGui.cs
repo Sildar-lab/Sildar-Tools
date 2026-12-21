@@ -203,14 +203,12 @@ namespace Sildar.TextureExtractor
             // Picture group: the texture under the wire, its opacity, the mask switch and Reset view on one line (wraps when narrow).
             VisualElement picture = TeUi.MakeWrapRow(root, 4f);
             _textureField = new ObjectField { name = "te-uvsel-texture", objectType = typeof(Texture2D), allowSceneObjects = false, value = _texture };
-            _textureField.tooltip = "The picture under the UV wire.";
             _textureField.RegisterValueChangedCallback(evt => { _texture = evt.newValue as Texture2D; _canvas.MarkDirtyRepaint(); });
             VisualElement textureBlock = TeUi.MakeLabeledBlock("Texture", _textureField, 200, 46f);
             textureBlock.style.flexBasis = 0;
             textureBlock.style.flexGrow = 3; // the texture field gets the larger share
             picture.Add(textureBlock);
             var opacity = new Slider(0f, 1f) { name = "te-uvsel-opacity", value = _opacity };
-            opacity.tooltip = "How strong the picture shows.";
             opacity.RegisterValueChangedCallback(evt => { _opacity = evt.newValue; _canvas.MarkDirtyRepaint(); });
             VisualElement opacityBlock = TeUi.MakeLabeledBlock("Opacity", opacity, 130, 46f);
             opacityBlock.style.flexBasis = 0; // shares the row with the texture and Show mask
@@ -222,7 +220,7 @@ namespace Sildar.TextureExtractor
             showMaskBox.name = "te-uvsel-show-mask";
             showMask.style.marginRight = 0;
             picture.Add(showMask);
-            Button reset = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Reset view", "Show the whole UV square.", () => { _fitPending = true; _canvas.MarkDirtyRepaint(); }, 0f), "scan-search", "Reset view");
+            Button reset = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Reset view", null, () => { _fitPending = true; _canvas.MarkDirtyRepaint(); }, 0f), "scan-search", "Reset view");
             reset.name = "te-uvsel-fit";
             reset.style.marginLeft = 6;
             reset.style.marginRight = 0;
@@ -266,7 +264,7 @@ namespace Sildar.TextureExtractor
             });
             _paintToggle.style.marginLeft = 4;
             options.Add(_paintToggle);
-            _projectedToggle = MakeLitToggle("te-uvsel-projected", "scan-eye", "Projected", "The Scene brush paints through the whole mesh, every surface along the view ray (like Blender X-ray), not only the nearest one.", _info.Paint != null && _info.Paint.Projected, on =>
+            _projectedToggle = MakeLitToggle("te-uvsel-projected", "scan-eye", "Projected", "Paints through the whole mesh, not only the nearest surface.", _info.Paint != null && _info.Paint.Projected, on =>
             {
                 if (_info.Paint != null) _info.Paint.Projected = on; // read at every dab: the brush needs no restart
             });
@@ -282,7 +280,6 @@ namespace Sildar.TextureExtractor
             // Row 2 (only while the Brush tool is chosen): size, falloff, and the texture paint (Paint pixels lit while on, Clear painted).
             _brushRow = TeUi.MakeWrapRow(root, 4f);
             var size = new SliderInt(5, 120) { name = "te-uvsel-size", value = _brushPx, showInputField = true };
-            size.tooltip = "Brush size in pixels.";
             size.RegisterValueChangedCallback(evt => { _brushPx = evt.newValue; _canvas.MarkDirtyRepaint(); });
             VisualElement sizeBlock = TeUi.MakeLabeledBlock("Size", size, 170, 34f);
             sizeBlock.style.flexBasis = 0;
@@ -295,7 +292,7 @@ namespace Sildar.TextureExtractor
             _brushRow.Add(falloffBlock);
             Toggle pixelToggle = MakeLitToggle("te-uvsel-pixel", "palette", "Paint pixels", "The Brush paints white pixels into the picture, also where the mesh has no vertex.", _pixelPaint, on => _pixelPaint = on);
             _brushRow.Add(pixelToggle);
-            _clearPixelsButton = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Clear painted", "Erase everything painted on the texture (the vertex selection stays).", () => { if (_info.Pixels != null) _info.Pixels.Clear("Clear painted pixels"); }, 0f), "eraser", "Clear painted");
+            _clearPixelsButton = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Clear painted", "The vertex selection stays.", () => { if (_info.Pixels != null) _info.Pixels.Clear("Clear painted pixels"); }, 0f), "eraser", "Clear painted");
             _clearPixelsButton.name = "te-uvsel-pixel-clear";
             TeUi.Margin(_clearPixelsButton, 0f, 0f, 0f, 4f);
             _clearPixelsButton.SetEnabled(_info.Pixels != null && _info.Pixels.Any);
@@ -317,16 +314,16 @@ namespace Sildar.TextureExtractor
             actionButtons.style.flexShrink = 0;
             actionButtons.style.marginLeft = StyleKeyword.Auto; // stays right-aligned when it wraps under the count
             actions.Add(actionButtons);
-            Button grow = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Grow", "Add the vertices next to the selection.", () => Change(MaskSelection.Grow(Graph(), _selection.ToSet()), "Grow selection"), 0f), "expand", "Grow");
+            Button grow = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Grow", null, () => Change(MaskSelection.Grow(Graph(), _selection.ToSet()), "Grow selection"), 0f), "expand", "Grow");
             grow.name = "te-uvsel-grow";
             actionButtons.Add(grow);
-            Button shrink = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Shrink", "Remove the border vertices of the selection.", () => Change(MaskSelection.Shrink(Graph(), _selection.ToSet()), "Shrink selection"), 2f), "shrink", "Shrink");
+            Button shrink = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Shrink", null, () => Change(MaskSelection.Shrink(Graph(), _selection.ToSet()), "Shrink selection"), 2f), "shrink", "Shrink");
             shrink.name = "te-uvsel-shrink";
             actionButtons.Add(shrink);
-            Button invert = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Invert", "Select what is not selected (among the vertices shown).", () => Change(MaskSelection.Invert(_selection.ToSet(), _used), "Invert selection"), 2f), "arrow-left-right", "Invert");
+            Button invert = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Invert", null, () => Change(MaskSelection.Invert(_selection.ToSet(), _used), "Invert selection"), 2f), "arrow-left-right", "Invert");
             invert.name = "te-uvsel-invert";
             actionButtons.Add(invert);
-            Button clear = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Clear", "Select nothing.", () => Change(new HashSet<int>(), "Clear selection"), 2f), "eraser", "Clear");
+            Button clear = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Clear", null, () => Change(new HashSet<int>(), "Clear selection"), 2f), "eraser", "Clear");
             clear.name = "te-uvsel-clear";
             actionButtons.Add(clear);
             foreach (VisualElement b in actionButtons.Children()) b.style.marginRight = 0; // the last one ends at the row's right edge
@@ -374,7 +371,7 @@ namespace Sildar.TextureExtractor
             _paintRow.name = "te-uvsel-paint";
             _paintSliders = _paintRow;
             _paintSize = new Slider(0.2f, 10f) { name = "te-uvsel-paint-size", showInputField = true };
-            _paintSize.tooltip = "The radius of the Scene brush on the mesh, in centimetres.";
+            _paintSize.tooltip = "In centimetres on the mesh.";
             _paintSize.RegisterValueChangedCallback(evt => { if (_info.Paint != null) _info.Paint.SizeCm = Mathf.Max(0.1f, evt.newValue); });
             VisualElement sizeBlock = TeUi.MakeLabeledBlock("Scene size", _paintSize, 170, 66f);
             sizeBlock.style.flexBasis = 0;
@@ -416,9 +413,11 @@ namespace Sildar.TextureExtractor
         private void BuildToolTabs()
         {
             _toolHost.Clear();
-            _toolHost.Add(TeUi.MakeTab("Brush", "d_Grid.PaintTool", _tool == Tool.Brush, "Drag over vertices to select them (size in pixels).", () => SetTool(Tool.Brush)));
-            _toolHost.Add(TeUi.MakeTab("Box", "d_RectTool", _tool == Tool.Box, "Click a vertex or drag a box.", () => SetTool(Tool.Box)));
-            _toolHost.Add(TeUi.MakeTab("Border", "d_Grid.BoxTool", _tool == Tool.Border, "Click an island (or drag a box over some) to select its outline.", () => SetTool(Tool.Border)));
+            _toolHost.Add(TeUi.MakeTab("Brush", "d_Grid.PaintTool", _tool == Tool.Brush, () => SetTool(Tool.Brush)));
+            _toolHost.Add(TeUi.MakeTab("Box", "d_RectTool", _tool == Tool.Box, () => SetTool(Tool.Box)));
+            VisualElement border = TeUi.MakeTab("Border", "d_Grid.BoxTool", _tool == Tool.Border, () => SetTool(Tool.Border));
+            border.tooltip = "Selects the outline of the islands you click or drag over.";
+            _toolHost.Add(border);
             _toolHost.style.backgroundColor = ToggleTweakStyle.Transparent;
             int tabIndex = 0;
             foreach (VisualElement tab in _toolHost.Children())
@@ -493,7 +492,6 @@ namespace Sildar.TextureExtractor
                 foreach (int c in _info.UvChannels) names.Add("UV" + c);
                 int index = Mathf.Max(0, _info.UvChannels.IndexOf(_info.UvChannel));
                 var uvField = new DropdownField(names, index) { name = "te-uvsel-uv" };
-                uvField.tooltip = "The UV channel shown (the tab uses the same one).";
                 uvField.style.minWidth = 70;
                 uvField.RegisterValueChangedCallback(evt =>
                 {

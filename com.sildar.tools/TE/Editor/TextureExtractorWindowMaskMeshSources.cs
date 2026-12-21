@@ -81,7 +81,6 @@ namespace Sildar.TextureExtractor
             var box = new VisualElement { name = "te-mask-mesh-distance" };
             box.style.marginTop = 4;
             var other = new ObjectField("Other mesh") { name = "te-mask-mesh-other", objectType = typeof(Renderer), allowSceneObjects = true, value = _maskMeshOther };
-            other.tooltip = "The mesh whose surface is white, such as the body next to a head.";
             other.RegisterValueChangedCallback(evt =>
             {
                 _maskMeshOther = evt.newValue as Renderer;
@@ -115,7 +114,6 @@ namespace Sildar.TextureExtractor
             var box = new VisualElement { name = "te-mask-mesh-axis" };
             box.style.marginTop = 4;
             var axis = new DropdownField("Axis", new List<string> { "X", "Y", "Z" }, _maskMeshAxis) { name = "te-mask-mesh-axis-dir" };
-            axis.tooltip = "The direction the white fades along.";
             axis.RegisterValueChangedCallback(evt => { _maskMeshAxis = Mathf.Max(0, axis.index); ClearMaskMeshPreview(); });
             box.Add(axis);
             var space = new DropdownField("Space", new List<string> { "World", "Local" }, _maskMeshAxisWorld ? 0 : 1) { name = "te-mask-mesh-axis-space" };

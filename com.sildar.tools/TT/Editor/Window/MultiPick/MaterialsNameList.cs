@@ -26,13 +26,13 @@ namespace Sildar.ToggleTweak.Editor
             ToggleTweakUi.Row(bar);
             bar.style.marginTop = 2;
             bar.style.marginBottom = 3;
-            bar.Add(ToggleTweakUi.MakeSmallButton("All", "Check the materials that match the search.", () =>
+            bar.Add(ToggleTweakUi.MakeSmallButton("All", null, () =>
             {
                 model.SelectVisible();
                 Fill();
                 Notify();
             }, 0f));
-            bar.Add(ToggleTweakUi.MakeSmallButton("None", "Uncheck all materials.", ClearAll, 4f));
+            bar.Add(ToggleTweakUi.MakeSmallButton("None", null, ClearAll, 4f));
 
             var search = new TextField("Search");
             search.SetValueWithoutNotify(model.search ?? "");

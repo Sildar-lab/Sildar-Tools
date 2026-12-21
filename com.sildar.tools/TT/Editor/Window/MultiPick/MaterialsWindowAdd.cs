@@ -76,7 +76,7 @@ namespace Sildar.ToggleTweak.Editor
             ToggleTweakUi.Row(tools);
             tools.style.marginTop = 4;
             Button add = null;
-            add = ToggleTweakUi.MakeSmallButton("+ Property", "Pick a float, range, color or vector part property of the checked materials.",
+            add = ToggleTweakUi.MakeSmallButton("+ Property", null,
                 () => ShowPicker(add.worldBound, true, OnPropertyPicked));
             tools.Add(add);
             if (picks.Count > 0)
@@ -193,7 +193,7 @@ namespace Sildar.ToggleTweak.Editor
             }
 
             PropertyPick captured = pick;
-            row.Add(ToggleTweakUi.MakeSmallRemoveButton("Remove this property from the list.", () =>
+            row.Add(ToggleTweakUi.MakeSmallRemoveButton(() =>
             {
                 picks.Remove(captured);
                 BuildAddPanel();

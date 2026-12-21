@@ -375,7 +375,7 @@ namespace Sildar.ToggleTweak.Editor
                 return false;
             }
 
-            // In a batch (Apply All / Apply Menu) everything goes into the caller's one Undo group.
+            // In a batch (Apply all / Apply menu) everything goes into the caller's one Undo group.
             bool ownUndoGroup = saveBatchDepth == 0;
             int undoGroup = UndoGroup.Begin("Apply Toggle Tweak preset: " + preset.presetName, ownUndoGroup);
 

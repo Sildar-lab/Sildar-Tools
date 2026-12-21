@@ -63,10 +63,9 @@ namespace Sildar.ComponentTweak.Editor
         private void AddBlendGroup(VisualElement body)
         {
             body.Add(MakeSectionTitle("Blendshapes",
-                "Set the blendshape weights of the meshes that exist on both avatars (same path), from the source. Only shapes with the " +
-                "same name on both meshes and a different weight. Only the weights change: not the mesh, materials or bones. Not add-ons."));
+                "Only shapes with the same name on both meshes and a different weight. Not add-ons."));
             var row = MakeOptionsBar(null);
-            row.Add(MakeCheck("Weights", copyBlend, "Copy the blendshape weights of the shapes you pick below.", on => { copyBlend = on; FillCopyBody(); }, out Toggle _));
+            row.Add(MakeCheck("Weights", copyBlend, null, on => { copyBlend = on; FillCopyBody(); }, out Toggle _));
             body.Add(row);
             if (!copyBlend)
                 return;
@@ -91,7 +90,6 @@ namespace Sildar.ComponentTweak.Editor
             }));
             head.Add(ToggleTweakUi.MakeLabel("Shapes that differ", null, FontStyle.Bold));
             Label count = ToggleTweakUi.MakeLabel(ticked + " of " + cands.Count + " checked", TickCountColor(ticked, cands.Count));
-            count.tooltip = "Only the checked shapes change.";
             VisualElement header = MakeSplitRow(head, count);
             header.style.marginLeft = CopyBarInset;   // lines up with the Options bar above
             header.style.marginTop = 4;
@@ -117,7 +115,7 @@ namespace Sildar.ComponentTweak.Editor
 
             var box = new VisualElement();
             ToggleTweakUi.PickRow meshRow = MakePickCheck(0, true, meshName,
-                (path.Length > 0 ? path : meshName) + "\nCheck or uncheck every shape of this mesh below.", FontStyle.Bold);
+                path.Length > 0 ? path : null, FontStyle.Bold);
             meshRow.Fold.Add(ToggleTweakUi.MakeFoldButton(!open, () =>
             {
                 if (!copyBlendMeshesOpen.Remove(path))
@@ -136,7 +134,6 @@ namespace Sildar.ComponentTweak.Editor
                 FillCopyBody();
             });
             Label count = ToggleTweakUi.MakeLabel(ticked + " of " + shapes.Count + " checked", TickCountColor(ticked, shapes.Count));
-            count.tooltip = "Shapes of this mesh that differ, and how many are checked.";
             VisualElement bar = MakeSplitRow(meshRow.Root, count);
             ToggleTweakUi.StyleSectionBar(bar, GroupBarColor(ticked));
             bar.style.marginTop = 4;

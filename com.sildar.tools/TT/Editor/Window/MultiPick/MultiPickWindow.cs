@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // Shell of the '++' multi-selection windows: search, a tree with checkboxes, All / None (lists without groups) / Use Selection,
+    // Shell of the '++' multi-selection windows: search, a tree with checkboxes, All / None (lists without groups) / Use selection,
     // a footer slot for kind-specific options, Add and Cancel. The caller builds the item tree (MultiPickSources)
     // and gets the checked items back in onAdd. UI Toolkit window (ListView, so big avatars stay fast).
     // Group rows (item.isGroup) tick all their rows and are never returned. After a script reload the delegates
@@ -185,7 +185,7 @@ namespace Sildar.ToggleTweak.Editor
             bottom.style.marginBottom = 2;
             root.Add(bottom);
 
-            // Footer line 1: All / None / Use Selection and the count.
+            // Footer line 1: All / None / Use selection and the count.
             var tools = new VisualElement();
             ToggleTweakUi.Row(tools);
             tools.style.marginTop = 4;
@@ -194,10 +194,10 @@ namespace Sildar.ToggleTweak.Editor
             // All / None only when the list has no group boxes: a group's box checks its rows then (STYLE.md "Pick lists").
             if (!HasGroupBoxes(roots))
             {
-                tools.Add(ToggleTweakUi.MakeSmallButton("All", "Check every row shown. Rows already added stay.", TickVisible));
-                tools.Add(ToggleTweakUi.MakeSmallButton("None", "Uncheck every row that is shown.", UntickVisible));
+                tools.Add(ToggleTweakUi.MakeSmallButton("All", null, TickVisible));
+                tools.Add(ToggleTweakUi.MakeSmallButton("None", null, UntickVisible));
             }
-            tools.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Use Selection", "Check what is selected in the Hierarchy now.", UseSelection), "crosshair", "Use Selection"));
+            tools.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Use selection", null, UseSelection), "crosshair", "Use selection"));
             countLabel = ToggleTweakUi.MakeLabel(string.Empty, Grey, null, false, null, null, null, 8f);
             countLabel.style.flexGrow = 1;
             countLabel.style.unityTextAlign = TextAnchor.MiddleRight;
@@ -217,11 +217,11 @@ namespace Sildar.ToggleTweak.Editor
             if (buildFooterSlot != null)
                 buildFooterSlot(slot);
 
-            addButton = ToggleTweakUi.MakeSmallButton("Add", "Add the checked rows to the card (one Undo step).", OnAddClicked);
+            addButton = ToggleTweakUi.MakeSmallButton("Add", null, OnAddClicked);
             addButton.style.minWidth = 70;
             ToggleTweakUi.StyleApplyButton(addButton);
             footer.Add(addButton);
-            var cancel = ToggleTweakUi.MakeSmallButton("Cancel", "Close without adding anything.", () => Close());
+            var cancel = ToggleTweakUi.MakeSmallButton("Cancel", null, () => Close());
             cancel.style.minWidth = 70;
             footer.Add(cancel);
             bottom.Add(footer);

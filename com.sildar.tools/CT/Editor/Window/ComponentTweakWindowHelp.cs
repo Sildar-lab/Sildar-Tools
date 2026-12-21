@@ -32,19 +32,5 @@ namespace Sildar.ComponentTweak.Editor
         // An empty state: one grey wrapped line that says what to do next (Core has the one copy).
         private static Label MakeEmptyState(string text) => ToggleTweakUi.MakeEmptyState(text);
 
-        // The box shown when no avatar is chosen: what to do (an empty-state line), and a button that opens Settings.
-        private VisualElement MakeNoAvatarBox(string text)
-        {
-            var box = new VisualElement();
-            box.Add(MakeEmptyState(text));
-            Button open = ToggleTweakUi.MakeSmallButton("Change...", "Choose the avatar in the Settings tab.", () =>
-            {
-                SwitchTab("settings");
-            });
-            open.style.alignSelf = Align.FlexStart;
-            open.style.marginTop = 4;
-            box.Add(open);
-            return box;
-        }
     }
 }

@@ -81,7 +81,7 @@ namespace Sildar.ComponentTweak.Editor
         {
             if (avatarRoot == null)
             {
-                EditorUtility.DisplayDialog(DialogTitle, "Choose the avatar first (or click Detect Avatar).", "OK");
+                EditorUtility.DisplayDialog(DialogTitle, "Choose the avatar first (or click Detect avatar).", "OK");
                 return;
             }
             Transform hips = FindHips(avatarRoot);

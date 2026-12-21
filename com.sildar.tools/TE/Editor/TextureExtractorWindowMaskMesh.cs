@@ -180,7 +180,7 @@ namespace Sildar.TextureExtractor
         {
             if (_maskMeshRoot == null && _lastPickedAvatar != null && _lastPickedAvatar.scene.IsValid()) _maskMeshRoot = _lastPickedAvatar; // the Add section's avatar (this tab hides it)
             RefreshMaskMesh();
-            VisualElement section = TeUi.MakeSection("Mask from Mesh", "Make a grayscale mask from the UV layout of a renderer: white where your selection, bones, a blend shape or another mesh say.");
+            VisualElement section = TeUi.MakeSection("Mask from Mesh", null);
             section.name = "te-mask-mesh";
 
             AddMaskMeshBlock(section);
@@ -205,8 +205,8 @@ namespace Sildar.TextureExtractor
             ToggleTweakUi.Row(head);
             _maskMeshPickHead = ToggleTweakUi.MakeLabel(MaskPickHeadText(), null, FontStyle.Bold, false, 1f);
             head.Add(_maskMeshPickHead);
-            head.Add(ToggleTweakUi.MakeSmallButton("All", "Pick every bone of the list.", () => { foreach (int b in _maskMeshBoneList) _maskMeshBonePicked.Add(b); ClearMaskMeshPreview(); BuildShell(); }, 4f));
-            head.Add(ToggleTweakUi.MakeSmallButton("None", "Clear the bone picks.", () => { _maskMeshBonePicked.Clear(); ClearMaskMeshPreview(); BuildShell(); }, 4f));
+            head.Add(ToggleTweakUi.MakeSmallButton("All", null, () => { foreach (int b in _maskMeshBoneList) _maskMeshBonePicked.Add(b); ClearMaskMeshPreview(); BuildShell(); }, 4f));
+            head.Add(ToggleTweakUi.MakeSmallButton("None", null, () => { _maskMeshBonePicked.Clear(); ClearMaskMeshPreview(); BuildShell(); }, 4f));
             box.Add(head);
             var children = new Toggle("Include children") { name = "te-mask-mesh-bone-children", value = _maskMeshChildren };
             CompactMaskToggle(children);
@@ -244,7 +244,6 @@ namespace Sildar.TextureExtractor
             var list = new ListView(bones, 18, makeItem, bindItem) { name = "te-mask-mesh-bone-list", selectionType = SelectionType.None };
             list.fixedItemHeight = 18;
             list.style.height = 130;
-            list.tooltip = "Check the bones that make the mask white.";
             box.Add(list);
             box.Add(MakeMaskOptionsBar(children)); // settings under the pick list, never a pick row (D2)
             box.Add(MaskToSelectionRow());
@@ -278,7 +277,6 @@ namespace Sildar.TextureExtractor
             for (int i = 0; i < count; i++) names.Add(_maskMeshMesh.GetBlendShapeName(i));
             _maskMeshShape = Mathf.Clamp(_maskMeshShape, 0, count - 1);
             var shape = new DropdownField("Blend shape", names, _maskMeshShape) { name = "te-mask-mesh-shape-dropdown" };
-            shape.tooltip = "White where this blend shape moves the mesh (at any frame of the shape).";
             shape.RegisterValueChangedCallback(evt => { _maskMeshShape = shape.index; ClearMaskMeshPreview(); UpdateMaskMeshButtons(); });
             box.Add(shape);
             var threshold = new SliderInt("Threshold (%)", 0, 100) { name = "te-mask-mesh-shape-threshold", value = _maskMeshShapeThreshold, showInputField = true };
@@ -300,7 +298,7 @@ namespace Sildar.TextureExtractor
             _maskMeshSelectionLabel.name = "te-mask-mesh-selection-count";
             _maskMeshSelectionLabel.style.flexGrow = 1;
             row.Add(_maskMeshSelectionLabel);
-            Button open = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Select vertices", "Open the UV view to pick where the mask is white.", MaskSelectVerticesClicked, 4f), "crosshair", "Select vertices...");
+            Button open = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Select vertices", null, MaskSelectVerticesClicked, 4f), "crosshair", "Select vertices...");
             open.name = "te-mask-mesh-select-button";
             row.Add(open);
             box.Add(row);
@@ -397,22 +395,22 @@ namespace Sildar.TextureExtractor
             if (_maskMeshPreviewButton != null)
             {
                 _maskMeshPreviewButton.SetEnabled(MaskMeshReady());
-                _maskMeshPreviewButton.tooltip = tip ?? "Measure the distance to the other mesh and draw the mask; saves nothing.";
+                _maskMeshPreviewButton.tooltip = tip ?? "";
             }
             if (_maskMeshCreateButton != null)
             {
                 _maskMeshCreateButton.SetEnabled(MaskMeshReady());
-                _maskMeshCreateButton.tooltip = tip ?? "Save the mask as a new PNG file.";
+                _maskMeshCreateButton.tooltip = tip ?? "";
             }
         }
 
         private void AddMaskMeshCardButtons(VisualElement into)
         {
             // The picture box is live now; the button stays only for Distance (measured on demand).
-            _maskMeshPreviewButton = ToggleTweakUi.MakeSmallButton("Measure distance", "Measure the distance to the other mesh and draw the mask; saves nothing.", MaskMeshPreviewClicked, 4f);
+            _maskMeshPreviewButton = ToggleTweakUi.MakeSmallButton("Measure distance", null, MaskMeshPreviewClicked, 4f);
             _maskMeshPreviewButton.name = "te-mask-mesh-preview-button";
             _maskMeshPreviewButton.style.display = _maskMeshSource == MaskSource.Distance ? DisplayStyle.Flex : DisplayStyle.None;
-            _maskMeshCreateButton = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Create mask", "Save the mask as a new PNG file.", MaskMeshCreateClicked, 4f), "save", "Create mask");
+            _maskMeshCreateButton = TeUi.WithLucide(ToggleTweakUi.MakeSmallButton("Create mask", null, MaskMeshCreateClicked, 4f), "save", "Create mask");
             _maskMeshCreateButton.name = "te-mask-mesh-create-button";
             ToggleTweakUi.StyleApplyButton(_maskMeshCreateButton);
             into.Add(_maskMeshPreviewButton);

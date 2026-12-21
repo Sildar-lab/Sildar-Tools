@@ -112,7 +112,7 @@ Avatars often use textures from many folders. This puts a copy of each texture n
 4. Pick **Copy**. The originals stay where they are.
 5. Check the textures to take. **Select all** checks every texture.
 6. Read the **Target:** line under each material. It says where the files go.
-7. Press **Copy Selected Textures**.
+7. Press **Copy selected textures**.
 
 ![Extract tab](images/te-extract.png)
 
@@ -160,7 +160,7 @@ Many shaders read four masks from one texture: one in each channel (R, G, B, A).
 The list at the top is what every tab works on. Nothing in the list changes a file: removing a material only takes it out of the list.
 
 - Drag materials, folders or an avatar into the box. A folder adds every material inside it. An avatar adds every material its renderers use.
-- **Add Selected** adds what is selected in the Project window. **Clear** empties the list.
+- **Add selected** adds what is selected in the Project window. **Clear** empties the list.
 - Open the list to see each material. A button shows it in the Project window, another takes it out of the list.
 - **Rescan** (the circle arrows in the header) reads all materials again.
 - **?** opens this guide, and **Report** opens a bug report form. See [the window header](user-guide.md#the-window-header).
@@ -175,13 +175,13 @@ Copies or moves textures into a folder next to each material. See [Tidy the text
 
 <!-- marks -->
 1. The drop box
-2. **Add Selected** and **Clear**
+2. **Add selected** and **Clear**
 3. **Select all**
 4. **Icon size**
 5. A material: its slots and **Target**
 6. **Copy** or **Move**
 7. **Output folder**
-8. **Copy / Move Selected Textures**
+8. **Copy / Move selected textures**
 
 - Each material shows its texture slots. Check a material to check all its textures, or check textures one by one.
 - **Icon size** makes the texture pictures smaller or bigger.

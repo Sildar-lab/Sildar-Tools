@@ -43,7 +43,7 @@ namespace Sildar.ComponentTweak.Editor
             // (FillCleanBody); the Clean button is in the bottom bar under the list.
             var area = MakeTabArea();
 
-            cleanButton = ToggleTweakUi.MakeSmallButton("Clean", "Apply the checked rows. One Ctrl+Z undoes it.", ApplyClean);
+            cleanButton = ToggleTweakUi.MakeSmallButton("Clean", null, ApplyClean);
             ToggleTweakStyle.StyleColorBold(cleanButton, ToggleTweakStyle.Red, Color.white);
             cleanButton.SetEnabled(false);
 
@@ -144,7 +144,7 @@ namespace Sildar.ComponentTweak.Editor
                 if (avatarRoot != null && EditorApplication.isPlayingOrWillChangePlaymode)
                     body.Add(new HelpBox("Paused in Play mode.", HelpBoxMessageType.Info));
                 else
-                    body.Add(MakeNoAvatarBox("No avatar chosen yet. Click Change... in the bar above."));
+                    body.Add(MakeEmptyState("No avatar chosen yet. Click Change... in the bar above."));
                 return;
             }
 
@@ -221,7 +221,7 @@ namespace Sildar.ComponentTweak.Editor
             // "Check all safe" stays next to the group boxes (STYLE.md "Pick lists" exception): it ticks the green rows of every
             // rule at once, which no group box does. No "Uncheck all": the part and group boxes uncheck.
             checkRow.Add(ToggleTweakUi.MakeSmallButton("Check all safe",
-                "Check every green row. Yellow rows are checked one by one (the group boxes skip them too).", () =>
+                "Checks every green row; yellow rows are checked one by one.", () =>
             {
                 cleanUnticked.Clear();
                 FillCleanBody();
@@ -291,7 +291,6 @@ namespace Sildar.ComponentTweak.Editor
             {
                 Label none = ToggleTweakUi.MakeLabel("Nothing found: " + string.Join(", ", nothing.ToArray()) + ".", ToggleTweakStyle.Grey,
                     wrap: true, marginTop: 8);
-                none.tooltip = "These rules found nothing on this avatar.";
                 body.Add(none);
             }
         }
@@ -374,7 +373,7 @@ namespace Sildar.ComponentTweak.Editor
             var pickable = BoxRows(rows);
             int ticked = pickable.FindAll(IsCleanTicked).Count;
             body.Add(MakeSectionHeader(cleanFolded, key, title + " (" + rows.Count + ")", tip, color,
-                ticked + " of " + pickable.Count + " checked", FillCleanBody, MakeCleanPartBox(rows, "part")));
+                ticked + " of " + pickable.Count + " checked", FillCleanBody, MakeCleanPartBox(rows)));
             return !cleanFolded.Contains(key);
         }
 
@@ -393,7 +392,7 @@ namespace Sildar.ComponentTweak.Editor
             line.style.alignItems = Align.Center;
             line.style.paddingLeft = ToggleTweakUi.PickBoxX(CleanRowLevel, false); // the arrow in the column of the boxes above
             line.style.minHeight = TreeRowHeight - 4;
-            line.tooltip = "Rows Clean can't change here (something uses them). Click to show or hide.";
+            line.tooltip = "Rows Clean can't change here: something uses them.";
             Button glyph = MakeFoldGlyph(!open);
             line.Add(glyph);
             line.Add(ToggleTweakUi.MakeLabel(stays.Count + " stay", ToggleTweakStyle.WarningText));
@@ -419,14 +418,13 @@ namespace Sildar.ComponentTweak.Editor
         // A group box over the Safe rows (BoxRows) of a part, an add-on group or a rule: [x] all checked, [ ] none,
         // [-] some; a click on [ ] / [-] checks all, on [x] unchecks all (via cleanUnticked; Ask rows stay as they are).
         // It is never saved on its own: it only shows its rows. Greyed when nothing can be checked by it.
-        private Toggle MakeCleanPartBox(List<CleanFinding> rows, string what)
+        private Toggle MakeCleanPartBox(List<CleanFinding> rows)
         {
             var pickable = BoxRows(rows);
             int ticked = pickable.FindAll(IsCleanTicked).Count;
             Toggle tick = ToggleTweakUi.MakePickBox(false);
             ToggleTweakUi.SetGroupBox(tick, ticked, pickable.Count);
-            tick.tooltip = pickable.Count > 0 ? "Check or uncheck every green row of this " + what + "."
-                : rows.Exists(f => f.blocked == null && f.ask) ? "Yellow rows are checked one by one." : "Nothing here can be checked.";
+            tick.tooltip = pickable.Count > 0 ? "" : rows.Exists(f => f.blocked == null && f.ask) ? "Yellow rows are checked one by one." : "Nothing here can be checked.";
             ToggleTweakUi.OnGroupBox(tick, on =>
             {
                 foreach (CleanFinding f in pickable)
@@ -456,20 +454,17 @@ namespace Sildar.ComponentTweak.Editor
                 ? ToggleTweakStyle.Grey : ToggleTweakStyle.Blue);
             bar.style.paddingTop = 0;
             bar.style.paddingBottom = 0;
-            bar.tooltip = origin == CleanFinder.OriginAvatar ? "The avatar's own PhysBones and objects."
-                : origin == CleanFinder.OriginColliders ? "The avatar's own colliders."
-                : "Parts of the add-on '" + origin + "'.";
             Button glyph = MakeFoldGlyph(folded);
             bar.Add(glyph);
 
-            Toggle tick = MakeCleanPartBox(group, "group");
+            Toggle tick = MakeCleanPartBox(group);
 
             bar.Add(tick); // Pick list (STYLE.md): fold, box, name.
             Label name = ToggleTweakUi.MakeLabel(origin + " (" + group.Count + ")", null, FontStyle.Bold);
             name.style.flexGrow = 1;
             bar.Add(name);
             Label count = ToggleTweakUi.MakeLabel(ticked + " of " + pickable.Count + " checked", TickCountColor(ticked, pickable.Count), marginRight: 6);
-            count.tooltip = "Green rows of this group that are checked, out of the ones that can be (yellow rows are checked one by one).";
+            count.tooltip = "Green rows only: yellow rows are checked one by one.";
             bar.Add(count);
             // A click anywhere on the bar but the tick folds it.
             bar.RegisterCallback<ClickEvent>(evt =>
@@ -523,13 +518,11 @@ namespace Sildar.ComponentTweak.Editor
             name.RegisterCallback<ClickEvent>(evt => ShowObject(f.pingTarget));
             // Dot: green = Safe, yellow = Ask (check it first), orange = blocked.
             ToggleTweakUi.PickRow pick = MakeNamedPickRow(level, IsCleanTicked(f), ToggleTweakUi.MakeStatusDot(
-                blocked ? ToggleTweakStyle.Orange : f.ask ? ToggleTweakStyle.Yellow : ToggleTweakStyle.Green,
-                blocked ? "Blocked: " + f.blocked : (f.ask ? "Ask: " : "Safe: ") + "Clean will " + f.action + "."), name, CleanIconKind(f));
+                blocked ? ToggleTweakStyle.Orange : f.ask ? ToggleTweakStyle.Yellow : ToggleTweakStyle.Green), name, CleanIconKind(f));
             VisualElement row = pick.Root;
             Toggle tick = pick.Box;
             tick.SetEnabled(!blocked);
-            tick.tooltip = blocked ? "Blocked: " + f.blocked
-                : f.ask ? "Review it first, then check it." : "Checked rows are cleaned.";
+            tick.tooltip = blocked ? "Blocked: " + f.blocked : "";
             tick.RegisterValueChangedCallback(evt =>
             {
                 if (f.ask)

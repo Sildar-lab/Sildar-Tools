@@ -16,7 +16,7 @@ namespace Sildar.ToggleTweak.Editor
         // How often each Bool toggle name is used (the popup label then adds the menu name).
         private readonly Dictionary<string, int> ruleNameCounts = new Dictionary<string, int>();
 
-        // The report box of the rules section (Check, Apply Rules, Remove Rules). It is cleared when a rule changes.
+        // The report box of the rules section (Check, Apply rules, Remove rules). It is cleared when a rule changes.
         private VisualElement rulesReportHost;
         private string rulesReportTitle;
         private bool rulesReportBad;
@@ -138,7 +138,8 @@ namespace Sildar.ToggleTweak.Editor
             title.style.fontSize = 13;
             // The buttons sit at the right edge (ADR 2026-11-23, Sildar 2026-11-28): the title does not grow, the button group has an auto left margin.
             ToggleTweakUi.Flex(title, 0, 0);
-            title.tooltip = "Rules between Bool toggles. Apply Rules writes them as TT_Rule_ layers.";
+            title.tooltip = RulesTitleTip;
+            rulesTitle = title;
             header.Add(title);
             var buttons = new VisualElement();
             buttons.style.flexDirection = FlexDirection.Row;
@@ -146,13 +147,13 @@ namespace Sildar.ToggleTweak.Editor
             buttons.style.flexShrink = 1;
             buttons.style.justifyContent = Justify.FlexStart;
             buttons.style.marginLeft = StyleKeyword.Auto;
-            buttons.Add(MakeRulesHeaderButton("Preview", "Shows what Apply Rules would do. Changes nothing.", CheckRulesClicked));
-            rulesDot = MakeStatusDot(ToggleTweakStyle.Grey, "");
+            buttons.Add(MakeRulesHeaderButton("Preview", null, CheckRulesClicked));
+            rulesDot = MakeStatusDot(ToggleTweakStyle.Grey);
             rulesDot.style.alignSelf = Align.Center;
             buttons.Add(rulesDot);
-            buttons.Add(MakeRulesHeaderButton("Apply Rules", "Writes the rules into the FX controller as TT_Rule_ layers. Old TT_Rule_ layers are replaced.", () => ApplyRulesClicked()));
-            buttons.Add(ToggleTweakUi.MakeRedTrashButton("Remove Rules", "Removes the TT_Rule_ layers from the FX controller. Other layers stay.", RemoveRulesClicked, 3f));
-            buttons.Add(MakeRulesHeaderButton("+ Rule", "Add an Exclusive rule with no toggles.", () => EditRules("Add Rule", () => AddRule(null))));
+            buttons.Add(MakeRulesHeaderButton("Apply rules", null, () => ApplyRulesClicked()));
+            buttons.Add(ToggleTweakUi.MakeRedTrashButton("Remove rules", RemoveRulesClicked, 3f));
+            buttons.Add(MakeRulesHeaderButton("+ Rule", null, () => EditRules("Add Rule", () => AddRule(null))));
             header.Add(buttons);
             section.Add(header);
             UpdateRulesDot();
@@ -235,9 +236,11 @@ namespace Sildar.ToggleTweak.Editor
             ShowRulesReport(title, report.HasProblems, report.problems, info);
         }
 
-        // Dot between Check and Apply Rules: green = the rule layers on the avatar match the rules, orange = not applied,
+        // Dot between Check and Apply rules: green = the rule layers on the avatar match the rules, orange = not applied,
         // changed or problems, grey = no avatar.
         private VisualElement rulesDot;
+        private Label rulesTitle; // its tooltip says why the dot is orange
+        private const string RulesTitleTip = "Rules between Bool toggles. Apply rules writes them as TT_Rule_ layers.";
 
         private void UpdateRulesDot()
         {
@@ -245,19 +248,21 @@ namespace Sildar.ToggleTweak.Editor
                 return;
 
             Color color;
-            string tip;
+            string why = null;
             if (avatarRoot == null)
-            {
                 color = ToggleTweakStyle.Grey;
-                tip = "No avatar selected.";
-            }
             else
             {
                 RuleReport report;
-                color = GetRulesState(out report, out tip) == CheckLevel.Ok ? ToggleTweakStyle.Green : ToggleTweakStyle.Orange;
+                string tip;
+                bool ok = GetRulesState(out report, out tip) == CheckLevel.Ok;
+                color = ok ? ToggleTweakStyle.Green : ToggleTweakStyle.Orange;
+                if (!ok)
+                    why = tip;
             }
             rulesDot.style.backgroundColor = color;
-            rulesDot.tooltip = tip;
+            if (rulesTitle != null)
+                rulesTitle.tooltip = WithReason(RulesTitleTip, why);
         }
 
         // The one place that decides if the rules match the avatar. Used by the Rules dot and by the Console tab.
@@ -267,7 +272,7 @@ namespace Sildar.ToggleTweak.Editor
             report = GameObjectToggleBuilder.CheckRules(projectData, avatarRoot, GetRuleWarnings);
             if (report.HasProblems)
             {
-                tip = "The rules have problems. Press Check.";
+                tip = "The rules have problems. Press Preview.";
                 return CheckLevel.Warning;
             }
             if (report.plans.Count == 0)
@@ -282,7 +287,7 @@ namespace Sildar.ToggleTweak.Editor
                 tip = "The rules are applied.";
                 return CheckLevel.Ok;
             }
-            tip = "The rules are not applied yet, or they changed. Press Apply Rules.";
+            tip = "The rules are not applied yet, or they changed. Press Apply rules.";
             return CheckLevel.Warning;
         }
 
@@ -309,7 +314,7 @@ namespace Sildar.ToggleTweak.Editor
 
             string message;
             bool success = GameObjectToggleBuilder.ApplyRules(projectData, avatarRoot, GetRuleWarnings, out message);
-            ActionLog.Add("Apply Rules", success ? message : "Apply failed: " + message, success ? ActionLevel.Ok : ActionLevel.Error);
+            ActionLog.Add("Apply rules", success ? message : "Apply failed: " + message, success ? ActionLevel.Ok : ActionLevel.Error);
             if (success)
             {
                 Debug.Log("Toggle Tweak: " + message);
@@ -342,7 +347,7 @@ namespace Sildar.ToggleTweak.Editor
 
             string message;
             bool success = GameObjectToggleBuilder.RemoveRules(avatarRoot, out message);
-            ActionLog.Add("Remove Rules", success ? message : "Remove failed: " + message, success ? ActionLevel.Ok : ActionLevel.Error);
+            ActionLog.Add("Remove rules", success ? message : "Remove failed: " + message, success ? ActionLevel.Ok : ActionLevel.Error);
             if (success)
             {
                 Debug.Log("Toggle Tweak: " + message);
@@ -386,10 +391,10 @@ private VisualElement BuildRuleBox(ToggleRule rule)
             top.Add(typePopup);
 
             // "+" and the red remove button sit together at the right edge (ADR 2026-11-23, Sildar 2026-11-28).
-            var add = MakeSmallButton("+", "Add another toggle to this rule.", () => EditRules("Add Rule Toggle", () => captured.toggleIds.Add("")));
+            var add = MakeSmallButton("+", "Add a toggle to this rule.", () => EditRules("Add Rule Toggle", () => captured.toggleIds.Add("")));
             StyleBarButton(add, ToggleTweakStyle.DarkGrey, Color.white);
 
-            top.Add(MakeRowEnd(add, MakeRemoveButton("Remove this rule.", () => EditRules("Remove Rule", () => projectData.rules.Remove(captured)))));
+            top.Add(MakeRowEnd(add, MakeRemoveButton(() => EditRules("Remove Rule", () => projectData.rules.Remove(captured)))));
             box.Add(top);
 
             if (captured.toggleIds.Count > 0)
@@ -490,7 +495,7 @@ private VisualElement BuildRuleBox(ToggleRule rule)
 
             if (slot > 0)
             {
-                holder.Add(MakeSmallRemoveButton("Remove this toggle from the rule.", () =>
+                holder.Add(MakeSmallRemoveButton(() =>
                 {
                     ToggleRule live = LiveRule(ruleId);
                     if (live == null || slot >= live.toggleIds.Count)

@@ -34,7 +34,7 @@ namespace Sildar.TextureExtractor
         {
             // The Preview section: the title carries the change count, the fold arrow is on its header row.
             Label title;
-            VisualElement footer = TeUi.MakeSection("Preview", "Every value that will change, grouped by material.", out title);
+            VisualElement footer = TeUi.MakeSection("Preview", null, out title);
             footer.name = "te-sync-footer";
             TeUi.Margin(footer, top: 4);
             VisualElement bar = footer[0];
@@ -55,7 +55,7 @@ namespace Sildar.TextureExtractor
             summaryRow.Add(_syncSkips);
             footer.Add(summaryRow);
             // The main action sits in the bottom bar of the window.
-            _syncApply = ToggleTweakUi.MakeSmallButton("Apply", "Copy the checked values to the checked targets. One Ctrl+Z undoes all of it.", ApplySync, 6f);
+            _syncApply = ToggleTweakUi.MakeSmallButton("Apply", null, ApplySync, 6f);
             ToggleTweakUi.StyleApplyButton(_syncApply);
             _barSlot.Add(_syncApply);
 

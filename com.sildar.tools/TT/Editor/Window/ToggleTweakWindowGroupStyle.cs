@@ -137,7 +137,6 @@ namespace Sildar.ToggleTweak.Editor
             var image = new Image();
             Texture folder = EditorGUIUtility.IconContent("Folder Icon").image;
             image.image = folder;
-            image.tooltip = "Menu (becomes a sub-menu)";
             ToggleTweakUi.Size(image, 16, 16);
             image.style.minWidth = 16;
             image.style.flexShrink = 0;
@@ -163,9 +162,8 @@ namespace Sildar.ToggleTweak.Editor
             label.style.fontSize = depth <= 0 ? MenuNameFontSize : 13;
             label.style.flexShrink = 1;
             ToggleTweakUi.Ellipsis(label, true);
-            label.tooltip = "This menu becomes a sub-menu with this name in the avatar's Expressions Menu.";
 
-            var renameButton = MakeSmallButton("Rename", "Change the name of this menu.", null, 6f);
+            var renameButton = MakeSmallButton("Rename", null, null, 6f);
             renameButton.style.fontSize = 10;
             renameButton.style.paddingTop = 0;
             renameButton.style.paddingBottom = 0;
@@ -213,14 +211,14 @@ namespace Sildar.ToggleTweak.Editor
         }
 
         // A red "-" button for a row (Remove). The handler asks for confirmation before it removes anything.
-        private static Button MakeRemoveButton(string tooltip, Action onClick)
-            => ToggleTweakUi.MakeRemoveButton(tooltip, onClick);
+        private static Button MakeRemoveButton(Action onClick)
+            => ToggleTweakUi.MakeRemoveButton(onClick);
 
         // The small grey "x" button that removes one row, action or option. Same size and colors everywhere.
         // Default margins suit action rows (4 px left gap, 5 px on the right); a Choice option chip passes its own.
         // The 5 px right gap = card header padding (2) + default button margin (3): the "x" right edge is flush with the red "-" above.
-        private static Button MakeSmallRemoveButton(string tooltip, Action onClick, float marginLeft = 4f, float marginRight = 5f)
-            => ToggleTweakUi.MakeSmallRemoveButton(tooltip, onClick, marginLeft, marginRight);
+        private static Button MakeSmallRemoveButton(Action onClick, float marginLeft = 4f, float marginRight = 5f)
+            => ToggleTweakUi.MakeSmallRemoveButton(onClick, marginLeft, marginRight);
 
         // Moves the menu into another menu ("" = root menu).
         private void SetGroupParent(ToggleGroup group, string parentId)
@@ -259,8 +257,7 @@ namespace Sildar.ToggleTweak.Editor
 
             // The grip is the drag handle of the menu: drop the menu onto another menu to put it inside,
             // or onto the main menu bar at the top to put it in the root menu.
-            top.Add(MakeDragGrip("Drag to move this menu.\nDrop it on a menu or on the Root menu bar to move it inside.",
-                captured, () => captured.groupName));
+            top.Add(MakeDragGrip(captured, () => captured.groupName));
             top.Add(MakeFolderIcon(depth));
             top.Add(MakeFoldButton(group.collapsed, () => SetGroupCollapsed(captured, !captured.collapsed)));
             VisualElement nameElement = BuildGroupNameElement(captured, depth);
@@ -364,7 +361,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             Button plus = null;
             plus = new Button(() => ShowAddControlMenu(group, plus.worldBound)) { text = "+" };
-            plus.tooltip = group == null ? "Add a Toggle, Preset or Menu, or open Eyes setup." : "Add a Toggle, Preset or Menu.";
+            plus.tooltip = "Add a toggle, preset or menu, or open Eyes setup.";
             StyleBarButton(plus, ToggleTweakStyle.BarButtonGrey, Color.white);
             plus.style.paddingLeft = 0;
             plus.style.paddingRight = 0;
@@ -377,7 +374,6 @@ namespace Sildar.ToggleTweak.Editor
         {
             ToggleGroup captured = group;
             parent.Add(MakeRemoveButton(
-                "Remove this menu and everything in it from the avatar and the list. Files stay. Asks first.",
                 () => DeleteMenu(captured)));
         }
 

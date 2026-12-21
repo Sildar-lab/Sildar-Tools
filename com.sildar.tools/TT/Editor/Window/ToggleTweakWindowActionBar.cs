@@ -8,7 +8,7 @@ namespace Sildar.ToggleTweak.Editor
 {
     // The action bar under the tab bar, on every tab: the avatar (click = select it in the Hierarchy), "Change..." (opens Settings),
     // the apply state (dot and "n not applied"), the orange Sync DBT (only while the DBT is out of date), Update (everything
-    // again, also what is applied) and the green Apply All.
+    // again, also what is applied) and the green Apply all.
     // The bar is made once and put back into the content after each rebuild, so its buttons keep their state.
     // UpdateApplyAllDot (ToggleTweakWindowApply.cs) fills it.
     public partial class ToggleTweakWindow
@@ -21,7 +21,7 @@ namespace Sildar.ToggleTweak.Editor
         private Button reapplyButton;
 
         // Reapply all (was Update): every toggle and preset again, also the ones already applied (rewrites their clips). Same batch and
-        // confirm window as Apply All, its own name in Recent actions and Undo; the shaders are read again first.
+        // confirm window as Apply all, its own name in Recent actions and Undo; the shaders are read again first.
         private void ReapplyAll()
         {
             if (projectData == null)
@@ -46,7 +46,7 @@ namespace Sildar.ToggleTweak.Editor
                     RebuildContent();
                 }, "Choose another avatar or Avatar Data in the Settings tab.", out right);
 
-            applyAllDot = MakeStatusDot(ToggleTweakStyle.Grey, "");
+            applyAllDot = MakeStatusDot(ToggleTweakStyle.Grey);
             right.Add(applyAllDot);
             applyCountLabel = new Label();
             applyCountLabel.style.flexShrink = 0;
@@ -61,16 +61,16 @@ namespace Sildar.ToggleTweak.Editor
             right.Add(headerSyncDbtButton);
 
             // Reapply all (was Update): applies every toggle and preset again, also the ones already applied. One confirm window first.
-            reapplyButton = MakeSmallButton("Reapply all", "Apply every toggle and preset again, plus the rules not applied yet (asks first).", ReapplyAll, 4f, 18f, 0f);
+            reapplyButton = MakeSmallButton("Reapply all", "Applies every toggle and preset again, also the applied ones.", ReapplyAll, 4f, 18f, 0f);
             right.Add(reapplyButton);
 
-            applyAllButton = MakeSmallButton("Apply All", "Apply all toggles, presets and rules that are not applied yet. One Undo step.", ApplyAll, 4f, 18f, 0f);
+            applyAllButton = MakeSmallButton("Apply all", null, ApplyAll, 4f, 18f, 0f);
             ToggleTweakUi.StyleApplyButton(applyAllButton);
             right.Add(applyAllButton);
             return actionBar;
         }
 
-        // The avatar name, and Apply All / count / dot hidden when there is no avatar or no Avatar Data.
+        // The avatar name, and Apply all / count / dot hidden when there is no avatar or no Avatar Data.
         private void UpdateActionBarAvatar()
         {
             if (actionBar == null)

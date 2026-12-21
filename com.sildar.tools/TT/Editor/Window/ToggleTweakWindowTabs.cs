@@ -95,12 +95,11 @@ namespace Sildar.ToggleTweak.Editor
 
         private VisualElement MakeTab(string text, string iconName, bool active, string tab, bool enabled, string disabledTip = null)
         {
-            string tip = enabled ? TabTip(tab) : disabledTip ?? "Create or pick Avatar Data in Settings first.";
-            return ToolWindowChrome.MakeTab(text, iconName, active, tip, () =>
+            return ToolWindowChrome.MakeTab(text, iconName, active, () =>
             {
                 SelectTab(tab);
                 RebuildContent();
-            }, enabled);
+            }, enabled, disabledTip ?? "Create or pick Avatar Data in Settings first.");
         }
     }
 

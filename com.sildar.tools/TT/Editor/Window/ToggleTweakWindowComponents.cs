@@ -42,7 +42,6 @@ namespace Sildar.ToggleTweak.Editor
 
             GameObject targetObject = GameObjectToggleBuilder.ResolveTarget(avatarRoot, action.targetPath);
             var target = new ObjectField { objectType = typeof(GameObject), allowSceneObjects = true, value = targetObject };
-            target.tooltip = "The object that has the component.";
             SizeFlexible(target);
             RelaxMinWidth(target);
             target.RegisterValueChangedCallback(evt =>
@@ -96,7 +95,6 @@ namespace Sildar.ToggleTweak.Editor
             row.Add(popup);
 
             var mode = new PopupField<string>("", new List<string> { EnableWhenOn, DisableWhenOn }, action.activeWhenOn ? 0 : 1);
-            mode.tooltip = "On when on: the component is on with the toggle.\nOff when on: it is off with the toggle.";
             SizeFixed(mode, ModeWidth);
             RelaxMinWidth(mode);
             mode.RegisterValueChangedCallback(evt =>

@@ -12,7 +12,7 @@ namespace Sildar.ComponentTweak.Editor
     public partial class ComponentTweakWindow : EditorWindow
     {
         // Tool version shown in the header. Change it here only.
-        internal const string ToolVersion = "0.1.4";
+        internal const string ToolVersion = "0.1.5";
 
         // Title of every Component Tweak dialog (STYLE.md "Texts": title = tool name). DialogTitleTests keeps it so.
         internal const string DialogTitle = "Component Tweak";
@@ -180,7 +180,6 @@ namespace Sildar.ComponentTweak.Editor
                     RefreshFooter(footerHolder);
             });
             headerHelpButton.text = "Show help";
-            headerHelpButton.tooltip = "Show help";
             ToggleTweakUi.SetButtonIcon(headerHelpButton, "_Help");
             headerHelpButton.style.display = EditorPrefs.GetBool(HelpClosedKey, false) ? DisplayStyle.Flex : DisplayStyle.None;
             header.Add(headerHelpButton);
@@ -288,7 +287,7 @@ namespace Sildar.ComponentTweak.Editor
             HelpBox footer = ToolWindowChrome.MakeClosableHelpBox(needsData
                 ? "To begin, choose the avatar and create (or pick) a data asset in Settings. Ctrl+Z undoes every change; add-ons stay unchanged unless you turn on their Edit box."
                 : TabHelp(),
-                "Close help", "d_winbtn_win_close", () =>
+                "d_winbtn_win_close", () =>
                 {
                     EditorPrefs.SetBool(HelpClosedKey, true);
                     RefreshFooter(holder);

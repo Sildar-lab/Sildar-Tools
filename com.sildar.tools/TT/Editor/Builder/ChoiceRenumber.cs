@@ -114,14 +114,14 @@ namespace Sildar.ToggleTweak.Editor
                         if (row != null && row.targetToggleId == toggle.Id && map.ContainsKey(row.choiceValue) && map[row.choiceValue] != row.choiceValue)
                         {
                             row.choiceValue = map[row.choiceValue];
-                            // The preset's driver on the FX still sets the old number: Apply All must build it again (audit MENU-2).
+                            // The preset's driver on the FX still sets the old number: Apply all must build it again (audit MENU-2).
                             preset.applied = false;
                         }
                 }
             }
 
             // Rules that name an option of this card (tt-multipick-choice-rules P2). The rule layers are not rebuilt here: the
-            // Rules signature changes, so the Rules dot asks for Apply Rules. A value with no option that now equals a real
+            // Rules signature changes, so the Rules dot asks for Apply rules. A value with no option that now equals a real
             // number would change meaning, so it becomes -1 (CheckRules then asks for an option).
             if (project.rules != null)
             {

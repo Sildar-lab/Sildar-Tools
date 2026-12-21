@@ -85,11 +85,11 @@ namespace Sildar.ComponentTweak.Editor
             info.style.alignSelf = Align.Center;
             ToggleTweakUi.Ellipsis(info, true);
             shapesBottom.Add(info);
-            Button cancel = ToggleTweakUi.MakeSmallButton("Cancel", "Leave the review; nothing changes.", CancelTransfer);
+            Button cancel = ToggleTweakUi.MakeSmallButton("Cancel", null, CancelTransfer);
             cancel.name = "TransferCancel";
             shapesBottom.Add(cancel);
             Button apply = ToggleTweakUi.MakeSmallButton("Apply" + (n > 0 ? " (" + n + ")" : ""),
-                "Set the checked bones of the target armature. Ctrl+Z undoes it in one step.", ApplyTransfer);
+                null, ApplyTransfer);
             apply.name = "TransferApply";
             ToggleTweakUi.StyleApplyButton(apply);
             apply.SetEnabled(n > 0);
@@ -166,7 +166,6 @@ namespace Sildar.ComponentTweak.Editor
             Transform root = BoneTransforms.ArmatureRoot(workAvatar);
             Label v = ToggleTweakUi.MakeLabel(root != null ? root.name + " (" + workAvatar.name + ")" : "-", ToggleTweakStyle.LightGrey, null, false);
             v.name = "TransferFrom";
-            v.tooltip = "The avatar's own armature: its changed bones are the source.";
             ToggleTweakUi.Ellipsis(v, true);
             row.Add(v);
             return row;
@@ -188,8 +187,8 @@ namespace Sildar.ComponentTweak.Editor
             field.style.flexShrink = 1;
             field.RegisterValueChangedCallback(evt => SetTransferTarget(evt.newValue as Transform));
             row.Add(field);
-            Button pick = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Select from Scene", "Use the object selected in the Hierarchy as the target armature.",
-                () => { if (Selection.activeTransform != null) SetTransferTarget(Selection.activeTransform); }, 4), "crosshair", "Select from Scene");
+            Button pick = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Select from scene", null,
+                () => { if (Selection.activeTransform != null) SetTransferTarget(Selection.activeTransform); }, 4), "crosshair", "Select from scene");
             pick.name = "TransferSelect";
             row.Add(pick);
             return row;
@@ -220,7 +219,7 @@ namespace Sildar.ComponentTweak.Editor
             int pickable = list.Count(e => e.blocker == null);
             bool open = shapesTfXferOpen.Contains(group);
             var box = new VisualElement();
-            ToggleTweakUi.PickRow groupRow = MakePickCheck(0, true, group, group + "\nCheck or uncheck every bone of this region below.", FontStyle.Bold);
+            ToggleTweakUi.PickRow groupRow = MakePickCheck(0, true, group, null, FontStyle.Bold);
             groupRow.Fold.Add(ToggleTweakUi.MakeFoldButton(!open, () =>
             {
                 if (!shapesTfXferOpen.Remove(group))

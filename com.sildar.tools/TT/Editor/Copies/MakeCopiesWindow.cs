@@ -90,7 +90,7 @@ namespace Sildar.ToggleTweak.Editor
             int toggles = summary.Layers(AvatarPartKind.CreatorToggle).Count;
             int other = summary.Layers(AvatarPartKind.Other).Count;
             Toggle creator = ToggleTweakUi.MakeLabeledCheck("Creator layers", keepCreatorLayers,
-                "Keep the creator's other layers. Each creator toggle is replaced when you Apply its card.");
+                "Each creator toggle is replaced when you Apply its card.");
             creator.RegisterValueChangedCallback(evt => keepCreatorLayers = evt.newValue);
             scroll.Add(creator);
             scroll.Add(Text(ToggleTweakWindow.CountText(toggles, "toggle layer", "toggle layers") + " (each is replaced when its imported card is applied), " +
@@ -108,10 +108,10 @@ namespace Sildar.ToggleTweak.Editor
                 bool keepFt = keepFaceTracking, keepCreator = keepCreatorLayers;
                 Close();
                 callback?.Invoke(keepFt, keepCreator);
-            }) { text = "Make copies", tooltip = "Make the TT_ copies and switch the avatar to them (Ctrl+Z undoes it)." };
+            }) { text = "Make copies" };
             ToggleTweakUi.StyleApplyButton(make);
             make.SetEnabled(!summary.NothingToCopy);
-            var cancel = new Button(Close) { text = "Cancel", tooltip = "Close without making copies." };
+            var cancel = new Button(Close) { text = "Cancel" };
             buttons.Add(cancel);
             buttons.Add(make);
             root.Add(buttons);

@@ -44,6 +44,7 @@ namespace Sildar.TextureExtractor
         private Vector3[] _uv3 = new Vector3[0];         // the UV as positions (z 0), for MaskVertexPaint
         private bool _wholeIslands;
         private bool _pixelPaint;                        // the Brush paints pixels into the layer (also where the mesh has no vertex) instead of vertices
+        private Vector2 _lastDab;                        // screen position of the running stroke's last mouse event
         private bool _pixelStroke;                       // the stroke that runs paints the layer
         private Button _clearPixelsButton;
         private int _mirrorAxis = -1;                    // -1 = off, 0 = X, 1 = Y, 2 = Z (the plane through the mesh origin)

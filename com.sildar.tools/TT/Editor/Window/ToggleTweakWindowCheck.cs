@@ -51,26 +51,14 @@ namespace Sildar.ToggleTweak.Editor
             }
         }
 
-        // The dot tooltip of a Check line: its level in a word.
-        private static string LevelName(CheckLevel level)
-        {
-            switch (level)
-            {
-                case CheckLevel.Error: return "Error";
-                case CheckLevel.Warning: return "Warning";
-                case CheckLevel.Info: return "Info";
-                default: return "OK";
-            }
-        }
-
         private VisualElement BuildCheckTab()
         {
             VisualElement top;
             var area = MakeTabArea(out top);
             List<CheckSection> shownSections = null;
             string shownSummary = null;
-            top.Add(MakeSmallButton("Check again", "Run the check again.", RebuildContent, 0f));
-            top.Add(MakeSmallButton("Copy report", "Copy all lines of this check as plain text.", () => CopyCheckReport(shownSummary, shownSections)));
+            top.Add(MakeSmallButton("Check again", null, RebuildContent, 0f));
+            top.Add(MakeSmallButton("Copy report", null, () => CopyCheckReport(shownSummary, shownSections)));
             area.Add(top);
 
             if (projectData == null || avatarRoot == null)
@@ -78,11 +66,11 @@ namespace Sildar.ToggleTweak.Editor
                 area.Add(MakeEmptyState(projectData == null ? (avatarRoot == null ? "Pick the avatar and Avatar Data in Settings (\"Change...\" in the bar above) first." : "Pick Avatar Data in Settings (\"Change...\" in the bar above) first.") : "Pick the avatar in Settings (\"Change...\" in the bar above) first."));
                 if (avatarRoot == null)
                 {
-                    // Same Detect Avatar as in Settings (selection first, then the open scenes).
+                    // Same Detect avatar as in Settings (selection first, then the open scenes).
                     var detectRow = new VisualElement();
                     detectRow.style.flexDirection = FlexDirection.Row;
                     detectRow.style.marginTop = 4;
-                    detectRow.Add(ToggleTweakUi.WithLucide(MakeSmallButton("Detect Avatar", "Use the avatar selected in the Hierarchy, else the one in the open scenes.", () => { DetectAvatar(); RebuildContent(); }), "scan-search", "Detect Avatar"));
+                    detectRow.Add(ToggleTweakUi.WithLucide(MakeSmallButton("Detect avatar", null, () => { DetectAvatar(); RebuildContent(); }), "scan-search", "Detect avatar"));
                     area.Add(detectRow);
                 }
                 return area;
@@ -159,7 +147,6 @@ namespace Sildar.ToggleTweak.Editor
                 dot.style.marginRight = 6;
                 ToggleTweakStyle.Round(dot, 4);
                 dot.style.backgroundColor = LevelColor(line.level);
-                dot.tooltip = LevelName(line.level);
                 row.Add(dot);
 
                 var text = new Label(line.text);
@@ -171,13 +158,13 @@ namespace Sildar.ToggleTweak.Editor
                 {
                     ToggleConfiguration t = line.toggle;
                     ToggleGroup g = line.group;
-                    row.Add(ToggleTweakUi.WithLucide(MakeSmallButton("Show", "Show it in the Toggles tab.", () => { checkMode = false; RevealInToggles(t, g); }), "eye", "Show"));
+                    row.Add(ToggleTweakUi.WithLucide(MakeSmallButton("Show", null, () => { checkMode = false; RevealInToggles(t, g); }), "eye", "Show"));
                 }
                 if (line.button != null)
                 {
                     // A Remove / Delete line button is the red trash icon (word in its tooltip); the others keep their word.
                     bool removeLine = line.buttonText.StartsWith("Remove", System.StringComparison.Ordinal) || line.buttonText.StartsWith("Delete", System.StringComparison.Ordinal);
-                    row.Add(removeLine ? ToggleTweakUi.MakeRedTrashButton(line.buttonText, line.buttonTip, line.button, 4f)
+                    row.Add(removeLine ? ToggleTweakUi.MakeRedTrashButton(line.buttonText, line.button, 4f)
                                        : MakeSmallButton(line.buttonText, line.buttonTip, line.button));
                 }
                 box.Add(row);
@@ -580,7 +567,7 @@ namespace Sildar.ToggleTweak.Editor
                     section.lines.Add(Line(CheckLevel.Warning, problem, FindToggleNamedIn(problem)));
             }
             else if (state != CheckLevel.Ok && report.plans.Count > 0)
-                section.lines.Add(Line(CheckLevel.Warning, "Rules changed. Press Apply Rules."));
+                section.lines.Add(Line(CheckLevel.Warning, "Rules changed. Press Apply rules."));
         }
 
         // The toggle that a rule message names, or null.

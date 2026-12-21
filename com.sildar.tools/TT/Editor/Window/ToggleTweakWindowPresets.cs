@@ -77,7 +77,7 @@ private VisualElement BuildPresetHeader(PresetConfiguration preset)
                 header.style.flexWrap = Wrap.NoWrap;
 
             // Apply sits at the right edge with the dot, icon and "-" (ADR 2026-11-23, Sildar 2026-11-28).
-            var apply = MakeSmallButton("Apply", "Put this preset on the avatar. Apply again after changes.",
+            var apply = MakeSmallButton("Apply", null,
                 () => ApplyPresetToAvatar(preset), 4f);
             apply.style.flexShrink = 0;
 
@@ -92,16 +92,14 @@ private VisualElement BuildPresetHeader(PresetConfiguration preset)
             var status = new Label(!preset.NeedsApply ? "Applied" : "Not applied");
             status.style.flexShrink = 0;
             status.style.marginLeft = 6;
-            status.style.display = DisplayStyle.None; // only the dot is shown; its tooltip has the text
+            status.style.display = DisplayStyle.None; // only the dot is shown; orange = not applied
 
             header.Add(MakeRowEnd(
                 apply,
                 status,
-                MakeDotSlot(MakeStatusDot(!preset.NeedsApply ? ToggleTweakStyle.Green : ToggleTweakStyle.Orange,
-                    !preset.NeedsApply ? "Applied" : "Not applied")),
+                MakeDotSlot(MakeStatusDot(!preset.NeedsApply ? ToggleTweakStyle.Green : ToggleTweakStyle.Orange)),
                 MakePresetIconField(preset),
                 MakeRemoveButton(
-                    "Remove from the avatar and the list. Files stay. Asks first.",
                     () => DeletePreset(preset))));
             return header;
         }
@@ -112,7 +110,6 @@ private VisualElement BuildPresetHeader(PresetConfiguration preset)
             SizeFlexible(nameField);
             RelaxMinWidth(nameField);
             nameField.style.minWidth = HeaderNameMinWidth;
-            nameField.tooltip = "Name of the menu button.";
             nameField.RegisterValueChangedCallback(evt =>
             {
                 Undo.RecordObject(projectData, "Toggle Tweak: Rename Preset");
@@ -214,7 +211,7 @@ private VisualElement BuildPresetHeader(PresetConfiguration preset)
         {
             // The button opens the toggle picker under it; the picked toggle becomes a new row with its default value.
             Button addRow = null;
-            addRow = MakeSmallButton("+ Row", "Add a row: a toggle, radial or Choice card and its value.", () =>
+            addRow = MakeSmallButton("+ Row", null, () =>
             {
                 // A preset cannot set a puppet, so puppet cards are not offered.
                 List<string> allIds = projectData.toggles.Where(x => x != null && x.kind != ToggleKind.Puppet).Select(x => x.Id).ToList();
@@ -373,7 +370,7 @@ private VisualElement BuildPresetHeader(PresetConfiguration preset)
 
             // Sets only this row to the default value of its toggle, radial or Choice card.
             ToggleConfiguration defaultTarget = target;
-            var defaultButton = MakeSmallButton("Default", "Set this row to the default value of its toggle, radial or Choice card.", () =>
+            var defaultButton = MakeSmallButton("Default", null, () =>
             {
                 Undo.RecordObject(projectData, "Toggle Tweak: Row Default");
                 SetRowToDefault(row, defaultTarget);
@@ -387,7 +384,7 @@ private VisualElement BuildPresetHeader(PresetConfiguration preset)
             line.Add(MakeSmallLabel("=", 6f));
             line.Add(MakePresetValueField(preset, row, target));
 
-            line.Add(MakeSmallRemoveButton("Remove this row.", () =>
+            line.Add(MakeSmallRemoveButton(() =>
             {
                 Undo.RecordObject(projectData, "Toggle Tweak: Remove Preset Row");
                 preset.rows.Remove(row);

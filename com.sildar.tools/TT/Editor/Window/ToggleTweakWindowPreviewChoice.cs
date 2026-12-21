@@ -38,7 +38,6 @@ namespace Sildar.ToggleTweak.Editor
             popup.style.minWidth = 100f;
             popup.style.flexShrink = 1;
             popup.style.marginLeft = 8;
-            popup.tooltip = "The option to show on the avatar.";
             popup.RegisterValueChangedCallback(evt =>
             {
                 int index = labels.IndexOf(evt.newValue);
@@ -150,7 +149,7 @@ namespace Sildar.ToggleTweak.Editor
                 var name = new Label("- " + PresetToggleName(captured));
                 name.style.flexShrink = 1;
                 row.Add(name);
-                row.Add(ToggleTweakUi.WithLucide(MakeSmallButton("Show", "Go to this toggle in the list.", () => RevealInToggles(captured, null), 6f), "eye", "Show"));
+                row.Add(ToggleTweakUi.WithLucide(MakeSmallButton("Show", null, () => RevealInToggles(captured, null), 6f), "eye", "Show"));
                 box.Add(row);
             }
             if (targets.Count > PresetNotAppliedShown)

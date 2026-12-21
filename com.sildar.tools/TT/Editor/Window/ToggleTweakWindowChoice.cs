@@ -226,7 +226,7 @@ private VisualElement BuildChoiceDefaultPopup(ToggleConfiguration toggle)
                     LetIconFieldShrink(optionIcon);
                     chip.Add(optionIcon);
 
-                    chip.Add(MakeSmallRemoveButton("Remove option " + option.value + ".", () => RemoveChoiceOption(toggle, captured), 2f, 2f));
+                    chip.Add(MakeSmallRemoveButton(() => RemoveChoiceOption(toggle, captured), 2f, 2f));
                 }
                 else
                 {
@@ -382,7 +382,7 @@ private VisualElement BuildChoiceDefaultPopup(ToggleConfiguration toggle)
             if (toggle.defaultChoice == option.value)
                 toggle.defaultChoice = 0;
             toggle.applied = false;
-            // A preset that sets the removed value needs Apply again, so Apply All shows "option does not exist" (audit MENU-2).
+            // A preset that sets the removed value needs Apply again, so Apply all shows "option does not exist" (audit MENU-2).
             if (projectData.presets != null)
                 foreach (PresetConfiguration preset in projectData.presets)
                     if (preset != null && preset.rows != null &&

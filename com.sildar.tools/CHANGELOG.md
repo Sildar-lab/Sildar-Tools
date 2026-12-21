@@ -4,6 +4,19 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.1.5 (2026-12-21)
+
+- All tools: far fewer tooltips. Status dots, red remove buttons, tabs, magnifiers, refresh, close, drag handles and buttons whose word already says it no longer show one. A tooltip now means there is something to know: why a control is greyed, what a badge letter means, what costs sync bits. Why a row is orange is now on the row's name. No saved-data change.
+- All tools: red now only means "removes something". Component Tweak's Make N colliders and Texture Extractor's Merge all are green, and Clear missing is a normal button.
+- Component Tweak: the Organize line shows "to move", "blocked" and "done" in the colours of the row dots.
+- Texture Extractor: a shared texture says "(shared)" in its row.
+- All tools: button names use one style, only the first word has a capital ("Apply all", "Use selection", "Copy selected textures"). A switch that is on (Copy or Move, Body colliders or Balance, Merge controller or Limit shapes) is blue everywhere, so green only means Apply or OK.
+- Component Tweak: without an avatar, the second Change... button under the message is gone; the one in the bar above does the same.
+- Toggle Tweak: the "no configuration errors found" box is gone; the box only shows when there is something to fix.
+- Toggle Tweak: the Rules text says "Press Preview." (it named a button that does not exist); the Settings button "Move to ..." is no longer as wide as the window.
+- Texture Extractor: a fast brush stroke in Select vertices (on the UV picture and in the Scene view) now paints a solid line instead of separate dots.
+- No saved-data change.
+
 ## 0.1.4 (2026-12-21)
 
 - Changelog cleanup: removed developer-only test notes from older entries and an internal plan reference from a code comment. No tool behaviour change.

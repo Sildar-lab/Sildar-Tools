@@ -8,7 +8,7 @@ using VRC.SDK3.Avatars.Components;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // Avatar and Avatar Data asset of the window: Detect Avatar (DetectAvatar), SetAvatar, SetProject, CreateDataAsset,
+    // Avatar and Avatar Data asset of the window: Detect avatar (DetectAvatar), SetAvatar, SetProject, CreateDataAsset,
     // the avatar folder under Assets/Sildar/TT (MoveProjectFolder) and the menu field of a group (BuildGroupMenuField).
     public partial class ToggleTweakWindow : EditorWindow
     {
@@ -146,7 +146,7 @@ namespace Sildar.ToggleTweak.Editor
             SetProject(ToggleAssetManager.CreateProjectDataInFolder(projectFolder, avatarRoot));
         }
 
-        // The folder "<parent>/<avatar name>" of a project (Create New Data Asset and Move Project Folder use the same rule).
+        // The folder "<parent>/<avatar name>" of a project (Create new data asset and Move Project Folder use the same rule).
         // When it is already used, a dialog offers a numbered name. Returns the folder, or null when cancelled.
         // anyExisting: also an existing folder without a project counts as used (a folder cannot be merged by a move).
         private static string ResolveAvatarProjectFolder(string parent, string folderName, bool anyExisting)
@@ -178,8 +178,8 @@ namespace Sildar.ToggleTweak.Editor
 
             var field = new ObjectField { objectType = typeof(VRC.SDK3.Avatars.ScriptableObjects.VRCExpressionsMenu), allowSceneObjects = false, value = group.subMenu };
             field.tooltip = group.subMenu == null
-                ? "Empty: a new menu file is made on the first Apply. Drag a menu here to use an existing menu (for example a pre-made color menu)."
-                : "The menu file of this menu. Drag another menu here to use it instead. Its own controls are kept; Toggle Tweak adds its controls on Apply.";
+                ? "Empty: Apply makes a new menu file. Drag one here to use it instead."
+                : "Its own controls are kept; Apply adds the Toggle Tweak ones.";
             field.style.width = StyleKeyword.Auto;
             ToggleTweakUi.Flex(field, 1, 1);
             field.style.flexBasis = 0;

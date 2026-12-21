@@ -115,7 +115,7 @@ namespace Sildar.ToggleTweak.Editor
         private VisualElement BuildFxLimitPanel()
         {
             VisualElement box = ToggleTweakUi.MakeSettingsSection("Limit shapes",
-                "Cap blend shapes: FX clips over a max get a scaled-down TT_ copy.");
+                null);
 
             List<string> meshes = ShapeLimit.Meshes(fxController, projectData);
             if (meshes.Count == 0)
@@ -137,7 +137,6 @@ namespace Sildar.ToggleTweak.Editor
             InsertFoldAllButtons(meshLine, 0, () => FoldFxLimitGroups(groupNames, true), () => FoldFxLimitGroups(groupNames, false));
             meshLine.Add(ToggleTweakUi.MakeLabel("Mesh"));
             var dropdown = new DropdownField(meshes.Select(m => string.IsNullOrEmpty(m) ? "(avatar root)" : m).ToList(), meshes.IndexOf(mesh));
-            dropdown.tooltip = "The mesh whose blend shapes are listed. One mesh per Apply.";
             ToggleTweakUi.Flex(dropdown, 1, 1);
             dropdown.RegisterValueChangedCallback(evt =>
             {
@@ -147,7 +146,6 @@ namespace Sildar.ToggleTweak.Editor
             });
             meshLine.Add(dropdown);
             var search = new UnityEditor.UIElements.ToolbarSearchField { value = fxLimitSearch };
-            search.tooltip = "Show only the shapes whose name has this text (case ignored). Groups with a match open.";
             search.style.width = 160;
             search.style.flexShrink = 0;
             search.style.marginLeft = 4;
@@ -259,7 +257,6 @@ namespace Sildar.ToggleTweak.Editor
                 lines.Add(line);
                 body.Add(line);
             }
-            head.Box.tooltip = "Tick or untick every " + group + " shape (while searching: the matching ones).";
             ToggleTweakUi.OnGroupBox(head.Box, on =>
             {
                 for (int i = 0; i < uses.Count; i++)
@@ -331,7 +328,6 @@ namespace Sildar.ToggleTweak.Editor
             line.style.flexShrink = 0;
             Toggle tick = row.Box;
             tick.SetValueWithoutNotify(fxLimitTicked.Contains(shape));
-            tick.tooltip = "Cap " + shape + " in every FX clip that drives it.";
             tick.RegisterValueChangedCallback(evt =>
             {
                 if (evt.newValue) fxLimitTicked.Add(shape); else fxLimitTicked.Remove(shape);
@@ -368,7 +364,6 @@ namespace Sildar.ToggleTweak.Editor
             float max;
             var slider = new Slider(0f, 100f) { showInputField = true };
             slider.SetValueWithoutNotify(fxLimitMax.TryGetValue(shape, out max) ? max : FxLimitDefaultMax);
-            slider.tooltip = "The highest value this shape may reach (percent).";
             slider.style.width = 140;
             slider.style.flexShrink = 0;
             slider.RegisterValueChangedCallback(evt =>
@@ -393,7 +388,7 @@ namespace Sildar.ToggleTweak.Editor
             buttons.style.marginTop = 3;
             buttons.style.justifyContent = Justify.FlexEnd;
             buttons.Add(ToggleTweakUi.MakeSmallButton("Undo limits", "Point the FX back at the original clips (asks first).", ConfirmFxLimitUndo, 0f));
-            buttons.Add(ToggleTweakUi.MakeSmallButton("Cancel", "Close the panel; unapplied changes are dropped.", () =>
+            buttons.Add(ToggleTweakUi.MakeSmallButton("Cancel", null, () =>
             {
                 fxLimitOpen = false;
                 ResetFxLimit();

@@ -353,7 +353,7 @@ namespace Sildar.ToggleTweak.Editor
         private static System.Collections.Generic.HashSet<string> batchFolders;
         private static int assetBatchDepth;
 
-        // Apply All / Apply Menu: the files are written as before, but Unity imports them once at EndAssetBatch instead of
+        // Apply all / Apply menu: the files are written as before, but Unity imports them once at EndAssetBatch instead of
         // after each new file. Every Begin must have its End in a finally (while a batch runs, Unity imports nothing).
         internal static void BeginAssetBatch()
         {

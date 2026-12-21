@@ -89,14 +89,14 @@ namespace Sildar.ComponentTweak.Editor
         }
 
         // The tooltip of the Make / Update N / Up to date button: one text per state; the greyed ones say why.
-        internal static string MakeButtonTip(int toChange, int checkedParts, bool listsOnly, bool playing)
+        internal static string MakeButtonTip(int toChange, int checkedParts, bool listsOnly, bool playing, bool replaces = false)
         {
             if (playing)
                 return "Not in Play mode. Leave Play mode first.";
             if (toChange > 0)
                 return listsOnly
-                    ? "Change the PhysBone lists to use the colliders that are already there. Ctrl+Z undoes it."
-                    : "Make the new colliders and use them instead of the checked old ones. Ctrl+Z undoes it.";
+                    ? "Uses the colliders that are already there: only PhysBone lists change."
+                    : replaces ? "Replaces the checked old colliders." : "";
             return checkedParts > 0 ? "Up to date: every checked part already has the collider Make would give it."
                 : "Nothing to make: check a part first.";
         }
@@ -119,8 +119,7 @@ namespace Sildar.ComponentTweak.Editor
                 BodyColliderPlanner.RegionCount(bodyPlan, replaced, rows[rg], rg, out on, out total);
                 bool any = rows[rg].Count > 0;
                 string tip = !any ? (rg == "Floor" ? FloorCellBlocked : "No PhysBone reaches a checked " + low + " part.")
-                    : total == 0 ? "Only add-ons use the " + low + " parts (their lists are never changed). Click: show them."
-                    : on + " of " + total + " PhysBones get the new " + low + " colliders. Click: show them below.";
+                    : total == 0 ? "Only add-ons use the " + low + " parts (their lists are never changed)." : null;
                 Button b = ToggleTweakUi.MakeSmallButton(rg + " " + on + "/" + total, tip, () =>
                 {
                     bodyChainRegion = region;
@@ -128,7 +127,7 @@ namespace Sildar.ComponentTweak.Editor
                 }, marginLeft: rg == BodyColliderPlanner.ChainRegions[0] ? 0f : 2f);
                 b.SetEnabled(any);
                 if (rg == active)
-                    ToggleTweakStyle.StyleColorBold(b, ToggleTweakStyle.AdvancedButtonOpenBg, Color.white);
+                    ToggleTweakStyle.StyleColorBold(b, ToggleTweakStyle.SwitchOn, Color.white);
                 row.Add(b);
             }
             return row;
@@ -175,8 +174,7 @@ namespace Sildar.ComponentTweak.Editor
             int on, total;
             BodyColliderPlanner.RegionCount(bodyPlan, replaced, chains, region, out on, out total);
             Toggle box = ToggleTweakUi.MakePickBox(false);
-            box.tooltip = total > 0 ? "Check or uncheck " + region.ToLowerInvariant() + " for every " + group + " PhysBone that can use it."
-                : "Nothing to check: add-on lists are never changed.";
+            box.tooltip = total > 0 ? "" : "Nothing to check: add-on lists are never changed.";
             ToggleTweakUi.SetGroupBox(box, on, total);
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 box.SetEnabled(false);
@@ -221,23 +219,19 @@ namespace Sildar.ComponentTweak.Editor
             bool on = edit ? BodyColliderPlanner.IsOn(bodyPlan, replaced, p, region) : AddonUsesRegion(p, region);
             bool can = edit && BodyColliderPlanner.CanSet(bodyPlan, replaced, p, region);
             Label name = ToggleTweakUi.MakeLabel(p.DisplayName, edit ? (Color?)null : ToggleTweakStyle.Grey);
-            ToggleTweakUi.PickRow pick = MakeNamedPickRow(BodyRowLevel + 1, on, ToggleTweakUi.MakeStatusDot(edit ? ToggleTweakStyle.Green : ToggleTweakStyle.Grey,
-                edit ? "Its list can change." : "Add-on (" + (p.addonLabel ?? "add-on") + "): its list is never changed."), name, "bone");
+            ToggleTweakUi.PickRow pick = MakeNamedPickRow(BodyRowLevel + 1, on, ToggleTweakUi.MakeStatusDot(edit ? ToggleTweakStyle.Green : ToggleTweakStyle.Grey), name, "bone");
             VisualElement line = pick.Root;
             line.style.marginLeft = BodyListLeft;
             name.style.flexGrow = 1;
             name.style.flexShrink = 1;
             name.style.minWidth = 0;
             name.style.overflow = Overflow.Hidden;
-            name.tooltip = p.objectPath + " (click to select)";
+            name.tooltip = p.objectPath;
             VRCPhysBoneBase pb = p.component;
             name.RegisterCallback<ClickEvent>(evt => ShowObject(pb));
             Toggle box = pick.Box;
             box.tooltip = !edit ? "Add-on: its list is never changed."
-                : !can ? (floor ? FloorCellBlocked : "No checked " + low + " part in reach.")
-                : floor ? (on ? "Gets the floor collider. Uncheck: not added." : "Check: gets the floor collider (a plane at the avatar's feet).")
-                : on ? "Gets the new " + low + " colliders. Uncheck: none, and its replaced old ones leave its list."
-                : "Check: gets the checked " + low + " parts it can reach (its own side).";
+                : can ? "" : floor ? FloorCellBlocked : "No checked " + low + " part in reach.";
             box.SetEnabled(can && !EditorApplication.isPlayingOrWillChangePlaymode);
             box.RegisterValueChangedCallback(evt =>
             {
