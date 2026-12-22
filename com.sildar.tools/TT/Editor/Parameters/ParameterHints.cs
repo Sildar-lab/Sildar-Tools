@@ -85,8 +85,9 @@ namespace Sildar.ToggleTweak.Editor
         // The one definition of "unused": names of Toggle Tweak card and Other rows (not waiting for Apply) that no layer of any
         // controller reads or drives, no menu control (own or puppet sub-parameter) names, and no PhysBone / Contact Receiver
         // of the avatar uses (synced or not). DBT, preset, VRChat built-in and build-time rows are never listed, nor gesture /
-        // face tracking names and TT_Weight while a DBT layer exists (CleanScanner.IsProtectedName). OSC and VRCFury may still
-        // use a listed name: the dialogs say so. Clean's "unused Expression Parameters" list uses this too.
+        // face tracking names and TT_Weight while a DBT layer exists (CleanScanner.IsProtectedName), nor a name that a VRCFury
+        // Full Controller's controller reads. VRCFaceBlendH / V are listed only with an own FX controller: VRChat's default
+        // FX reads them. OSC and VRCFury may still use a listed name: the dialogs say so. Clean's list uses this too.
         public static HashSet<string> UnusedNames(IEnumerable<ParameterRow> rows, IEnumerable<AnimatorController> controllers,
             VRCExpressionsMenu menu, GameObject avatar = null)
         {
@@ -95,7 +96,10 @@ namespace Sildar.ToggleTweak.Editor
             if (controllers != null)
                 foreach (AnimatorController controller in controllers.Where(c => c != null))
                     used.UnionWith(CleanScanner.CollectReferencedParameters(controller));
+            foreach (AnimatorController controller in ExternalToggles.FullControllerAnimators(avatar))
+                used.UnionWith(CleanScanner.CollectReferencedParameters(controller));
             used.UnionWith(ComponentParameterNames(avatar));
+            bool defaultFx = AvatarDescriptorUtility.GetFxController(avatar, true) == null;
             bool dbtLayerExists = controllers != null && controllers.Any(c => c != null &&
                 c.layers.Any(l => l.name == GameObjectToggleBuilder.DbtLayerName));
             Dictionary<string, ToggleTweakWindow.ParameterMenuPlace> places = ToggleTweakWindow.ParameterMenuPlaces(menu);
@@ -105,7 +109,7 @@ namespace Sildar.ToggleTweak.Editor
                     continue;
                 if (row.owner != ParameterOwner.TtCard && row.owner != ParameterOwner.Other)
                     continue;
-                if (CleanScanner.IsProtectedName(row.name, dbtLayerExists))
+                if (CleanScanner.IsProtectedName(row.name, dbtLayerExists) || (defaultFx && MenuParameterCheck.IsUnusedDefault(row.name)))
                     continue;
                 if (!used.Contains(row.name) && !places.ContainsKey(row.name))
                     result.Add(row.name);
@@ -175,14 +179,15 @@ namespace Sildar.ToggleTweak.Editor
 
         // Parameters a playable layer controller declares and uses but the Expression Parameters lack, by name. Skipped:
         // VRChat built-ins, parameters the TT DBT layer reads (its Float drivers), names of Toggle Tweak cards and presets
-        // (a card waiting for Apply gets its parameter then), and VRCFury / MA build-time names. Triggers have no type here.
+        // (a card waiting for Apply gets its parameter then), VRCFury / MA build-time names, and names that a PhysBone or
+        // Contact Receiver of the avatar sets (each player computes those, so they need no sync bits). Triggers have no type here.
         public static List<AnimatorOnlyParameter> FindAnimatorOnly(IEnumerable<AnimatorController> controllers, VRCExpressionParameters asset,
-            ToggleTweakProjectData project, ISet<string> buildTimeNames)
+            ToggleTweakProjectData project, ISet<string> buildTimeNames, GameObject avatar = null)
         {
             var found = new Dictionary<string, AnimatorOnlyParameter>();
             if (controllers == null || asset == null)
                 return new List<AnimatorOnlyParameter>();
-            var skip = new HashSet<string>();
+            HashSet<string> skip = ComponentParameterNames(avatar);
             if (project != null)
             {
                 if (project.toggles != null)

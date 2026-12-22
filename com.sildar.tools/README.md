@@ -6,7 +6,6 @@ Editor tools for VRChat avatars, in one package: Toggle Tweak, Component Tweak a
 - Open them from Tools > Sildar.
 - Files the tools make go to `Assets/Sildar/TT/`, `Assets/Sildar/CT/` and the folders you pick, never into this package.
 - Folders: `TT` Toggle Tweak, `CT` Component Tweak, `TE` Texture Extractor, `Core` shared UI and helpers.
-- Tests: add `com.sildar.tools` to `testables` in the project manifest, then run the EditMode tests.
 
 ## Toggle Tweak
 Toggles, Choice and Float cards, presets and menus, built into animations, parameters and the Expressions Menu.

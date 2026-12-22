@@ -41,7 +41,7 @@ The three tools are one package. You install it once and get all three.
 ## <img src="images/icons/circle-check.svg" width="22" height="22" alt=""> What you need
 
 - A Unity **2022.3** project for VRChat avatars.
-- The **VRChat Avatars SDK 3.10 or newer** in that project. **Texture Extractor** works without the SDK, but the other two need it.
+- The **VRChat Avatars SDK 3.10 or newer** in that project. All three tools need it.
 - **Git for Windows**, from [git-scm.com](https://git-scm.com). Unity uses Git to download the package. After you install Git, close and open Unity Hub and Unity again.
 
 <a id="install"></a>
@@ -55,10 +55,10 @@ The three tools are one package. You install it once and get all three.
 1. Open your avatar project in Unity.
 2. Open **Window > Package Manager**.
 3. Click **+** at the top left and pick **Add package from git URL...**
-4. Paste this line and click **Add**. It always installs the **latest update**:
+4. Paste this line and click **Add**. It installs the newest version, and your project stays on that version until you [update](#update):
 
    ```
-   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.5
+   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.6
    ```
 
 5. Wait until Unity has downloaded the package. It shows as **Sildar Tools** in the Package Manager list.
@@ -74,10 +74,10 @@ The three tools are one package. You install it once and get all three.
 
 1. Close Unity, or leave it open.
 2. Open the file `Packages/manifest.json` of your project in a text editor.
-3. Add this line right after `"dependencies": {`. It ends with a comma, so it goes before the lines that are already there. Like the line above, it always installs the **latest update**.
+3. Add this line right after `"dependencies": {`. It ends with a comma, so it goes before the lines that are already there. Like the line above, it installs the newest version.
 
    ```
-   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.5",
+   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.6",
    ```
 
 4. Save the file and go back to Unity. Unity downloads the package.

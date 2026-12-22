@@ -44,6 +44,7 @@ namespace Sildar.ToggleTweak.Editor
                 names.Add(pair.Key);
             foreach (string n in MaBuildParts.ParameterNames(avatar))
                 names.Add(n);
+            names.UnionWith(ExternalToggles.FullControllerParameterNames(avatar));
             return names;
         }
 
@@ -63,11 +64,12 @@ namespace Sildar.ToggleTweak.Editor
             return project.presets.FirstOrDefault(p => p != null && p.parameterName == name);
         }
 
-        // Order: VRChat built-in, card (DBT card or own layer), preset, build-time name, Other.
+        // Order: VRChat built-in, card (DBT card or own layer), preset, build-time name, Other. The two face names of the
+        // default FX are not owned by VRChat (IsUnusedDefault): they get their real owner, so an unused one can be removed.
         public static ParameterOwner OwnerOf(ToggleTweakProjectData project, string name, ISet<string> buildTimeNames,
                                              UnityEditor.Animations.AnimatorController fx = null)
         {
-            if (MenuParameterCheck.IsBuiltIn(name))
+            if (MenuParameterCheck.IsBuiltIn(name) && !MenuParameterCheck.IsUnusedDefault(name))
                 return ParameterOwner.BuiltIn;
             ToggleConfiguration card = CardOf(project, name);
             if (card != null)

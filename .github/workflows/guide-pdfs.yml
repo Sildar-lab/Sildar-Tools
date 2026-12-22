@@ -1,4 +1,5 @@
-# Builds one PDF per guide page (docs/*.md) and puts them on the GitHub Release of the tag.
+# Builds one PDF per guide page (docs/*.md) and puts them on the GitHub Release of the tag, with the CHANGELOG entry
+# of that version as its text.
 # Runs when a tag like st-1.0.0 is pushed. You can also run it by hand from the Actions tab:
 # then the PDFs are only kept as a download of that run.
 name: Guide PDFs
@@ -39,5 +40,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "See com.sildar.tools/CHANGELOG.md for what changed."
+          python3 .github/pdf/release_notes.py "$TAG" "$GITHUB_REPOSITORY" > build/notes.md
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes-file build/notes.md
           gh release upload "$TAG" build/pdf/*.pdf --clobber

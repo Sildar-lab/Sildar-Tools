@@ -4,6 +4,13 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.1.6 (2026-12-22)
+
+- Toggle Tweak: toggles and menus that older VRCFury prefabs save in the old format (GoGo Loco and others) now show in the Tree Menu's "Added at build" list and in the overlap warnings. Read only; Import does not take them. No saved-data change.
+- Toggle Tweak: the Check tab (FX layers) lists parameters that animations wait for but nothing on the avatar sets (a missing contact, a removed menu button), with how many states of which layer may never run. At most 6 lines, information only: an OSC app can still set them. No line when a VRCFury or Modular Avatar part cannot be read. No saved-data change.
+- Toggle Tweak: `VRCFaceBlendH` and `VRCFaceBlendV` (16 sync bits together) can be unsynced or removed when nothing uses them and the avatar has its own FX controller; before, they were locked as built-in. A parameter that a VRCFury Full Controller brings in its parameter file, writes or reads is never offered for removal. "Animator only" no longer lists parameters that a PhysBone or contact sets. No saved-data change.
+- Toggle Tweak: VRChat's face tracking parameters `UserFaceTracking` and `UserEyeTracking` count as built-in. Merge controller no longer renames them (a renamed copy never turned on), and "Animator only" no longer offers to add them for sync bits. No saved-data change.
+
 ## 0.1.5 (2026-12-21)
 
 - All tools: far fewer tooltips. Status dots, red remove buttons, tabs, magnifiers, refresh, close, drag handles and buttons whose word already says it no longer show one. A tooltip now means there is something to know: why a control is greyed, what a badge letter means, what costs sync bits. Why a row is orange is now on the row's name. No saved-data change.

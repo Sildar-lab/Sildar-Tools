@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
+using VRC.SDK3.Avatars.ScriptableObjects;
+using VRC.SDKBase;
 using static Sildar.ToggleTweak.Editor.ExternalProps;
 
 namespace Sildar.ToggleTweak.Editor
@@ -42,8 +45,9 @@ namespace Sildar.ToggleTweak.Editor
         public string text;
     }
 
-    // Finds the toggles that VRCFury and Modular Avatar add at build time, and where they overlap with Toggle Tweak.
-    // Read only: the components are read by type name through SerializedObject, so there is no dependency on either tool.
+    // Finds the toggles that VRCFury and Modular Avatar add at build time, where they overlap with Toggle Tweak, and the
+    // controllers and parameter names a VRCFury Full Controller brings. Read only: the components are read by type name
+    // through SerializedObject, so there is no dependency on either tool.
     internal static class ExternalToggles
     {
 
@@ -123,62 +127,208 @@ namespace Sildar.ToggleTweak.Editor
 
         // A VRCFury Full Controller (a prop, ...) merges its own FX and menu at build. One read-only entry per menu:
         // menuPath = the prefix it is added under (or the menu name), fullMenu = the menu asset. No targets (its FX is its own).
-        private static void ReadFullControllerMenus(MonoBehaviour mb, SerializedProperty content, List<ExternalToggle> result)
+        private static void ReadFullControllerMenus(MonoBehaviour mb, SerializedProperty full, List<ExternalToggle> result)
         {
-            SerializedProperty menus = content.FindPropertyRelative("menus");
-            if (menus == null || !menus.isArray)
-                return;
-            for (int i = 0; i < menus.arraySize; i++)
+            SerializedProperty menus = full.FindPropertyRelative("menus");
+            for (int i = 0; menus != null && menus.isArray && i < menus.arraySize; i++)
             {
                 SerializedProperty entry = menus.GetArrayElementAtIndex(i);
-                SerializedProperty objRef = entry.FindPropertyRelative("menu.objRef");
-                var menu = objRef != null && objRef.propertyType == SerializedPropertyType.ObjectReference
-                    ? objRef.objectReferenceValue as VRC.SDK3.Avatars.ScriptableObjects.VRCExpressionsMenu : null;
-                if (menu == null)
-                    continue;
-                string prefix = Str(entry, "prefix").Trim('/');
-                result.Add(new ExternalToggle
-                {
-                    source = "VRCFury",
-                    component = mb,
-                    menuPath = prefix.Length > 0 ? prefix : menu.name,
-                    fullMenu = menu
-                });
+                AddFullControllerMenu(mb, entry.FindPropertyRelative("menu"), Str(entry, "prefix"), result);
             }
+            // The oldest format: one menu, its place in "submenu".
+            AddFullControllerMenu(mb, full.FindPropertyRelative("menu"), Str(full, "submenu"), result);
+        }
+
+        private static void AddFullControllerMenu(MonoBehaviour mb, SerializedProperty entry, string prefix, List<ExternalToggle> result)
+        {
+            var menu = entry != null ? FuryAsset(entry) as VRCExpressionsMenu : null;
+            if (menu == null)
+                return;
+            prefix = prefix.Trim('/');
+            result.Add(new ExternalToggle
+            {
+                source = "VRCFury",
+                component = mb,
+                menuPath = prefix.Length > 0 ? prefix : menu.name,
+                fullMenu = menu
+            });
+        }
+
+        // The controllers that the Full Controllers on the avatar merge at build (any playable layer). Read only.
+        public static List<AnimatorController> FullControllerAnimators(GameObject avatar)
+        {
+            var result = new List<AnimatorController>();
+            foreach (MonoBehaviour mb in avatar != null ? avatar.GetComponentsInChildren<MonoBehaviour>(true) : new MonoBehaviour[0])
+            {
+                if (mb == null || mb.GetType().FullName != VrcFuryType)
+                    continue;
+                foreach (UnityEngine.Object o in FullControllerAssets(mb, "controllers", "controller"))
+                {
+                    var over = o as AnimatorOverrideController;
+                    var controller = (over != null ? over.runtimeAnimatorController : o) as AnimatorController;
+                    if (controller != null && !result.Contains(controller))
+                        result.Add(controller);
+                }
+            }
+            return result;
+        }
+
+        // The parameter names a VRCFury Full Controller brings or writes: those in its parameter files and those in the
+        // Parameter Drivers of its controllers (with the source of a Copy). Read only.
+        public static HashSet<string> FullControllerParameterNames(GameObject avatar)
+        {
+            var names = new HashSet<string>();
+            if (avatar == null)
+                return names;
+            foreach (MonoBehaviour mb in avatar.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb == null || mb.GetType().FullName != VrcFuryType)
+                    continue;
+                foreach (var file in FullControllerAssets(mb, "prms", "parameters").OfType<VRCExpressionParameters>())
+                    foreach (VRCExpressionParameters.Parameter p in file.parameters ?? new VRCExpressionParameters.Parameter[0])
+                        if (p != null && !string.IsNullOrEmpty(p.name))
+                            names.Add(p.name);
+            }
+            foreach (AnimatorController controller in FullControllerAnimators(avatar))
+                foreach (var driver in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(controller)).OfType<VRC_AvatarParameterDriver>())
+                    foreach (VRC_AvatarParameterDriver.Parameter p in driver.parameters)
+                    {
+                        if (!string.IsNullOrEmpty(p.name))
+                            names.Add(p.name);
+                        if (p.type == VRC_AvatarParameterDriver.ChangeType.Copy && !string.IsNullOrEmpty(p.source))
+                            names.Add(p.source);
+                    }
+            return names;
+        }
+
+        // A VRCFury component whose content can not be told (another version), or a Full Controller entry that names an asset
+        // which is not there: what it adds at build is unknown.
+        public static bool HasUnreadableFury(GameObject avatar)
+        {
+            foreach (MonoBehaviour mb in avatar != null ? avatar.GetComponentsInChildren<MonoBehaviour>(true) : new MonoBehaviour[0])
+            {
+                if (mb == null || mb.GetType().FullName != VrcFuryType)
+                    continue;
+                using (var so = new SerializedObject(mb))
+                {
+                    List<SerializedProperty> features = Features(so);
+                    if (features.Count == 0 || features.Any(f => string.IsNullOrEmpty(f.managedReferenceFullTypename)))
+                        return true;
+                    foreach (SerializedProperty full in features.Where(IsFullController))
+                        foreach (string[] pair in new[] { new[] { "controllers", "controller" }, new[] { "prms", "parameters" }, new[] { "menus", "menu" } })
+                        {
+                            foreach (SerializedProperty entry in Entries(full, pair[0], pair[1]))
+                                if (Str(entry, "id").Length > 0 && FuryAsset(entry) == null)
+                                    return true;
+                        }
+                }
+            }
+            return false;
+        }
+
+        // The features of a VRCFury component: the one in "content", or those in the "config.features" list of the old format.
+        private static List<SerializedProperty> Features(SerializedObject so)
+        {
+            var result = new List<SerializedProperty>();
+            SerializedProperty content = so.FindProperty("content");
+            if (content != null && content.propertyType == SerializedPropertyType.ManagedReference &&
+                !string.IsNullOrEmpty(content.managedReferenceFullTypename))
+            {
+                result.Add(content);
+                return result;
+            }
+            SerializedProperty old = so.FindProperty("config.features");
+            for (int i = 0; old != null && old.isArray && i < old.arraySize; i++)
+                if (old.GetArrayElementAtIndex(i).propertyType == SerializedPropertyType.ManagedReference)
+                    result.Add(old.GetArrayElementAtIndex(i));
+            return result;
+        }
+
+        private static bool IsFullController(SerializedProperty feature)
+        {
+            return (feature.managedReferenceFullTypename ?? "").EndsWith(".FullController", StringComparison.Ordinal);
+        }
+
+        // The asset entries of a Full Controller: those in its list, and the single field of the oldest format.
+        private static IEnumerable<SerializedProperty> Entries(SerializedProperty full, string listName, string reference)
+        {
+            SerializedProperty list = full.FindPropertyRelative(listName);
+            for (int i = 0; list != null && list.isArray && i < list.arraySize; i++)
+            {
+                SerializedProperty entry = list.GetArrayElementAtIndex(i).FindPropertyRelative(reference);
+                if (entry != null)
+                    yield return entry;
+            }
+            SerializedProperty single = full.FindPropertyRelative(reference);
+            if (single != null)
+                yield return single;
+        }
+
+        // The asset of one entry: its object, else the one its id names ("guid|path"), as VRCFury reads it.
+        private static UnityEngine.Object FuryAsset(SerializedProperty entry)
+        {
+            UnityEngine.Object asset = Obj(entry, "objRef");
+            string id = Str(entry, "id");
+            if (asset != null || id.Length == 0)
+                return asset;
+            int bar = id.IndexOf('|');
+            string path = AssetDatabase.GUIDToAssetPath((bar < 0 ? id : id.Substring(0, bar)).Split(':')[0]);
+            if (string.IsNullOrEmpty(path) && bar >= 0)
+                path = id.Substring(bar + 1);
+            return string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadMainAssetAtPath(path);
+        }
+
+        // The assets the Full Controllers of a component list under one of their lists; empty for any other VRCFury component.
+        private static List<UnityEngine.Object> FullControllerAssets(MonoBehaviour mb, string listName, string reference)
+        {
+            var assets = new List<UnityEngine.Object>();
+            using (var so = new SerializedObject(mb))
+            {
+                foreach (SerializedProperty full in Features(so).Where(IsFullController))
+                    foreach (SerializedProperty entry in Entries(full, listName, reference))
+                    {
+                        UnityEngine.Object asset = FuryAsset(entry);
+                        if (asset != null)
+                            assets.Add(asset);
+                    }
+            }
+            return assets;
         }
 
         private static void ReadVrcFury(MonoBehaviour mb, GameObject avatar, List<ExternalToggle> result)
         {
             using (var so = new SerializedObject(mb))
             {
-                SerializedProperty content = so.FindProperty("content");
-                if (content == null || content.propertyType != SerializedPropertyType.ManagedReference)
-                    return;
-                if ((content.managedReferenceFullTypename ?? "").EndsWith(".FullController", StringComparison.Ordinal))
+                // One feature in the current format; old prefabs can hold several in one component.
+                foreach (SerializedProperty feature in Features(so))
                 {
-                    ReadFullControllerMenus(mb, content, result);
-                    return;
+                    if (IsFullController(feature))
+                        ReadFullControllerMenus(mb, feature, result);
+                    else if ((feature.managedReferenceFullTypename ?? "").EndsWith(".Toggle", StringComparison.Ordinal))
+                        result.Add(ReadVrcFuryToggle(mb, feature, avatar));
                 }
-                if (!(content.managedReferenceFullTypename ?? "").EndsWith(".Toggle", StringComparison.Ordinal))
-                    return;
-                var t = new ExternalToggle
-                {
-                    source = "VRCFury",
-                    component = mb,
-                    menuPath = Str(content, "name"),
-                    slider = Bool(content, "slider"),
-                    parameter = Bool(content, "useGlobalParam") ? Str(content, "globalParam") : ""
-                };
-                foreach (string stateName in new[] { "state", "localState" })
-                {
-                    SerializedProperty actions = content.FindPropertyRelative(stateName + ".actions");
-                    if (actions == null || !actions.isArray)
-                        continue;
-                    for (int i = 0; i < actions.arraySize; i++)
-                        ReadVrcFuryAction(actions.GetArrayElementAtIndex(i), mb, avatar, t);
-                }
-                result.Add(t);
             }
+        }
+
+        private static ExternalToggle ReadVrcFuryToggle(MonoBehaviour mb, SerializedProperty feature, GameObject avatar)
+        {
+            var t = new ExternalToggle
+            {
+                source = "VRCFury",
+                component = mb,
+                menuPath = Str(feature, "name"),
+                slider = Bool(feature, "slider"),
+                parameter = Bool(feature, "useGlobalParam") ? Str(feature, "globalParam") : ""
+            };
+            foreach (string stateName in new[] { "state", "localState" })
+            {
+                SerializedProperty actions = feature.FindPropertyRelative(stateName + ".actions");
+                if (actions == null || !actions.isArray)
+                    continue;
+                for (int i = 0; i < actions.arraySize; i++)
+                    ReadVrcFuryAction(actions.GetArrayElementAtIndex(i), mb, avatar, t);
+            }
+            return t;
         }
 
         private static void ReadVrcFuryAction(SerializedProperty a, MonoBehaviour owner, GameObject avatar, ExternalToggle t)

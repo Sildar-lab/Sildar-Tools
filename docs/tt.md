@@ -247,8 +247,10 @@ VRChat allows 256 sync bits per avatar. When you go over, the avatar cannot be u
 3. Press **Unsync unused (n)** to stop syncing them, or **Remove unused (n)** to remove them. **Toggle Tweak** never removes its own parameters.
 4. Open the **Check** tab. Under **Sync budget**, **Fit budget** shows cards that could sync with fewer bits.
 
+`VRCFaceBlendH` and `VRCFaceBlendV` are two old face parameters from VRChat's default setup (8 bits each). They are in the list when the avatar has its own FX controller and nothing uses them. Without an own FX controller they stay, because VRChat's default one reads them. A parameter that a VRCFury Full Controller brings or reads is never in the list.
+
 > [!WARNING]
-> OSC apps, VRCFury Full Controllers and other build tools can use a parameter that this check cannot see. Read the dialog before you remove anything. Ctrl+Z brings the parameters back.
+> OSC apps, VRCFury and other build tools can use a parameter that this check cannot see. Read the dialog before you remove anything. Ctrl+Z brings the parameters back.
 
 <a id="fix-flashing-or-vanishing-clothes"></a>
 
@@ -514,7 +516,7 @@ Run this tab before every upload. **Check again** runs it again, and **Copy repo
 - **Validation**: setup problems. Click a line to go there. Many lines have a fix button.
 - **Sync budget**, **PC and Quest**, **All Toggles**, **Combined DBT**: the sync bits in use against the maximum. **Fit budget** offers fewer bits for some cards.
 - **Menus**: a menu has more controls than VRChat allows.
-- **FX layers**: the Write Defaults of the layers, and a warning when they are mixed.
+- **FX layers**: the Write Defaults of the layers, and a warning when they are mixed. It also lists a parameter that animations wait for but nothing on the avatar sets (no menu control, contact, PhysBone, driver or clip), with how many states may never run. It is information only: an OSC app can still set it.
 - **Avatar files**: which files the avatar uses, and whether they are `TT_` copies.
 - **Leftovers**: what the Clean up window would remove.
 - **Recent actions (n)**: what **Toggle Tweak** did in this Unity session. **Show** takes you there.

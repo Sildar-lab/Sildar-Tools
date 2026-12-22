@@ -52,18 +52,10 @@ namespace Sildar.ToggleTweak.Editor
 
     internal static class ControllerMerge
     {
-        // VRChat built-in avatar parameters: never renamed, shared with the TT_ controller when it has them.
-        private static readonly HashSet<string> BuiltIn = new HashSet<string>
-        {
-            "IsLocal", "Viseme", "Voice", "GestureLeft", "GestureRight", "GestureLeftWeight", "GestureRightWeight", "AngularY",
-            "VelocityX", "VelocityY", "VelocityZ", "VelocityMagnitude", "Upright", "Grounded", "Seated", "AFK", "TrackingType", "VRMode",
-            "MuteSelf", "InStation", "Earmuffs", "ScaleModified", "ScaleFactor", "ScaleFactorInverse", "EyeHeightAsMeters",
-            "EyeHeightAsPercent", "IsOnFriendsList", "AvatarVersion", "IsAnimatorEnabled", "PreviewMode"
-        };
-
+        // Parameters VRChat sets itself: never renamed, shared with the TT_ controller when it has them.
         internal static bool IsBuiltIn(string name)
         {
-            return BuiltIn.Contains(name);
+            return MenuParameterCheck.IsSetByVrchat(name);
         }
 
         // What Merge would do. suffix: appended to a clashing parameter and layer name. renames: source name -> wanted target name

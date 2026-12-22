@@ -51,7 +51,7 @@ namespace Sildar.ToggleTweak.Editor
             List<UnityEditor.Animations.AnimatorController> controllers = CleanScanner.AllControllers(descriptor).ToList();
             HashSet<string> unusedNames;
             paramHints = ParameterHints.Find(rows, controllers, descriptor.expressionsMenu, avatarRoot, out unusedNames);
-            paramAnimatorOnly = ParameterHints.FindAnimatorOnly(controllers, asset, projectData, buildTime);
+            paramAnimatorOnly = ParameterHints.FindAnimatorOnly(controllers, asset, projectData, buildTime, avatarRoot);
             paramLeftover = CleanScanner.FindUnusedFxParameters(projectData, descriptor);
             // With no playable layer controller every parameter outside the menu would look unused: no unused marks then.
             paramUnused = controllers.Count > 0 ? unusedNames : new HashSet<string>();

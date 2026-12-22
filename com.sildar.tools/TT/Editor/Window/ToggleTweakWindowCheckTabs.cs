@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using UnityEditor.Animations;
 using VRC.SDK3.Avatars.Components;
@@ -8,8 +9,8 @@ namespace Sildar.ToggleTweak.Editor
 {
     // The Check tab lines that come from the Parameters and FX Layers tabs (CheckTabFindings: pure, tested): in Sync budget a
     // type mismatch (warning), synced parameters nothing uses and parameters only the animator has (info); a new "FX layers"
-    // section with layers that mix Write Defaults inside (warning, info with VRCFury), on and off layers in one FX (info) and
-    // flagged layers (info), with "Open FX Layers".
+    // section with layers that mix Write Defaults inside (warning, info with VRCFury), on and off layers in one FX (info),
+    // flagged layers (info) and parameters nothing sets (info, NeverSetParameters), with "Open FX Layers".
     internal sealed class CheckFinding
     {
         public bool warning;
@@ -51,6 +52,20 @@ namespace Sildar.ToggleTweak.Editor
                         + " not in the Expression Parameters, so they stay local: " + Names(animatorOnly.Select(a => a.name))
                         + ". Fine when a contact, PhysBone or the layer itself sets them; else add them in the Parameters tab."
                 });
+            return result;
+        }
+
+        // Parameters that transitions read and nothing sets (NeverSetParameters): one line each, at most MaxNames.
+        public static List<CheckFinding> NeverSet(IList<NeverSetParameter> found)
+        {
+            List<CheckFinding> result = found.Take(MaxNames).Select(p => new CheckFinding
+            {
+                text = p.name + ": nothing on the avatar sets it (stays " + p.value.ToString("0.###", CultureInfo.InvariantCulture) + "). "
+                    + p.states + " of " + p.total + (p.total == 1 ? " state" : " states") + " in " + Names(p.layers.Select(l => "\"" + l + "\""))
+                    + " may never run. An OSC app can still set it."
+            }).ToList();
+            if (found.Count > MaxNames)
+                result.Add(new CheckFinding { text = "and " + (found.Count - MaxNames) + " more parameters that nothing sets." });
             return result;
         }
 
@@ -169,7 +184,7 @@ namespace Sildar.ToggleTweak.Editor
             List<AnimatorController> controllers = CleanScanner.AllControllers(descriptor).ToList();
             Dictionary<string, ParameterHint> hints = ParameterHints.Find(rows, controllers, descriptor.expressionsMenu, avatarRoot, out HashSet<string> foundUnused);
             HashSet<string> unused = controllers.Count > 0 ? foundUnused : new HashSet<string>();
-            List<AnimatorOnlyParameter> animatorOnly = ParameterHints.FindAnimatorOnly(controllers, asset, projectData, buildTime);
+            List<AnimatorOnlyParameter> animatorOnly = ParameterHints.FindAnimatorOnly(controllers, asset, projectData, buildTime, avatarRoot);
             foreach (CheckFinding f in CheckTabFindings.Parameters(rows, hints, unused, animatorOnly))
                 budget.lines.Add(Line(f.warning ? CheckLevel.Warning : CheckLevel.Info, f.text));
         }
@@ -193,6 +208,10 @@ namespace Sildar.ToggleTweak.Editor
             List<MaMergePart> ma = MaBuildParts.Parts(avatarRoot, "FX");
             foreach (CheckFinding f in CheckTabFindings.FxLayers(FxLayerCache.Get(fx, projectData), HasVrcFury(), ma, MaBuildParts.HasUnreadable(avatarRoot)))
                 section.lines.Add(Line(f.warning ? CheckLevel.Warning : CheckLevel.Info, f.text));
+            List<NeverSetParameter> neverSet = NeverSetParameters.Find(avatarRoot.GetComponent<VRCAvatarDescriptor>(), projectData,
+                ParameterOwners.BuildTimeNames(avatarRoot));
+            foreach (CheckFinding f in CheckTabFindings.NeverSet(neverSet))
+                section.lines.Add(Line(CheckLevel.Info, f.text));
             return section;
         }
     }

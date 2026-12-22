@@ -48,19 +48,38 @@ namespace Sildar.ToggleTweak.Editor
 
     internal static class MenuParameterCheck
     {
-        // Parameters that VRChat provides. They do not need an Expression Parameter.
-        private static readonly HashSet<string> BuiltIn = new HashSet<string>
+        // Parameters that VRChat sets itself (creators.vrchat.com/avatars/animator-parameters). They need no Expression
+        // Parameter. The one list: ControllerMerge uses it too.
+        private static readonly HashSet<string> SetByVrchat = new HashSet<string>
         {
             "IsLocal", "Viseme", "Voice", "GestureLeft", "GestureRight", "GestureLeftWeight", "GestureRightWeight",
             "AngularY", "VelocityX", "VelocityY", "VelocityZ", "VelocityMagnitude", "Upright", "Grounded", "Seated",
             "AFK", "TrackingType", "VRMode", "MuteSelf", "InStation", "Earmuffs", "IsOnFriendsList", "AvatarVersion",
             "ScaleModified", "ScaleFactor", "ScaleFactorInverse", "EyeHeightAsMeters", "EyeHeightAsPercent",
-            "VisemeLevel", "VRCEmote", "VRCFaceBlendH", "VRCFaceBlendV", "IsAnimatorEnabled", "PreviewMode"
+            "IsAnimatorEnabled", "PreviewMode", "UserEyeTracking", "UserFaceTracking"
         };
+
+        // Names of VRChat's default controllers and menu, built-in too. VRChat does not set them.
+        private static readonly HashSet<string> VrchatDefaults = new HashSet<string>
+        {
+            "VisemeLevel", "VRCEmote", "VRCFaceBlendH", "VRCFaceBlendV"
+        };
+
+        // The two face names of the default FX. Nothing sets them and most avatars with an own FX do not read them, so the
+        // Parameters tab and Clean treat them like any other parameter (ParameterOwners, ParameterHints.UnusedNames).
+        internal static bool IsUnusedDefault(string name)
+        {
+            return name == "VRCFaceBlendH" || name == "VRCFaceBlendV";
+        }
+
+        public static bool IsSetByVrchat(string name)
+        {
+            return !string.IsNullOrEmpty(name) && SetByVrchat.Contains(name);
+        }
 
         public static bool IsBuiltIn(string name)
         {
-            return !string.IsNullOrEmpty(name) && BuiltIn.Contains(name);
+            return IsSetByVrchat(name) || (!string.IsNullOrEmpty(name) && VrchatDefaults.Contains(name));
         }
 
         public static List<MenuParameterIssue> Check(VRCExpressionsMenu root, VRCExpressionParameters parameters)
@@ -228,7 +247,7 @@ namespace Sildar.ToggleTweak.Editor
 
         private static bool IsMissing(string name, HashSet<string> defined)
         {
-            return !string.IsNullOrEmpty(name) && !defined.Contains(name) && !BuiltIn.Contains(name);
+            return !string.IsNullOrEmpty(name) && !defined.Contains(name) && !IsBuiltIn(name);
         }
 
         private static string Describe(VRCExpressionsMenu menu, VRCExpressionsMenu.Control control, string parameter)

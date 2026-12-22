@@ -1,7 +1,7 @@
 name: Suggestion
 description: An idea or a change you would like in a Sildar tool.
 title: "[Idea] "
-labels: ["suggestion"]
+labels: ["enhancement"]
 body:
   - type: dropdown
     id: tool
