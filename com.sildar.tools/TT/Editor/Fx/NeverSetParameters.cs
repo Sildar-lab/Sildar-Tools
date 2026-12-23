@@ -12,14 +12,16 @@ using static Sildar.ToggleTweak.Editor.ExternalProps;
 namespace Sildar.ToggleTweak.Editor
 {
     // The Check tab's "may never run" lines: a transition condition reads a parameter that nothing on the avatar sets, so it
-    // stays at its start value and some states can not be reached. Read only, VRCFury and Modular Avatar too. It errs to
-    // "something sets it": a wrong line could make someone delete a working animation.
+    // stays at its start value and some states can not be reached. A Parameter Driver counts only when its own state can be
+    // reached and it changes the start value (RemoveDriven); one left in the file by a deleted layer never does. Read only, VRCFury and Modular Avatar too. It errs to "something
+    // sets it": a wrong line could make someone delete a working animation.
     internal sealed class NeverSetParameter
     {
         public string name;
         public float value;     // where it stays
         public int states;      // states that may never run
         public int total;       // states that can run with the parameter free, in those layers
+        public bool driven;     // a Parameter Driver would change it, but only on states that can not run
         public readonly List<string> layers = new List<string>();
     }
 
@@ -34,28 +36,27 @@ namespace Sildar.ToggleTweak.Editor
             public readonly Dictionary<AnimatorStateMachine, AnimatorStateMachine> parent = new Dictionary<AnimatorStateMachine, AnimatorStateMachine>();
             public readonly Dictionary<AnimatorState, AnimatorStateMachine> home = new Dictionary<AnimatorState, AnimatorStateMachine>();
             public readonly HashSet<string> reads = new HashSet<string>();
+            public readonly Dictionary<AnimatorState, List<VRC_AvatarParameterDriver>> drivers = new Dictionary<AnimatorState, List<VRC_AvatarParameterDriver>>();
         }
 
-        // Every state of one layer that can be reached when the conditions on "stuck" have the result of "value" and every
+        // Every state of one layer that can be reached when the parameters in "held" stay at their value there and every
         // other condition can be true. Transition order and exit time are ignored, so it finds too much rather than too little.
         private sealed class Walk
         {
             private readonly Layer layer;
-            private readonly string stuck;
-            private readonly float value;
+            private readonly Dictionary<string, float> held;
             private readonly HashSet<AnimatorState> seen = new HashSet<AnimatorState>();
             private readonly HashSet<AnimatorStateMachine> entered = new HashSet<AnimatorStateMachine>();
             private readonly HashSet<AnimatorStateMachine> exited = new HashSet<AnimatorStateMachine>();
             private readonly Stack<AnimatorState> todo = new Stack<AnimatorState>();
 
-            public Walk(Layer layer, string stuck, float value)
+            public Walk(Layer layer, Dictionary<string, float> held)
             {
                 this.layer = layer;
-                this.stuck = stuck;
-                this.value = value;
+                this.held = held;
             }
 
-            public int Count()
+            public HashSet<AnimatorState> Reached()
             {
                 Enter(layer.root);
                 foreach (AnimatorStateMachine machine in layer.machines)
@@ -66,7 +67,7 @@ namespace Sildar.ToggleTweak.Editor
                     AnimatorStateMachine machine;
                     Follow(state.transitions, layer.home.TryGetValue(state, out machine) ? machine : layer.root);
                 }
-                return seen.Count;
+                return seen;
             }
 
             private void Add(AnimatorState state)
@@ -112,7 +113,8 @@ namespace Sildar.ToggleTweak.Editor
 
             private bool Passes(AnimatorCondition c)
             {
-                if (c.parameter != stuck)
+                float value;
+                if (c.parameter == null || !held.TryGetValue(c.parameter, out value))
                     return true;
                 switch (c.mode)
                 {
@@ -150,27 +152,33 @@ namespace Sildar.ToggleTweak.Editor
                 .Concat(ExternalToggles.FullControllerAnimators(avatar))
                 .Concat(MaBuildParts.MergeAnimators(avatar).Select(m => m.controller))
                 .Where(c => c != null).Distinct().ToList();
-            candidates.ExceptWith(SetNames(descriptor, project, buildTimeNames, all));
+            candidates.ExceptWith(SetNames(descriptor, project, buildTimeNames, controllers, all, layers));
+            Dictionary<AnimatorController, Dictionary<string, float>> starts = controllers.ToDictionary(c => c,
+                c => StartValues(c, candidates, descriptor.expressionParameters));
+            RemoveDriven(candidates, layers, starts);
+            int left = candidates.Count;
             RemoveAnimated(candidates, all);
+            if (candidates.Count < left)
+                RemoveDriven(candidates, layers, starts); // an animated name can open the way to a driver
 
-            VRCExpressionParameters asset = descriptor.expressionParameters;
+            var driven = new HashSet<string>(layers.SelectMany(l => l.drivers.Values).SelectMany(d => d).SelectMany(Rows)
+                .Where(p => Changes(p, starts)).Select(p => p.name));
+            var nothingHeld = new Dictionary<string, float>();
             var free = new Dictionary<Layer, int>();
             foreach (string name in candidates.OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
             {
-                var found = new NeverSetParameter { name = name };
-                VRCExpressionParameters.Parameter own = asset != null ? asset.FindParameter(name) : null;
+                var found = new NeverSetParameter { name = name, driven = driven.Contains(name) };
                 foreach (Layer layer in layers)
                 {
                     if (!layer.reads.Contains(name))
                         continue;
-                    AnimatorControllerParameter declared = layer.controller.parameters.FirstOrDefault(p => p.name == name);
-                    if (declared == null || declared.type == AnimatorControllerParameterType.Trigger)
+                    float value;
+                    if (!starts[layer.controller].TryGetValue(name, out value))
                         continue;
-                    float value = own != null ? own.defaultValue : DefaultOf(declared);
                     int count;
                     if (!free.TryGetValue(layer, out count))
-                        free[layer] = count = new Walk(layer, null, 0f).Count();
-                    int dead = count - new Walk(layer, name, value).Count();
+                        free[layer] = count = new Walk(layer, nothingHeld).Reached().Count;
+                    int dead = count - new Walk(layer, new Dictionary<string, float> { { name, value } }).Reached().Count;
                     if (dead <= 0)
                         continue;
                     found.value = value;
@@ -182,6 +190,65 @@ namespace Sildar.ToggleTweak.Editor
                     result.Add(found);
             }
             return result;
+        }
+
+        // Where each name stays in this controller while nothing sets it. Not for a Trigger or a name it does not declare.
+        private static Dictionary<string, float> StartValues(AnimatorController controller, ISet<string> names, VRCExpressionParameters asset)
+        {
+            var result = new Dictionary<string, float>();
+            var declared = new HashSet<string>();
+            foreach (AnimatorControllerParameter p in controller.parameters)
+            {
+                if (!names.Contains(p.name) || !declared.Add(p.name) || p.type == AnimatorControllerParameterType.Trigger)
+                    continue;
+                VRCExpressionParameters.Parameter own = asset != null ? asset.FindParameter(p.name) : null;
+                result[p.name] = own != null ? own.defaultValue : DefaultOf(p);
+            }
+            return result;
+        }
+
+        // Drops the names that a Parameter Driver changes on a state that can be reached while the names left stay at their
+        // start value. It repeats: a dropped name can open the way to the next driver.
+        private static void RemoveDriven(HashSet<string> candidates, List<Layer> layers,
+            Dictionary<AnimatorController, Dictionary<string, float>> starts)
+        {
+            bool changed = true;
+            while (changed && candidates.Count > 0)
+            {
+                changed = false;
+                foreach (Layer layer in layers.Where(l => l.drivers.Count > 0))
+                {
+                    Dictionary<string, float> held = starts[layer.controller].Where(s => candidates.Contains(s.Key))
+                        .ToDictionary(s => s.Key, s => s.Value);
+                    foreach (AnimatorState state in new Walk(layer, held).Reached())
+                    {
+                        List<VRC_AvatarParameterDriver> drivers;
+                        if (!layer.drivers.TryGetValue(state, out drivers))
+                            continue;
+                        foreach (VRC_AvatarParameterDriver.Parameter p in drivers.SelectMany(Rows))
+                            if (Changes(p, starts) && candidates.Remove(p.name))
+                                changed = true;
+                    }
+                }
+            }
+        }
+
+        // False for a row that leaves the parameter at its start value: "Set 0" on a parameter that starts at 0.
+        private static bool Changes(VRC_AvatarParameterDriver.Parameter p, Dictionary<AnimatorController, Dictionary<string, float>> starts)
+        {
+            if (string.IsNullOrEmpty(p.name))
+                return false;
+            if (p.type == VRC_AvatarParameterDriver.ChangeType.Add)
+                return p.value != 0f;
+            if (p.type != VRC_AvatarParameterDriver.ChangeType.Set)
+                return true;
+            float start;
+            return starts.Values.Any(s => s.TryGetValue(p.name, out start) && start != p.value);
+        }
+
+        private static IEnumerable<VRC_AvatarParameterDriver.Parameter> Rows(VRC_AvatarParameterDriver driver)
+        {
+            return (driver.parameters ?? new List<VRC_AvatarParameterDriver.Parameter>()).Where(p => p != null);
         }
 
         private static float DefaultOf(AnimatorControllerParameter p)
@@ -221,6 +288,9 @@ namespace Sildar.ToggleTweak.Editor
                             continue;
                         layer.home[child.state] = machine;
                         Read(layer, child.state.transitions);
+                        List<VRC_AvatarParameterDriver> drivers = child.state.behaviours.OfType<VRC_AvatarParameterDriver>().ToList();
+                        if (drivers.Count > 0)
+                            layer.drivers[child.state] = drivers;
                     }
                     foreach (ChildAnimatorStateMachine child in machine.stateMachines)
                     {
@@ -244,10 +314,10 @@ namespace Sildar.ToggleTweak.Editor
         }
 
         // Everything that sets a parameter, but the animation clips (RemoveAnimated): menu controls, PhysBones and contacts,
-        // Parameter Drivers, build-time names, the add-on components and Toggle Tweak cards and presets (their menu entry
-        // may still wait for Apply).
+        // Parameter Drivers that are not on a state (those: RemoveDriven), build-time names, the add-on components
+        // and Toggle Tweak cards and presets (their menu entry may still wait for Apply).
         private static HashSet<string> SetNames(VRCAvatarDescriptor descriptor, ToggleTweakProjectData project, ISet<string> buildTimeNames,
-            List<AnimatorController> controllers)
+            List<AnimatorController> own, List<AnimatorController> all, List<Layer> layers)
         {
             GameObject avatar = descriptor.gameObject;
             var names = new HashSet<string>(ToggleTweakWindow.ParameterMenuPlaces(descriptor.expressionsMenu).Keys);
@@ -259,10 +329,12 @@ namespace Sildar.ToggleTweak.Editor
                 names.UnionWith(buildTimeNames);
             names.UnionWith(AddOnTexts(avatar));
 
-            foreach (AnimatorController controller in controllers)
+            // The avatar's own controllers: not the whole file, it can still hold the states of deleted layers.
+            names.UnionWith(layers.SelectMany(l => l.machines).SelectMany(m => m.behaviours).OfType<VRC_AvatarParameterDriver>()
+                .Concat(own.SelectMany(c => SyncedDrivers(c, layers))).SelectMany(Rows).Select(p => p.name));
+            foreach (AnimatorController controller in all.Except(own))
                 foreach (var driver in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(controller)).OfType<VRC_AvatarParameterDriver>())
-                    foreach (VRC_AvatarParameterDriver.Parameter p in driver.parameters ?? new List<VRC_AvatarParameterDriver.Parameter>())
-                        names.Add(p.name);
+                    names.UnionWith(Rows(driver).Select(p => p.name));
 
             if (project != null && project.toggles != null)
                 foreach (ToggleConfiguration card in project.toggles.Where(t => t != null))
@@ -274,6 +346,15 @@ namespace Sildar.ToggleTweak.Editor
                 foreach (PresetConfiguration preset in project.presets.Where(p => p != null))
                     names.Add(preset.parameterName);
             return names;
+        }
+
+        // The drivers that a synced layer puts on the states of its source layer.
+        private static IEnumerable<VRC_AvatarParameterDriver> SyncedDrivers(AnimatorController controller, List<Layer> layers)
+        {
+            List<AnimatorState> states = layers.Where(l => l.controller == controller).SelectMany(l => l.home.Keys).ToList();
+            return controller.layers.Where(l => l.syncedLayerIndex >= 0)
+                .SelectMany(l => states.SelectMany(s => l.GetOverrideBehaviours(s) ?? new StateMachineBehaviour[0]))
+                .OfType<VRC_AvatarParameterDriver>();
         }
 
         // Every text in the VRCFury and Modular Avatar components: a parameter they name may be set by them at build.

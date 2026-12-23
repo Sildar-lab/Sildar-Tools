@@ -4,6 +4,10 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.1.7 (2026-12-22)
+
+- Toggle Tweak: the Check tab's "may never run" lines (FX layers) now also find a parameter that only a Parameter Driver on a state that can never run would switch on, as in some old gesture layers. Before, any driver counted, so such a layer got no line. A driver that only sets the start value again, or that a deleted layer left in the controller file, does not count. No saved-data change.
+
 ## 0.1.6 (2026-12-22)
 
 - Toggle Tweak: toggles and menus that older VRCFury prefabs save in the old format (GoGo Loco and others) now show in the Tree Menu's "Added at build" list and in the overlap warnings. Read only; Import does not take them. No saved-data change.

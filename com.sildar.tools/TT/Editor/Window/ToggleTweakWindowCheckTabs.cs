@@ -60,7 +60,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             List<CheckFinding> result = found.Take(MaxNames).Select(p => new CheckFinding
             {
-                text = p.name + ": nothing on the avatar sets it (stays " + p.value.ToString("0.###", CultureInfo.InvariantCulture) + "). "
+                text = p.name + (p.driven ? ": only states that can not run set it" : ": nothing on the avatar sets it") + " (stays " + p.value.ToString("0.###", CultureInfo.InvariantCulture) + "). "
                     + p.states + " of " + p.total + (p.total == 1 ? " state" : " states") + " in " + Names(p.layers.Select(l => "\"" + l + "\""))
                     + " may never run. An OSC app can still set it."
             }).ToList();
