@@ -4,6 +4,11 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.1.8 (2026-12-23)
+
+- Toggle Tweak: "Remove extras" on the Check tab leaves out cards without rows. Their own clips are all they do, so the button used to empty them and their switch did nothing. No saved-data change.
+- Toggle Tweak: when another avatar in the open scenes uses the same menu, parameters or FX file (often the PC and Quest version), Settings shows a warning by Avatar Data that names the files and the avatar with the toggles. Clean up lists what that avatar still uses under "Other or unknown" instead of "This avatar", and its note names the avatar. The Check tab's Leftovers lines say it too. No saved-data change.
+
 ## 0.1.7 (2026-12-22)
 
 - Toggle Tweak: the Check tab's "may never run" lines (FX layers) now also find a parameter that only a Parameter Driver on a state that can never run would switch on, as in some old gesture layers. Before, any driver counted, so such a layer got no line. A driver that only sets the start value again, or that a deleted layer left in the controller file, does not count. No saved-data change.

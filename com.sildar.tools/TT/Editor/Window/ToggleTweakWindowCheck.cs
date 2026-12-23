@@ -813,10 +813,13 @@ namespace Sildar.ToggleTweak.Editor
                 cleanScan = CleanScanner.Scan(projectData, avatarRoot);
                 OpenTrashWindow();
             };
+            // Another avatar with the same files: the "leftovers" may be its toggles.
+            SharedAvatarFiles.Share share = SharedAvatarFiles.Find(AvatarDescriptorUtility.GetDescriptor(avatarRoot)).FirstOrDefault();
+            string shared = share == null ? "" : " Careful: '" + share.Name + "' uses the same " + share.files + ", so this may belong to it.";
             if (layers > 0)
-                leftovers.lines.Add(new CheckLine { level = CheckLevel.Warning, text = CountText(layers, "Toggle Tweak FX layer that no toggle uses (it still runs on the avatar).", "Toggle Tweak FX layers that no toggle uses (they still run on the avatar).") + " Use Clean up to clean " + (layers == 1 ? "it" : "them") + ".", buttonText = "Clean up", buttonTip = OpenTrashTip, button = openClean });
+                leftovers.lines.Add(new CheckLine { level = CheckLevel.Warning, text = CountText(layers, "Toggle Tweak FX layer that no toggle uses (it still runs on the avatar).", "Toggle Tweak FX layers that no toggle uses (they still run on the avatar).") + " Use Clean up to clean " + (layers == 1 ? "it" : "them") + "." + shared, buttonText = "Clean up", buttonTip = OpenTrashTip, button = openClean });
             if (ttParameters > 0)
-                leftovers.lines.Add(new CheckLine { level = CheckLevel.Warning, text = CountText(ttParameters, "Toggle Tweak parameter that nothing uses (it still uses sync budget).", "Toggle Tweak parameters that nothing uses (they still use sync budget).") + " Use Clean up to clean " + (ttParameters == 1 ? "it" : "them") + ".", buttonText = "Clean up", buttonTip = OpenTrashTip, button = openClean });
+                leftovers.lines.Add(new CheckLine { level = CheckLevel.Warning, text = CountText(ttParameters, "Toggle Tweak parameter that nothing uses (it still uses sync budget).", "Toggle Tweak parameters that nothing uses (they still use sync budget).") + " Use Clean up to clean " + (ttParameters == 1 ? "it" : "them") + "." + shared, buttonText = "Clean up", buttonTip = OpenTrashTip, button = openClean });
             if (unusedFiles > 0)
                 leftovers.lines.Add(new CheckLine { level = CheckLevel.Info, text = CountText(unusedFiles, "unused file in the project folder (not uploaded). You can clean it later.", "unused files in the project folder (not uploaded). You can clean them later."), buttonText = "Clean up", buttonTip = OpenTrashTip, button = openClean });
             return leftovers;

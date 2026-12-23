@@ -19,6 +19,10 @@ namespace Sildar.ToggleTweak.Editor
         private ObjectField menuFileField;
         private Button makeCopiesButton;
         private VisualElement baseLayerWarning;
+        // The warning that another avatar shares the files: the icon left of New and the line under it.
+        private VisualElement sharedFilesIcon;
+        private VisualElement sharedFilesRow;
+        private Label sharedFilesText;
 
         private enum AvatarFileKind
         {
@@ -42,6 +46,9 @@ namespace Sildar.ToggleTweak.Editor
             menuFileField = null;
             makeCopiesButton = null;
             baseLayerWarning = null;
+            sharedFilesIcon = null;
+            sharedFilesRow = null;
+            sharedFilesText = null;
             dbtSyncLabel = null;
             dbtSyncDot = null;
             dbtListBox = null;
@@ -118,9 +125,25 @@ namespace Sildar.ToggleTweak.Editor
             ToggleTweakUi.Flex(dataField, 1, 1);
             dataField.style.minWidth = 0;
             dataRow.Add(dataField);
+            sharedFilesIcon = MakeWarningIcon("");
+            dataRow.Add(sharedFilesIcon);
             dataRow.Add(MakeSmallButton("New",
                 "Creates '" + ToggleAssetManager.TtRoot + "/<avatar name>' for all files Toggle Tweak makes.", CreateDataAsset));
             box.Add(dataRow);
+
+            // Filled by RefreshSharedFiles: only shown when another avatar with cards uses the same files.
+            sharedFilesRow = new VisualElement();
+            ToggleTweakUi.Row(sharedFilesRow);
+            sharedFilesRow.style.marginTop = 2;
+            sharedFilesRow.Add(MakeWarningIcon(""));
+            sharedFilesText = new Label();
+            ToggleTweakUi.Flex(sharedFilesText, 1, 1);
+            sharedFilesText.style.minWidth = 0;
+            sharedFilesText.style.marginLeft = 4;
+            sharedFilesText.style.whiteSpace = WhiteSpace.Normal;
+            sharedFilesText.style.color = ToggleTweakStyle.WarningText;
+            sharedFilesRow.Add(sharedFilesText);
+            box.Add(sharedFilesRow);
 
             var dataButtons = new VisualElement();
             dataButtons.style.flexDirection = FlexDirection.Row;
@@ -264,6 +287,21 @@ namespace Sildar.ToggleTweak.Editor
             makeCopiesButton?.SetEnabled(descriptor != null && AvatarCopies.NeedsCopies(descriptor));
             if (baseLayerWarning != null)
                 baseLayerWarning.style.display = FxCopyLacksBaseLayer(descriptor) ? DisplayStyle.Flex : DisplayStyle.None;
+            RefreshSharedFiles(descriptor);
+        }
+
+        // The warning by Avatar Data. It stays after New: an empty Avatar Data next to shared files is when Clean up and new
+        // toggles would change the other avatar.
+        private void RefreshSharedFiles(VRCAvatarDescriptor descriptor)
+        {
+            if (sharedFilesRow == null)
+                return;
+            string note = SharedAvatarFiles.SettingsNote(projectData, descriptor);
+            DisplayStyle shown = note != null ? DisplayStyle.Flex : DisplayStyle.None;
+            sharedFilesIcon.style.display = shown;
+            sharedFilesRow.style.display = shown;
+            sharedFilesIcon.tooltip = note ?? "";
+            sharedFilesText.text = note ?? "";
         }
 
         private static Object GetAvatarFile(VRCAvatarDescriptor descriptor, AvatarFileKind kind)

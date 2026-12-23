@@ -58,7 +58,7 @@ The three tools are one package. You install it once and get all three.
 4. Paste this line and click **Add**. It installs the newest version, and your project stays on that version until you [update](#update):
 
    ```
-   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.7
+   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.8
    ```
 
 5. Wait until Unity has downloaded the package. It shows as **Sildar Tools** in the Package Manager list.
@@ -77,7 +77,7 @@ The three tools are one package. You install it once and get all three.
 3. Add this line right after `"dependencies": {`. It ends with a comma, so it goes before the lines that are already there. Like the line above, it installs the newest version.
 
    ```
-   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.7",
+   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.8",
    ```
 
 4. Save the file and go back to Unity. Unity downloads the package.
@@ -110,10 +110,27 @@ Nothing is copied into your `Assets` folder. The package lives under **Packages*
 
 All three tools are made so that you can try things without fear.
 
-- **Ctrl+Z undoes it.** Every change a tool makes is one Undo step. The one exception is **Move** in **Texture Extractor**, and the tool warns you before it.
+- **Ctrl+Z undoes it.** Almost every change a tool makes to your avatar or materials is one Undo step. The few exceptions are [listed below](#what-ctrlz-does-not-undo).
 - **Toggle Tweak works on copies.** It makes `TT_` copies of your avatar's FX controller, Expression Parameters and Menu, and changes only those. The files your avatar came with never change. You can switch back to them at any time.
 - **Nothing is deleted.** When **Toggle Tweak** cleans up unused files, they go to a **Trash** folder in your project, and you can restore them. **Texture Extractor**'s Cleaner never deletes a texture file.
 - **Each tool keeps its own data.** **Toggle Tweak** keeps its files in an **Avatar Data** folder, and **Component Tweak** keeps its settings in a **Data Asset**. You make them once per avatar, in each tool's Settings tab, before you start.
+
+<a id="what-ctrlz-does-not-undo"></a>
+
+### What Ctrl+Z does not undo
+
+Unity's Undo does not cover files that are moved or overwritten.
+
+| Tool | What you do | How to get back |
+|---|---|---|
+| **Texture Extractor** | **Move** textures in the Extract tab | There is no way back in the tool. Use **Copy**, or make a backup first. |
+| **Texture Extractor** | **Replace this file** in the Mask tab | The old result is gone. Use **Bake** to make a new file instead. |
+| **Texture Extractor** | **Copy** textures, or make a mask | The new files stay in your project. Delete them by hand if you do not want them. |
+| **Toggle Tweak** | **Clean up** files | Press **Restore** in the Trash list. |
+| **Toggle Tweak** | **Clean up** unused objects inside the FX controller | A copy of the controller is saved in the **Trash** folder first. Move it back. |
+| **Toggle Tweak** | Import a menu again | A menu copy with the same name is overwritten. The creator's menu is not changed. |
+| **Toggle Tweak** | Let a Validation fix unlock a material and lock it again | The look does not change. You can unlock the material in its shader inspector. |
+| **Toggle Tweak** | Move the Avatar Data to the standard folder | Links stay. Move the folder back in the Project window. |
 
 > [!TIP]
 > Use version control or a backup of your project anyway. It is the best way to keep your work safe.

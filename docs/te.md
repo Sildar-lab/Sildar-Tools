@@ -9,7 +9,7 @@
 Open it from **Tools > Sildar > Texture Extractor**. To start, see [Make a mask from the mesh](#make-a-mask-from-the-mesh).
 
 > [!NOTE]
-> **Ctrl+Z undoes every change, except Move.** Moving textures cannot be undone. Use **Copy**, or make a backup first.
+> **Ctrl+Z undoes changes to materials, not to files.** **Move** and **Replace this file** cannot be undone. Use **Copy** and **Bake**, or make a backup first.
 
 <a id="contents"></a>
 
@@ -246,7 +246,7 @@ Copies the values of whole sections from one material to others. See [Copy setti
 
 ## <img src="images/icons/grid-3x3.svg" width="22" height="22" alt=""> Mask
 
-Makes new mask files. Nothing is overwritten. Set the **Output folder** first. When it is empty, files are saved next to the source.
+Makes new mask files. Only **Replace this file** overwrites one, and it asks first. Set the **Output folder** first. When it is empty, files are saved next to the source.
 
 ![Mask tab](images/te-mask.png)
 
@@ -278,7 +278,7 @@ Changes the levels of a mask, one channel at a time: **Black point**, **Midpoint
 
 - **Invert** flips the result. **Show adjusted** switches the preview between the result and the original. **Reset** goes back to no change.
 - **Bake** saves the result as a new file.
-- **Replace this file** saves the result over a file that Bake made before.
+- **Replace this file** saves the result over a file that Bake made before. Ctrl+Z cannot undo it.
 
 ### RGBA Maker
 
@@ -303,7 +303,7 @@ The last actions of this Unity session, newest first. **Clear log** empties it.
 ## <img src="images/icons/lightbulb.svg" width="22" height="22" alt=""> Things to know
 
 - **Clean before you copy.** Slots the shader does not use still point at the original files. The Cleaner clears them, so the copy does not carry them along.
-- **Move has no Undo.** Copy is the safe choice.
+- **Move and Replace this file have no Undo.** Copy and Bake are the safe choices.
 - **Locked materials.** Locked (optimized) Poiyomi materials cannot be changed by Sync. Unlock them first.
 - **Masks use the pose.** **Distance** and the Scene brush work on the avatar as it is posed now.
 - **Big masks.** 8192 px needs about 1 GB of memory and takes a while.

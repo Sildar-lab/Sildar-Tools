@@ -95,7 +95,7 @@ Make mask textures straight from your mesh with **Mask from Mesh**, in the **Mas
 
 ## <img src="docs/images/icons/shield-check.svg" width="22" height="22" alt=""> Your files are safe
 
-- Every change is one **Ctrl+Z** step. The guides warn you about the one exception: **Move** in **Texture Extractor**.
+- Almost every change is one **Ctrl+Z** step. The few exceptions, like **Move** in **Texture Extractor**, are listed in the [user guide](docs/user-guide.md#what-ctrlz-does-not-undo).
 - **Toggle Tweak** never changes the creator's FX controller, Expression Parameters or Menu. It makes `TT_` copies and works on those.
 - Files that a tool cleans up go to a **Trash** folder in your project. Nothing is deleted.
 
@@ -110,7 +110,7 @@ You need a Unity 2022.3 VRChat avatar project with the VRChat Avatars SDK 3.10 o
 3. Paste this line and click **Add**. It installs the newest version, and your project stays on that version until you [update](#update):
 
    ```
-   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.7
+   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.8
    ```
 
    Release notes and the PDF guides of the latest update are on the [latest release](https://github.com/Sildar-lab/Sildar-Tools/releases/latest) page.

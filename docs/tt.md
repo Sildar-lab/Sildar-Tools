@@ -274,7 +274,7 @@ After a lot of changes, some clips and menus are not used by anything any more.
 2. Press **Scan**. The window lists files, parameters and layers that nothing uses.
 3. Check what to remove and press **Clean selected (n)**.
 
-The files go to the **Trash** folder, and **Restore** brings one back. Nothing is checked or changed until you press **Clean selected**.
+The files go to the **Trash** folder, and **Restore** brings them back. Ctrl+Z does not undo moved files: see [What Ctrl+Z does not undo](user-guide.md#what-ctrlz-does-not-undo). Nothing is checked or changed until you press **Clean selected**.
 
 ![Clean up window](images/tt-clean-up.png)
 

@@ -9,7 +9,7 @@
 Open it from **Tools > Sildar > Component Tweak**.
 
 > [!NOTE]
-> **Ctrl+Z undoes every change.** The **Recent actions** list in the Settings tab shows what **Component Tweak** did.
+> **Ctrl+Z undoes every change to the avatar.** The **Recent actions** list in the Settings tab shows what **Component Tweak** did.
 
 <a id="contents"></a>
 

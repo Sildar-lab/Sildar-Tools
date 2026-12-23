@@ -53,7 +53,8 @@ namespace Sildar.ToggleTweak.Editor
         public bool isSlider;
         public AnimationClip onClip;
         public AnimationClip offClip;
-        // Files: false when nothing links the file to the current avatar (the Clean up window shows it in "Other or unknown").
+        // False when nothing links a file to the current avatar, or when another avatar that shares the files still uses
+        // the leftover or parameter (the Clean up window shows it in "Other or unknown").
         public bool thisAvatar = true;
         // Only reported: the Clean up window shows it without a check box and Execute never touches it.
         public bool reportOnly;

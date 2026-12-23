@@ -106,12 +106,19 @@ namespace Sildar.ToggleTweak.Editor
 
             CollectToolParameters(project, out HashSet<string> toolParameters, out HashSet<string> externalParameters);
             bool dbtLayerExists = fx != null && fx.layers.Any(l => l.name == GameObjectToggleBuilder.DbtLayerName);
+            // Another avatar with the same files (PC and Quest): what it still uses goes to "Other or unknown".
+            List<SharedAvatarFiles.Share> shares = SharedAvatarFiles.Find(descriptor);
+            scan.notes.AddRange(SharedAvatarFiles.CleanNotes(shares));
+            List<HashSet<string>> unusedByOthers = parameters == null ? new List<HashSet<string>>() : shares
+                .Where(s => s.other.expressionParameters == parameters)
+                .Select(s => new HashSet<string>(UnusedExpressionRows(project, s.other).Select(r => r.name))).ToList();
 
             // Expression parameters: the Parameters tab "Remove unused" list (UnusedNames + UnusedRows), the one rule for both.
             foreach (ParameterRow row in UnusedExpressionRows(project, descriptor))
             {
                 VRCExpressionParameters.Parameter p = parameters.parameters[row.index];
                 bool madeByTool = p.name.StartsWith(GameObjectToggleBuilder.ParameterPrefix, StringComparison.Ordinal);
+                bool otherUses = unusedByOthers.Any(unused => !unused.Contains(p.name));
                 scan.items.Add(new CleanItem
                 {
                     category = CleanCategory.ExpressionParameters,
@@ -120,7 +127,8 @@ namespace Sildar.ToggleTweak.Editor
                     detail = p.valueType + (p.networkSynced ? ", synced (" + p.GetBitWidthByType() + " bits)" : ", not synced") +
                              (madeByTool ? ", made by Toggle Tweak" : ""),
                     name = p.name,
-                    include = madeByTool
+                    include = madeByTool,
+                    thisAvatar = !otherUses
                 });
             }
 
@@ -131,7 +139,7 @@ namespace Sildar.ToggleTweak.Editor
             }
 
             // Leftovers: layers named "TT ..." that no toggle of the Toggles tab owns.
-            ScanLeftovers(project, fx, scan);
+            ScanLeftovers(project, fx, shares, scan);
 
             // FX parameters that nothing in the FX controller uses.
             AddUnusedFxParameters(fx, parameters, toolParameters, externalParameters, dbtLayerExists, scan.items);
@@ -160,16 +168,9 @@ namespace Sildar.ToggleTweak.Editor
             }
 
             ScanUnusedControllerObjects(fx, scan);
-
-            // The same scene filter as Apply (no NDMF preview clones).
-            int sharedCount = GameObjectToggleBuilder.FindOtherAvatars(descriptor)
-                .Count(d => GetFx(d) == fx || (parameters != null && d.expressionParameters == parameters));
-            if (sharedCount > 0)
-                scan.notes.Add("Careful: " + ToggleTweakWindow.CountText(sharedCount, "other avatar in the scene uses", "other avatars in the scene use") + " the same FX controller or " +
-                               "Expression Parameters. Removing parameters or layers changes them too.");
         }
 
-        private static void ScanLeftovers(ToggleTweakProjectData project, AnimatorController fx, CleanScan scan)
+        private static void ScanLeftovers(ToggleTweakProjectData project, AnimatorController fx, List<SharedAvatarFiles.Share> shares, CleanScan scan)
         {
             if (project == null)
                 return;
@@ -231,6 +232,8 @@ namespace Sildar.ToggleTweak.Editor
 
                 bool isSlider = parameterTypes.TryGetValue(parameter, out AnimatorControllerParameterType type) &&
                                 type == AnimatorControllerParameterType.Float;
+                // A card of an avatar that shares the menu or parameters: cleaning would take that avatar's button and parameter.
+                bool otherOwns = shares.Any(s => s.OwnsLayer(layer, project));
                 int clips = (onClip != null ? 1 : 0) + (offClip != null && offClip != onClip ? 1 : 0);
                 scan.items.Add(new CleanItem
                 {
@@ -244,7 +247,8 @@ namespace Sildar.ToggleTweak.Editor
                     isSlider = isSlider,
                     onClip = onClip,
                     offClip = offClip,
-                    include = true
+                    include = true,
+                    thisAvatar = !otherOwns
                 });
             }
         }
@@ -278,7 +282,7 @@ namespace Sildar.ToggleTweak.Editor
 
         // The shared DBT layer is owned while: a toggle has inDbt, OR a leaf runs on the parameter of a toggle (typed names and
         // external parameters too), OR a folder or leaf is named from a menu ("(WD On) <menu>") or a toggle ("TT <toggle name>").
-        private static bool DbtLayerOwned(ToggleTweakProjectData project, AnimatorStateMachine machine)
+        internal static bool DbtLayerOwned(ToggleTweakProjectData project, AnimatorStateMachine machine)
         {
             if (project == null || project.toggles == null)
                 return false;

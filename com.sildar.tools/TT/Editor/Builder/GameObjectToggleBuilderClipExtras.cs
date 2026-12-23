@@ -213,14 +213,15 @@ namespace Sildar.ToggleTweak.Editor
             public bool imported;
         }
 
-        // Every card with removable extras (imported cards included, flagged), in list order. The header button counts the
+        // Every card with rows and removable extras (imported cards included, flagged), in list order. The header button counts the
         // cards that are not imported; the dialog offers the imported ones with a choice.
         internal static List<ExtrasCard> CardsWithRemovableExtras(IEnumerable<ToggleConfiguration> toggles)
         {
             var result = new List<ExtrasCard>();
             foreach (ToggleConfiguration toggle in toggles ?? new List<ToggleConfiguration>())
             {
-                if (toggle == null)
+                // No rows: the card works only through its own clips, so removing their curves would leave an empty card.
+                if (toggle == null || toggle.actions == null || !toggle.actions.Any(a => a != null))
                     continue;
                 List<ClipExtra> extras = RemovableExtras(toggle, true);
                 if (extras.Count > 0)

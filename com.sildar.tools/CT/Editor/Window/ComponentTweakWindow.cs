@@ -12,7 +12,7 @@ namespace Sildar.ComponentTweak.Editor
     public partial class ComponentTweakWindow : EditorWindow
     {
         // Tool version shown in the header. Change it here only.
-        internal const string ToolVersion = "0.1.7";
+        internal const string ToolVersion = "0.1.8";
 
         // Title of every Component Tweak dialog (STYLE.md "Texts": title = tool name). DialogTitleTests keeps it so.
         internal const string DialogTitle = "Component Tweak";
