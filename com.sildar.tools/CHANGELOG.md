@@ -4,6 +4,12 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.1.10 (2026-12-23)
+
+- Component Tweak: a collider with Global Collision set to "Other" is no longer listed as unused, so Clean does not offer to remove it. No saved-data change.
+- Texture Extractor: saved masks now have Streaming Mipmaps on, so the VRChat SDK no longer shows an error for them. A mask made before gets it when you save it again (Replace this file). No saved-data change.
+- Toggle Tweak: "Set all WD off" and "This layer WD off" (FX Layers) leave additive layers as they are, since these need Write Defaults on. The confirm text says how many. No saved-data change.
+
 ## 0.1.9 (2026-12-23)
 
 - Toggle Tweak: **Make new files** (Settings, and the Check tab) lets an avatar without an FX controller, parameters or menu start: it makes only the missing ones as new, empty `TT_` files, and one Undo removes the links. No saved-data change.

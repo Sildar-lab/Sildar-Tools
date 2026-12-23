@@ -101,9 +101,7 @@ namespace Sildar.ToggleTweak.Editor
             FxWdPlan plan = WriteDefaultsFix.Plan(fxController, projectData, on, fxSkipDirect, layerIndex);
             if (plan.willChange == 0)
             {
-                fxMessage = plan.layers == 0
-                    ? "Nothing to change: Toggle Tweak and synced layers keep their own Write Defaults."
-                    : "Nothing to change: Write Defaults is already " + (on ? "on" : "off") + " there.";
+                fxMessage = WriteDefaultsFix.NothingText(plan, on);
                 RebuildContent();
                 return;
             }

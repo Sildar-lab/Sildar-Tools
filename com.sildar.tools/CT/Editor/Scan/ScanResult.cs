@@ -52,7 +52,7 @@ namespace Sildar.ComponentTweak.Editor
         public VRCPhysBoneColliderBase.ShapeType shape;
         public float radius, height;
         public bool insideBounds;
-        // Global Collision is on: VRChat counts this collider as used even when no PhysBone lists it.
+        // Global Collision is on or "Other": VRChat counts this collider as used even when no PhysBone lists it.
         public bool isGlobal;
 
         public List<PhysBoneInfo> users = new List<PhysBoneInfo>();

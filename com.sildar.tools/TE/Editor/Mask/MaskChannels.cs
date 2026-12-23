@@ -226,7 +226,7 @@ namespace Sildar.TextureExtractor
         }
 
         // Saves a PNG as a NEW asset (a name that exists gets a number, nothing is overwritten) and sets the import for a mask:
-        // linear, uncompressed, mip-maps, Bilinear, Clamp, Max Size at least the picture size. Returns the asset path.
+        // linear, uncompressed, streaming mip-maps, Bilinear, Clamp, Max Size at least the picture size. Returns the asset path.
         // userData (optional) is stored in the importer: the Levels recipe of a baked file.
         internal static string Save(MaskPixels pixels, string folder, string name, bool hasAlpha, string userData = null)
         {
@@ -240,7 +240,8 @@ namespace Sildar.TextureExtractor
         internal static void WriteAt(MaskPixels pixels, string path, bool hasAlpha, string userData)
         {
             // A file that is already there (Replace this file) keeps the import settings the user gave it: only the recipe and a Max Size
-            // that is too small for the new picture change. A new file gets the mask import below.
+            // that is too small for the new picture change, and Streaming Mipmaps goes on when it has mip-maps (the VRChat SDK shows an error
+            // without it). A new file gets the mask import below.
             bool madeHere = !File.Exists(path); // only a file this call creates is removed on a failure
             var existing = File.Exists(path) ? AssetImporter.GetAtPath(path) as TextureImporter : null;
             var tex = new Texture2D(pixels.Width, pixels.Height, TextureFormat.RGBA32, false, true) { hideFlags = HideFlags.HideAndDontSave };
@@ -258,6 +259,7 @@ namespace Sildar.TextureExtractor
             {
                 if (userData != null) existing.userData = userData;
                 if (existing.maxTextureSize < needed) existing.maxTextureSize = needed;
+                if (existing.mipmapEnabled) existing.streamingMipmaps = true;
                 existing.SaveAndReimport(); // one import: the new pixels and the recipe
                 return;
             }
@@ -276,6 +278,7 @@ namespace Sildar.TextureExtractor
                 importer.alphaIsTransparency = false;
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
                 importer.mipmapEnabled = true;
+                importer.streamingMipmaps = true; // the VRChat SDK shows an error for mip-maps without it
                 importer.filterMode = FilterMode.Bilinear;
                 importer.wrapMode = TextureWrapMode.Clamp;
                 importer.npotScale = TextureImporterNPOTScale.None;

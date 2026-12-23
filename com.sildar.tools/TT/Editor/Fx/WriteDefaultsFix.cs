@@ -10,7 +10,8 @@ namespace Sildar.ToggleTweak.Editor
     // Write Defaults list and fix (FX Layers tab): the states of a layer with their motion and Write Defaults, the warnings
     // (mixed, no motion, direct blend tree), and "set all on / off" on the TT_ FX copy. TT-owned layers (cards, old option
     // layers, the combined DBT layer, presets, rules, vector defaults) and synced layers are never written: Apply (Apply rules for
-    // the rule layers) rebuilds them with its own Write Defaults and the DBT layer needs it on. Direct blend tree states are skipped unless asked. A copy of the controller goes to the Trash folder
+    // the rule layers) rebuilds them with its own Write Defaults and the DBT layer needs it on. Direct blend tree states are skipped unless asked, and "off"
+    // never writes an additive layer (it needs Write Defaults on). A copy of the controller goes to the Trash folder
     // first, then one Undo group writes the states. Only a TT_ copy is ever written, never the creator's original.
     internal sealed class FxStateRow
     {
@@ -30,6 +31,7 @@ namespace Sildar.ToggleTweak.Editor
         public int skippedTtLayers;     // layers left to Apply (TT card, old option layer, DBT, preset, rule, vector defaults)
         public int skippedSynced;       // synced layers (they use the states of another layer)
         public int skippedDirect;       // direct blend tree states left as they are
+        public int skippedAdditive;     // additive layers left as they are (only when setting off)
     }
 
     internal sealed class FxWdResult
@@ -102,6 +104,12 @@ namespace Sildar.ToggleTweak.Editor
             return synced || owner != FxLayerOwner.Creator;
         }
 
+        // True for an additive layer when setting off: it needs Write Defaults on, so "off" leaves it as it is.
+        internal static bool IsAdditiveSkipped(AnimatorControllerLayer layer, bool on)
+        {
+            return !on && layer.blendingMode == AnimatorLayerBlendingMode.Additive;
+        }
+
         // What Set all would do. layerIndex < 0 = every layer; otherwise that one layer (a TT-owned layer gives zero layers).
         public static FxWdPlan Plan(AnimatorController controller, ToggleTweakProjectData project, bool on, bool skipDirect, int layerIndex = -1)
         {
@@ -117,6 +125,11 @@ namespace Sildar.ToggleTweak.Editor
                 if (IsLeftAlone(layers[i], project, out synced))
                 {
                     if (synced) plan.skippedSynced++; else plan.skippedTtLayers++;
+                    continue;
+                }
+                if (IsAdditiveSkipped(layers[i], on))
+                {
+                    plan.skippedAdditive++;
                     continue;
                 }
                 plan.layers++;
@@ -145,10 +158,22 @@ namespace Sildar.ToggleTweak.Editor
                 text += "\nSynced layers (" + plan.skippedSynced + ") use the states of the layer they sync and are left alone.";
             if (skipDirect && plan.skippedDirect > 0)
                 text += "\nStates with a direct blend tree (" + plan.skippedDirect + ") are left as they are.";
+            if (plan.skippedAdditive > 0)
+                text += "\nAdditive layers (" + plan.skippedAdditive + ") are left as they are: they need Write Defaults on.";
             if (vrcFury)
                 text += "\n\nVRCFury is on this avatar: its Fix Write Defaults can make this even at upload, so this may not be needed.";
             text += "\n\nA copy of the controller goes to the Trash folder first. Ctrl+Z also undoes it.";
             return text;
+        }
+
+        // The message when Set all has no state to write.
+        internal static string NothingText(FxWdPlan plan, bool on)
+        {
+            if (plan.layers > 0)
+                return "Nothing to change: Write Defaults is already " + (on ? "on" : "off") + " there.";
+            if (plan.skippedAdditive > 0)
+                return "Nothing to change: additive layers are left as they are, they need Write Defaults on.";
+            return "Nothing to change: Toggle Tweak and synced layers keep their own Write Defaults.";
         }
 
         // Writes Write Defaults on or off. Refuses a controller that is not a TT_ copy. backupRoot: folder for the controller copy
@@ -193,7 +218,7 @@ namespace Sildar.ToggleTweak.Editor
                     if (layerIndex >= 0 && i != layerIndex)
                         continue;
                     bool synced;
-                    if (IsLeftAlone(layers[i], project, out synced))
+                    if (IsLeftAlone(layers[i], project, out synced) || IsAdditiveSkipped(layers[i], on))
                         continue;
                     foreach (FxStateRow r in StatesOf(controller, i))
                     {

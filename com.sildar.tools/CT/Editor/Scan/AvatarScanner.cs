@@ -74,7 +74,7 @@ namespace Sildar.ComponentTweak.Editor
                     radius = c.radius,
                     height = c.height,
                     insideBounds = c.insideBounds,
-                    isGlobal = c.globalCollision == VRCPhysBoneBase.AdvancedBool.True
+                    isGlobal = c.globalCollision != VRCPhysBoneBase.AdvancedBool.False // "Other" is global too, as the SDK counts it
                 };
                 colliderMap[c] = info;
                 result.colliders.Add(info);
