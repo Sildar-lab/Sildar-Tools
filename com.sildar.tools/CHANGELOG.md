@@ -4,6 +4,15 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.1.9 (2026-12-23)
+
+- Toggle Tweak: **Make new files** (Settings, and the Check tab) lets an avatar without an FX controller, parameters or menu start: it makes only the missing ones as new, empty `TT_` files, and one Undo removes the links. No saved-data change.
+- Toggle Tweak: the Check tab no longer says "it changes nothing" about options that differ only in their own clips. "Remove extras" on a card without rows says that these curves are all it does. No saved-data change.
+- Toggle Tweak: when you rename or move the avatar's data folder, Toggle Tweak follows it instead of making the old folder again. No saved-data change.
+- Toggle Tweak: menu pictures. Icon Maker also lists option 0 when the card has a button for it, a "More" button gets the icon of its card or menu (on a menu, an icon you set by hand stays), and 11 new symbols (music, volume, smile, light bulb, sliders, arrows and more). No saved-data change.
+- Toggle Tweak: the Check tab (FX layers) says when a later layer writes the same value as a card and so wins over it. At most 6 lines, information only. No saved-data change.
+- Toggle Tweak: PC and Quest on the Check tab also finds the other version through the SDK's Per-Platform Overrides, so it works before the first upload. No saved-data change.
+
 ## 0.1.8 (2026-12-23)
 
 - Toggle Tweak: "Remove extras" on the Check tab leaves out cards without rows. Their own clips are all they do, so the button used to empty them and their switch did nothing. No saved-data change.

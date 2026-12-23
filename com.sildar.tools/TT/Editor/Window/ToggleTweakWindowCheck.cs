@@ -25,6 +25,8 @@ namespace Sildar.ToggleTweak.Editor
             public string buttonText;
             public string buttonTip;
             public Action button;
+            // A Lucide icon in front of buttonText.
+            public string buttonIcon;
         }
 
         private class CheckSection
@@ -164,8 +166,9 @@ namespace Sildar.ToggleTweak.Editor
                 {
                     // A Remove / Delete line button is the red trash icon (word in its tooltip); the others keep their word.
                     bool removeLine = line.buttonText.StartsWith("Remove", System.StringComparison.Ordinal) || line.buttonText.StartsWith("Delete", System.StringComparison.Ordinal);
-                    row.Add(removeLine ? ToggleTweakUi.MakeRedTrashButton(line.buttonText, line.button, 4f)
-                                       : MakeSmallButton(line.buttonText, line.buttonTip, line.button));
+                    Button button = removeLine ? ToggleTweakUi.MakeRedTrashButton(line.buttonText, line.button, 4f)
+                                               : MakeSmallButton(line.buttonText, line.buttonTip, line.button);
+                    row.Add(line.buttonIcon != null ? ToggleTweakUi.WithLucide(button, line.buttonIcon, line.buttonText) : button);
                 }
                 box.Add(row);
             }
@@ -234,7 +237,7 @@ namespace Sildar.ToggleTweak.Editor
 
             sections.Add(CheckAvatarFiles(descriptor, out AnimatorController fx));
             sections.Add(CheckSyncBudget(descriptor));
-            // PC and Quest: only shown when another version of this avatar (same Blueprint ID) is in the open scenes.
+            // PC and Quest: only shown when another version of this avatar (OtherVersions) is in the open scenes.
             CheckSection platforms = CheckOtherPlatform(descriptor);
             if (platforms != null)
                 sections.Add(platforms);
@@ -272,6 +275,7 @@ namespace Sildar.ToggleTweak.Editor
                     files.lines.Add(Line(CheckLevel.Error, "The avatar has no Expression Parameters asset."));
                 if (descriptor.expressionsMenu == null)
                     files.lines.Add(Line(CheckLevel.Error, "The avatar has no Expressions Menu asset."));
+                AddNewFilesButton(files.lines, descriptor, fx == null);
             }
             List<string> baked = BakedAvatarFiles.Find(descriptor, fx);
             if (baked.Count > 0)
@@ -285,6 +289,24 @@ namespace Sildar.ToggleTweak.Editor
                 files.lines.Add(Line(CheckLevel.Warning, "The data folder '" + root + "' ends with a number: it may be a second copy of another " +
                                                          "project folder. Check that this is the data you use before deleting either folder."));
             return files;
+        }
+
+        // "Make new files" on the first line of a file whose slot is empty: it makes all of them. Without a usable FX the FX
+        // line is first; it only gets the button when the slot is empty too (not an Override Controller or a default layer).
+        private void AddNewFilesButton(List<CheckLine> lines, VRCAvatarDescriptor descriptor, bool fxLine)
+        {
+            AvatarNewFiles.Missing missing = AvatarNewFiles.Find(descriptor);
+            CheckLine line = lines.Skip(fxLine && !missing.fx ? 1 : 0).FirstOrDefault();
+            if (!missing.Any || line == null)
+                return;
+            line.buttonText = "Make new files";
+            line.buttonTip = NewFilesTip;
+            line.buttonIcon = "plus";
+            line.button = () =>
+            {
+                MakeNewFiles();
+                RebuildContent();
+            };
         }
 
         // 2. Sync budget.
@@ -373,29 +395,26 @@ namespace Sildar.ToggleTweak.Editor
         {
             if (descriptor == null || descriptor.expressionParameters == null)
                 return null;
-            string blueprint = BlueprintIdOf(descriptor.gameObject);
-            if (string.IsNullOrEmpty(blueprint))
-                return null;
-
-            List<VRCAvatarDescriptor> others = AvatarDescriptorUtility.SceneAvatars()
-                .Where(d => d != descriptor && BlueprintIdOf(d.gameObject) == blueprint)
-                .ToList();
+            List<KeyValuePair<VRCAvatarDescriptor, string>> others = OtherVersions(descriptor,
+                AvatarDescriptorUtility.SceneAvatars(), BlueprintIdOf, PlatformOverridesOf);
             if (others.Count == 0)
                 return null;
 
             var section = new CheckSection { title = "PC and Quest" };
-            foreach (VRCAvatarDescriptor other in others)
+            foreach (KeyValuePair<VRCAvatarDescriptor, string> found in others)
             {
+                VRCAvatarDescriptor other = found.Key;
+                string who = "'" + other.gameObject.name + "' " + found.Value;
                 if (other.expressionParameters == null)
                 {
-                    section.lines.Add(Line(CheckLevel.Warning, "'" + other.gameObject.name + "' has the same Blueprint ID but no Expression Parameters asset."));
+                    section.lines.Add(Line(CheckLevel.Warning, who + ", but it has no Expression Parameters asset."));
                     continue;
                 }
                 List<string> problems = GameObjectToggleBuilder.CompareParameterOrder(descriptor.expressionParameters, other.expressionParameters);
                 if (problems.Count == 0)
                     continue;
                 section.lines.Add(Line(CheckLevel.Warning,
-                    "'" + other.gameObject.name + "' has the same Blueprint ID, but its parameter list is different. " +
+                    who + ", but its parameter list is different. " +
                     "VRChat matches PC and Quest parameters by order and type, so some toggles will not sync. " +
                     "Use the same Expression Parameters asset on both versions."));
                 foreach (string problem in problems.Take(5))
@@ -404,6 +423,66 @@ namespace Sildar.ToggleTweak.Editor
                     section.lines.Add(Line(CheckLevel.Info, "  ... and " + (problems.Count - 5) + " more"));
             }
             return section;
+        }
+
+        // The other versions of this avatar among the scene avatars, each once, with how it was found: named by this
+        // avatar's Per-Platform Overrides, naming this one in its own (both work before the first upload), or with the same
+        // Blueprint ID.
+        internal static List<KeyValuePair<VRCAvatarDescriptor, string>> OtherVersions(VRCAvatarDescriptor self,
+            IEnumerable<VRCAvatarDescriptor> scene, Func<GameObject, string> blueprintId,
+            Func<GameObject, List<KeyValuePair<UnityEngine.Object, BuildTarget>>> overridesOf)
+        {
+            var result = new List<KeyValuePair<VRCAvatarDescriptor, string>>();
+            string blueprint = blueprintId(self.gameObject);
+            List<KeyValuePair<UnityEngine.Object, BuildTarget>> mine = overridesOf(self.gameObject);
+            foreach (VRCAvatarDescriptor other in scene)
+            {
+                if (other == null || other == self)
+                    continue;
+                string how = null;
+                foreach (KeyValuePair<UnityEngine.Object, BuildTarget> named in mine)
+                    if (how == null && named.Key == other)
+                        how = "is the " + PlatformName(named.Value) + " version of this avatar";
+                if (how == null)
+                    foreach (KeyValuePair<UnityEngine.Object, BuildTarget> named in overridesOf(other.gameObject))
+                        if (how == null && named.Key == self)
+                            how = "uses this avatar as its " + PlatformName(named.Value) + " version";
+                if (how == null && !string.IsNullOrEmpty(blueprint) && blueprintId(other.gameObject) == blueprint)
+                    how = "has the same Blueprint ID";
+                if (how != null)
+                    result.Add(new KeyValuePair<VRCAvatarDescriptor, string>(other, how));
+            }
+            return result;
+        }
+
+        private static string PlatformName(BuildTarget platform)
+        {
+            if (platform == BuildTarget.StandaloneWindows || platform == BuildTarget.StandaloneWindows64)
+                return "PC";
+            return platform.ToString(); // "Android", "iOS"
+        }
+
+        // The SDK's Per-Platform Overrides of an avatar: the avatars it names, with their platform. Read by name, so an SDK
+        // without them (or an avatar with none) gives an empty list.
+        internal static List<KeyValuePair<UnityEngine.Object, BuildTarget>> PlatformOverridesOf(GameObject avatar)
+        {
+            var result = new List<KeyValuePair<UnityEngine.Object, BuildTarget>>();
+            Type type = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(a => a.GetType("VRC.SDK3A.Editor.PerPlatformOverrides"))
+                .FirstOrDefault(t => t != null);
+            System.Reflection.MethodInfo get = type != null ? type.GetMethod("GetPlatformOverrides", new[] { typeof(GameObject) }) : null;
+            var options = get != null && avatar != null ? get.Invoke(null, new object[] { avatar }) as System.Collections.IEnumerable : null;
+            if (options == null)
+                return result;
+            foreach (object option in options)
+            {
+                System.Reflection.FieldInfo named = option.GetType().GetField("avatar");
+                System.Reflection.FieldInfo platform = option.GetType().GetField("platform");
+                var other = named != null ? named.GetValue(option) as UnityEngine.Object : null;
+                if (other != null && platform != null)
+                    result.Add(new KeyValuePair<UnityEngine.Object, BuildTarget>(other, (BuildTarget)platform.GetValue(option)));
+            }
+            return result;
         }
 
         // The Blueprint ID of the Pipeline Manager (read by name, so no extra assembly reference is needed).

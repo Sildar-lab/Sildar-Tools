@@ -208,6 +208,8 @@ namespace Sildar.ToggleTweak.Editor
             List<MaMergePart> ma = MaBuildParts.Parts(avatarRoot, "FX");
             foreach (CheckFinding f in CheckTabFindings.FxLayers(FxLayerCache.Get(fx, projectData), HasVrcFury(), ma, MaBuildParts.HasUnreadable(avatarRoot)))
                 section.lines.Add(Line(f.warning ? CheckLevel.Warning : CheckLevel.Info, f.text));
+            foreach (string text in LayerOverwrites.Lines(fx, projectData))
+                section.lines.Add(Line(CheckLevel.Info, text));
             List<NeverSetParameter> neverSet = NeverSetParameters.Find(avatarRoot.GetComponent<VRCAvatarDescriptor>(), projectData,
                 ParameterOwners.BuildTimeNames(avatarRoot));
             foreach (CheckFinding f in CheckTabFindings.NeverSet(neverSet))

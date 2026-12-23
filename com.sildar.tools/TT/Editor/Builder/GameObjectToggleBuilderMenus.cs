@@ -346,7 +346,7 @@ namespace Sildar.ToggleTweak.Editor
 
             newPage.controls.Add(lastPage.controls[movedIndex]);
             lastPage.controls.RemoveAt(movedIndex);
-            lastPage.controls.Add(NewMoreControl(newPage));   // "More" is always the last slot
+            lastPage.controls.Add(NewMoreControl(newPage, owner != null ? owner.icon : null));   // "More" is always the last slot
             newPage.controls.Add(control);
 
             EditorUtility.SetDirty(lastPage);
@@ -681,6 +681,7 @@ namespace Sildar.ToggleTweak.Editor
                     subControls[i] = NewSubMenuControl(g);
 
                 subControls[i].name = g.groupName;
+                SyncMoreIcons(g, subControls[i]);
                 subControls[i].icon = g.icon;
                 subControls[i].subMenu = g.subMenu;
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -146,6 +147,8 @@ namespace Sildar.ToggleTweak.Editor
             }
             if (extras.Count > 10)
                 text.Append("+").Append(extras.Count - 10).Append(" more\n");
+            if (toggle.actions == null || !toggle.actions.Any(a => a != null))
+                text.Append("\nThis card has no rows: these curves are all it does.\n");
             if (GameObjectToggleBuilder.IsImportedCard(toggle))
                 text.Append("\nThis card was imported: these curves came from the creator's clips.\n");
             text.Append("\nA curve another card writes in a shared clip stays. Edit > Undo brings them all back.");

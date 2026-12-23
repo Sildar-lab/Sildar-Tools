@@ -50,7 +50,7 @@ The heart of the tool is the **Menus** tab: that is where you make your toggles.
 1. Open **Tools > Sildar > Toggle Tweak** and go to the **Settings** tab.
 2. Press **Detect avatar**. It uses the avatar selected in the Hierarchy, or the one in the open scene. You can also drag the avatar into the **Avatar** field. All other tabs work on this avatar.
 3. Press **New** next to **Avatar Data**. This makes the folder where **Toggle Tweak** keeps every file it makes for this avatar: clips, menus, icons. Without it, the Parameters tab is read only.
-4. Press **Make TT copies** in the **Avatar files** card, then **Make copies** in the window that opens. The avatar now uses `TT_` copies of its FX controller, Expression Parameters and Menu, so the creator's files never change. Until you do this, the FX Layers tab is read only.
+4. Press **Make TT copies** in the **Avatar files** card, then **Make copies** in the window that opens. The avatar now uses `TT_` copies of its FX controller, Expression Parameters and Menu, so the creator's files never change. Until you do this, the FX Layers tab is read only. If the avatar has no FX controller, parameters or menu at all, press **Make new files** (shown only then): it makes new, empty `TT_` files for the empty fields. The avatar then stops using VRChat's default files for them.
 5. Optional: leave **Apply before build** checked, so everything is applied when you upload.
 
 ![Settings tab](images/tt-settings.png)
@@ -516,7 +516,8 @@ Run this tab before every upload. **Check again** runs it again, and **Copy repo
 - **Validation**: setup problems. Click a line to go there. Many lines have a fix button.
 - **Sync budget**, **PC and Quest**, **All Toggles**, **Combined DBT**: the sync bits in use against the maximum. **Fit budget** offers fewer bits for some cards.
 - **Menus**: a menu has more controls than VRChat allows.
-- **FX layers**: the Write Defaults of the layers, and a warning when they are mixed. It also lists a parameter that animations wait for but nothing on the avatar sets (no menu control, contact, PhysBone, driver or clip), with how many states may never run. It is information only: an OSC app can still set it.
+- **FX layers**: the Write Defaults of the layers, and a warning when they are mixed. It also lists a parameter that animations wait for but nothing on the avatar sets (no menu control, contact, PhysBone, driver or clip), with how many states may never run. It is information only: an OSC app can still set it. It also names a later layer that writes the same value as a card and so wins over it.
+- **PC and Quest**: shown when another version of the avatar is in the open scenes (named in the SDK's Per-Platform Overrides, or with the same Blueprint ID) and its parameter list differs.
 - **Avatar files**: which files the avatar uses, and whether they are `TT_` copies.
 - **Leftovers**: what the Clean up window would remove.
 - **Recent actions (n)**: what **Toggle Tweak** did in this Unity session. **Show** takes you there.

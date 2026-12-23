@@ -263,7 +263,10 @@ namespace Sildar.ToggleTweak.Editor
             }
 
             // An option that looks exactly like the default state changes nothing (a value 0 that writes nothing is never the same).
+            // The curves of the option clips that no row writes count too: a card can do its work through its own clips.
             Dictionary<string, string> defaultState = ResolvedCardState(toggle, 0);
+            List<ClipExtra> extras = ClipExtras(toggle);
+            AnimationClip defaultClip = toggle.FindChoiceOption(0)?.clip;
             foreach (ChoiceOption option in CardButtonOptions(toggle))
             {
                 if (option.value == 0 || toggle.choiceZeroKeeps)
@@ -271,7 +274,7 @@ namespace Sildar.ToggleTweak.Editor
                 Dictionary<string, string> state = ResolvedCardState(toggle, option.value);
                 bool same = state.Count == defaultState.Count && state.All(pair =>
                     defaultState.TryGetValue(pair.Key, out string other) && other == pair.Value);
-                if (same)
+                if (same && !ClipExtrasDiffer(extras, option.clip, defaultClip))
                     warnings.Add("Option " + option.value + " '" + OptionDisplayName(option) +
                                  "' looks the same as the default state (value 0): it changes nothing.");
             }
@@ -304,6 +307,33 @@ namespace Sildar.ToggleTweak.Editor
             if (action.IsTransformAction)
                 return action.GetVector(true).ToString("F5");
             return action.GetValue(true).ToString("R");
+        }
+
+        // True when the two clips differ in a curve that no row writes. A curve only one of them has counts as different.
+        // A clip that does not exist yet says nothing: the rows alone decide.
+        private static bool ClipExtrasDiffer(List<ClipExtra> extras, AnimationClip clip, AnimationClip defaultClip)
+        {
+            if (clip == null || defaultClip == null)
+                return false;
+            foreach (ClipExtra extra in extras)
+                for (int i = 0; i < extra.bindings.Count; i++)
+                {
+                    if (extra.isReference[i])
+                    {
+                        ObjectReferenceKeyframe[] keys = AnimationUtility.GetObjectReferenceCurve(clip, extra.bindings[i]);
+                        ObjectReferenceKeyframe[] others = AnimationUtility.GetObjectReferenceCurve(defaultClip, extra.bindings[i]);
+                        if (keys == null || others == null ? keys != others : !keys.SequenceEqual(others))
+                            return true;
+                    }
+                    else
+                    {
+                        AnimationCurve curve = AnimationUtility.GetEditorCurve(clip, extra.bindings[i]);
+                        AnimationCurve other = AnimationUtility.GetEditorCurve(defaultClip, extra.bindings[i]);
+                        if (curve == null || other == null ? curve != other : !curve.keys.SequenceEqual(other.keys))
+                            return true;
+                    }
+                }
+            return false;
         }
 
         // What every property of the card is in one option: binding key -> value text.
@@ -700,7 +730,7 @@ namespace Sildar.ToggleTweak.Editor
                 for (int k = 0; k < take && index < items.Count; k++)
                     page.controls.Add(items[index++]);
                 if (!last)
-                    page.controls.Add(NewMoreControl(pages[p + 1]));
+                    page.controls.Add(NewMoreControl(pages[p + 1], toggle.icon));
                 EditorUtility.SetDirty(page);
             }
         }

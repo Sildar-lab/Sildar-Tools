@@ -162,6 +162,7 @@ namespace Sildar.ToggleTweak.Editor
                         SyncSubMenuFileName(project, item);
 
                         ControlLocation loc = FindSubMenuControlLocation(project, rootMenu, item.subMenu);
+                        SyncMoreIcons(item, loc != null ? loc.control : null); // before the button gets its new icon
                         if (loc == null)
                         {
                             VRCExpressionsMenu.Control control = NewSubMenuControl(item);
@@ -237,11 +238,35 @@ namespace Sildar.ToggleTweak.Editor
             }
         }
 
-        private static VRCExpressionsMenu.Control NewMoreControl(VRCExpressionsMenu page)
+        // The "More" buttons on a menu's extra pages carry the menu's icon. Written when empty or still equal to the menu
+        // button's icon from before this write: any other icon was set by hand and stays. Call before the button changes.
+        private static void SyncMoreIcons(ToggleGroup group, VRCExpressionsMenu.Control button)
+        {
+            if (group.overflowPages == null || group.overflowPages.Count == 0)
+                return;
+            Texture2D before = button != null ? button.icon : null;
+            foreach (VRCExpressionsMenu page in new[] { group.subMenu }.Concat(group.overflowPages))
+            {
+                if (page == null || page.controls == null)
+                    continue;
+                foreach (VRCExpressionsMenu.Control more in page.controls)
+                {
+                    if (more == null || more.type != VRCExpressionsMenu.Control.ControlType.SubMenu ||
+                        !group.overflowPages.Contains(more.subMenu) || more.icon == group.icon ||
+                        (more.icon != null && more.icon != before))
+                        continue;
+                    more.icon = group.icon;
+                    EditorUtility.SetDirty(page);
+                }
+            }
+        }
+
+        private static VRCExpressionsMenu.Control NewMoreControl(VRCExpressionsMenu page, Texture2D icon)
         {
             return new VRCExpressionsMenu.Control
             {
                 name = MoreControlName,
+                icon = icon,
                 type = VRCExpressionsMenu.Control.ControlType.SubMenu,
                 subMenu = page,
                 parameter = new VRCExpressionsMenu.Control.Parameter { name = "" },

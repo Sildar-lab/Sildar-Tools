@@ -45,6 +45,7 @@ namespace Sildar.ToggleTweak.Editor
                     EditorUtility.SetDirty(next);
             }
 
+            ToggleAssetManager.RepairRoot(projectData);
             avatarRoot = avatar;
             avatarField?.SetValueWithoutNotify(avatar);
 
@@ -86,6 +87,7 @@ namespace Sildar.ToggleTweak.Editor
 
             if (data != null)
             {
+                ToggleAssetManager.RepairRoot(data);
                 if (data.EnsureIds())
                     EditorUtility.SetDirty(data);
 

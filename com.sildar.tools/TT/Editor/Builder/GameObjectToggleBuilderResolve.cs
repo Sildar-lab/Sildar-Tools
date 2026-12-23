@@ -15,6 +15,7 @@ namespace Sildar.ToggleTweak.Editor
         private static VRCAvatarDescriptor ResolveBase(ToggleTweakProjectData project, GameObject avatar, List<string> errors, bool checkAssetRoot)
         {
             if (project == null) { errors.Add("No Avatar Data."); return null; }
+            ToggleAssetManager.RepairRoot(project); // the folder may have been renamed or moved
             if (avatar == null) { errors.Add("Select the avatar in the Settings tab first."); return null; }
             VRCAvatarDescriptor descriptor = AvatarDescriptorUtility.GetDescriptor(avatar);
             if (descriptor == null)

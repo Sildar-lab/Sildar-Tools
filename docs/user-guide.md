@@ -58,7 +58,7 @@ The three tools are one package. You install it once and get all three.
 4. Paste this line and click **Add**. It installs the newest version, and your project stays on that version until you [update](#update):
 
    ```
-   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.8
+   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.9
    ```
 
 5. Wait until Unity has downloaded the package. It shows as **Sildar Tools** in the Package Manager list.
@@ -77,7 +77,7 @@ The three tools are one package. You install it once and get all three.
 3. Add this line right after `"dependencies": {`. It ends with a comma, so it goes before the lines that are already there. Like the line above, it installs the newest version.
 
    ```
-   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.8",
+   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.1.9",
    ```
 
 4. Save the file and go back to Unity. Unity downloads the package.
@@ -112,8 +112,10 @@ All three tools are made so that you can try things without fear.
 
 - **Ctrl+Z undoes it.** Almost every change a tool makes to your avatar or materials is one Undo step. The few exceptions are [listed below](#what-ctrlz-does-not-undo).
 - **Toggle Tweak works on copies.** It makes `TT_` copies of your avatar's FX controller, Expression Parameters and Menu, and changes only those. The files your avatar came with never change. You can switch back to them at any time.
+- **An avatar without these files can start too.** **Make new files** (Settings and Check) fills only the empty ones with new, empty `TT_` files. The avatar then stops using VRChat's default files for them.
 - **Nothing is deleted.** When **Toggle Tweak** cleans up unused files, they go to a **Trash** folder in your project, and you can restore them. **Texture Extractor**'s Cleaner never deletes a texture file.
 - **Each tool keeps its own data.** **Toggle Tweak** keeps its files in an **Avatar Data** folder, and **Component Tweak** keeps its settings in a **Data Asset**. You make them once per avatar, in each tool's Settings tab, before you start.
+- **Toggle Tweak makes `Assets/Sildar/TT/Templates` by itself.** It holds the shader templates. You only need it in version control if you edited a file in it.
 
 <a id="what-ctrlz-does-not-undo"></a>
 

@@ -175,6 +175,27 @@ namespace Sildar.ToggleTweak.Editor
             return root.StartsWith(TtRoot + "/", System.StringComparison.Ordinal);
         }
 
+        // The folder was renamed or moved: assetRoot names no folder, but the data file still lies in <X>/Configurations, so
+        // <X> is the project folder. A valid assetRoot is never touched. No Undo and no SaveAssets on purpose: it runs by
+        // itself (also while a plan is only shown) and can repeat safely. True when it changed the folder.
+        public static bool RepairRoot(ToggleTweakProjectData project)
+        {
+            if (project == null)
+                return false;
+            string old = (project.assetRoot ?? "").TrimEnd('/');
+            if (old.Length > 0 && AssetDatabase.IsValidFolder(old))
+                return false;
+            string path = AssetDatabase.GetAssetPath(project);
+            int end = string.IsNullOrEmpty(path) ? -1 : path.LastIndexOf("/Configurations/", System.StringComparison.Ordinal);
+            if (end <= 0 || end != path.LastIndexOf('/') - "/Configurations".Length)
+                return false;
+            project.assetRoot = path.Substring(0, end);
+            EditorUtility.SetDirty(project);
+            ActionLog.Add("Asset folder", (old.Length == 0 ? "No folder was set." : "The folder '" + old + "' is gone.") +
+                          " Toggle Tweak uses '" + project.assetRoot + "' now, where the data file is.", ActionLevel.Ok);
+            return true;
+        }
+
         // "<assetRoot>/Duplicates": the TT_ copies of FX, Parameters and Menu. Without a project: "Assets/Sildar/TT/<avatar>/Duplicates".
         public static string DuplicatesFolder(ToggleTweakProjectData project, GameObject avatar)
         {

@@ -11,13 +11,15 @@ using VRC.SDK3.Avatars.ScriptableObjects;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // The Settings tab: the avatar, the Avatar Data asset and the avatar files (FX controller, parameters, menu) with "Make TT copies".
+    // The Settings tab: the avatar, the Avatar Data asset and the avatar files (FX controller, parameters, menu) with "Make TT copies" and "Make new files".
     public partial class ToggleTweakWindow
     {
         private ObjectField fxFileField;
         private ObjectField parametersFileField;
         private ObjectField menuFileField;
         private Button makeCopiesButton;
+        private Button newFilesButton;
+        private Label newFilesText;
         private VisualElement baseLayerWarning;
         // The warning that another avatar shares the files: the icon left of New and the line under it.
         private VisualElement sharedFilesIcon;
@@ -45,6 +47,8 @@ namespace Sildar.ToggleTweak.Editor
             parametersFileField = null;
             menuFileField = null;
             makeCopiesButton = null;
+            newFilesButton = null;
+            newFilesText = null;
             baseLayerWarning = null;
             sharedFilesIcon = null;
             sharedFilesRow = null;
@@ -199,9 +203,20 @@ namespace Sildar.ToggleTweak.Editor
             makeCopiesButton = MakeSmallButton("Make TT copies",
                 "Make TT_ copies of the FX, Parameters and Menu for Toggle Tweak. The base layer, gestures and, if you want, " +
                 "face tracking are kept as they are. Originals stay unchanged.", MakeTtCopies);
-            makeCopiesButton.style.marginTop = 2;
-            makeCopiesButton.style.alignSelf = Align.FlexStart;
-            box.Add(makeCopiesButton);
+            var copiesRow = new VisualElement();
+            ToggleTweakUi.Row(copiesRow);
+            copiesRow.style.marginTop = 2;
+            copiesRow.Add(makeCopiesButton);
+            // Only shown when a file is missing (RefreshNewFiles).
+            newFilesButton = ToggleTweakUi.WithLucide(MakeSmallButton("Make new files", NewFilesTip, MakeNewFiles), "plus", "Make new files");
+            copiesRow.Add(newFilesButton);
+            newFilesText = new Label();
+            ToggleTweakUi.Flex(newFilesText, 1, 1);
+            newFilesText.style.minWidth = 0;
+            newFilesText.style.marginLeft = 4;
+            newFilesText.style.whiteSpace = WhiteSpace.Normal;
+            copiesRow.Add(newFilesText);
+            box.Add(copiesRow);
 
             // An FX copy made by the old Duplicate has no base layer (and no gestures): offer the creator's files again.
             baseLayerWarning = new VisualElement();
@@ -285,9 +300,81 @@ namespace Sildar.ToggleTweak.Editor
             parametersFileField.SetValueWithoutNotify(descriptor != null ? descriptor.expressionParameters : null);
             menuFileField.SetValueWithoutNotify(descriptor != null ? descriptor.expressionsMenu : null);
             makeCopiesButton?.SetEnabled(descriptor != null && AvatarCopies.NeedsCopies(descriptor));
+            RefreshNewFiles(descriptor);
             if (baseLayerWarning != null)
                 baseLayerWarning.style.display = FxCopyLacksBaseLayer(descriptor) ? DisplayStyle.Flex : DisplayStyle.None;
             RefreshSharedFiles(descriptor);
+        }
+
+        private const string NewFilesTip = "Fills the empty fields only, with new, empty TT_ files.";
+
+        private void RefreshNewFiles(VRCAvatarDescriptor descriptor)
+        {
+            if (newFilesButton == null)
+                return;
+            int missing = AvatarNewFiles.Find(descriptor).Count;
+            DisplayStyle shown = missing > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            newFilesButton.style.display = shown;
+            newFilesText.style.display = shown;
+            newFilesText.text = missing == 0 ? "" : missing == 1 ? "1 file is missing." : missing + " files are missing.";
+        }
+
+        // "Make new files": asks, then makes the empty files and puts them on the avatar (MakeNewFilesNow).
+        private void MakeNewFiles()
+        {
+            VRCAvatarDescriptor descriptor = AvatarDescriptorUtility.GetDescriptor(avatarRoot);
+            if (descriptor == null)
+            {
+                EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "Select the avatar first.", "OK");
+                return;
+            }
+            AvatarNewFiles.Missing missing = AvatarNewFiles.Find(descriptor);
+            if (!missing.Any)
+                return;
+            // Checked before any file is made: without the FX entry there is nowhere to put the controller.
+            if (missing.fx && !AvatarNewFiles.HasFxSlot(descriptor))
+            {
+                EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, NoPlayableLayersText, "OK");
+                return;
+            }
+            if (!EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle,
+                    AvatarNewFiles.Question(missing, ToggleAssetManager.DuplicatesFolder(projectData, avatarRoot)), "Make new files", "Cancel"))
+                return;
+
+            string failedText = MakeNewFilesNow(descriptor);
+            if (failedText != null)
+                EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, failedText, "OK");
+        }
+
+        internal const string NoPlayableLayersText = "The avatar's playable layers are not set up yet. Nothing was made. Select the avatar " +
+                                                     "once in the Hierarchy, so the Inspector shows it, then try again.";
+
+        // The work of "Make new files" after the question, without dialogs. Null when done (or nothing was missing), else what
+        // went wrong: then no file is left and nothing on the avatar changed.
+        internal string MakeNewFilesNow(VRCAvatarDescriptor descriptor)
+        {
+            AvatarNewFiles.Missing missing = AvatarNewFiles.Find(descriptor);
+            if (!missing.Any)
+                return null;
+            if (missing.fx && !AvatarNewFiles.HasFxSlot(descriptor))
+                return NoPlayableLayersText;
+
+            string folder = ChooseDuplicateFolder();
+            AvatarCopies.Made made = AvatarNewFiles.Make(missing, folder,
+                ToggleAssetManager.AvatarFolderName(descriptor.gameObject) ?? "Avatar");
+            if (made.Failed)
+            {
+                string failedText = "Could not make " + string.Join(", ", made.failed.ToArray()) + " in " + folder +
+                                    ". No file was made and the avatar is unchanged.";
+                ActionLog.Add("Make new files", failedText, ActionLevel.Warning);
+                return failedText;
+            }
+
+            SetAvatarFiles(descriptor, made.fx, made.parameters, made.menu, "Toggle Tweak: Use new files");
+            RefreshAfterAvatarFileChange();
+            RefreshAvatarFiles();
+            ActionLog.Add("Make new files", "Made the " + missing.Names + " in " + folder + ".", ActionLevel.Ok);
+            return null;
         }
 
         // The warning by Avatar Data. It stays after New: an empty Avatar Data next to shared files is when Clean up and new

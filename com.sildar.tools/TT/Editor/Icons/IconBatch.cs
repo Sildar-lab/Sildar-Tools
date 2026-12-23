@@ -34,7 +34,7 @@ namespace Sildar.ToggleTweak.Editor
 
     internal static class IconBatch
     {
-        // Every item that can hold an icon. A Choice toggle's first option (value 0) has no icon field, so it is left out.
+        // Every item that can hold an icon. A Choice toggle's first option (value 0) only when the card has a button for it.
         public static List<IconBatchItem> Items(ToggleTweakProjectData project)
         {
             var items = new List<IconBatchItem>();
@@ -47,7 +47,7 @@ namespace Sildar.ToggleTweak.Editor
                 if (t.kind != ToggleKind.Choice || t.choiceOptions == null) continue;
                 foreach (ChoiceOption option in t.choiceOptions)
                 {
-                    if (option == null || option.value == 0) continue;
+                    if (option == null || (option.value == 0 && !t.choiceZeroButton)) continue;
                     ChoiceOption o = option;
                     Add(items, IconTarget.For(t, o), "Option", () => o.icon);
                 }
