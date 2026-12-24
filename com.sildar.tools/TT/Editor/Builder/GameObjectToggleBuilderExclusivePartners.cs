@@ -33,7 +33,7 @@ namespace Sildar.ToggleTweak.Editor
                 {
                     ToggleConfiguration other = project.toggles.FirstOrDefault(t => t != null && t.Id == id);
                     if (other == null || other == toggle || (!other.applied && other != applying) || other.kind != ToggleKind.Toggle || other.onClip == null ||
-                        string.IsNullOrEmpty(other.parameterName) || partners.Contains(other))
+                        string.IsNullOrEmpty(other.parameterName) || IsSwitchless(other) || partners.Contains(other))
                         continue;
                     if (controller.parameters.Any(p => p.name == other.parameterName && p.type == AnimatorControllerParameterType.Bool))
                         partners.Add(other);

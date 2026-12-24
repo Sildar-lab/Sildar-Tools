@@ -86,7 +86,7 @@ namespace Sildar.ToggleTweak.Editor
         // Bits this toggle costs: 0 when the toggle is not synced.
         public static int SyncCostOf(ToggleTweakProjectData project, ToggleConfiguration toggle, ToggleParameterKind kind, SyncSettings sync)
         {
-            return GetSynced(project, toggle) ? SyncCost(kind, sync) : 0;
+            return !IsSwitchless(toggle) && GetSynced(project, toggle) ? SyncCost(kind, sync) : 0;
         }
 
         // Cost of an existing parameter (0 when it is not synced).
@@ -250,6 +250,10 @@ namespace Sildar.ToggleTweak.Editor
             {
                 // A card without rows still counts when its clip does the work (imported dissolve cards).
                 if (toggle == null || ((toggle.actions == null || toggle.actions.Count == 0) && !HasClipOnlyContent(toggle)))
+                    continue;
+
+                // Without a menu switch only an old switch that the next Apply takes changes the budget.
+                if (IsSwitchless(toggle) && !SwitchLeaves(project, toggle, parameters))
                     continue;
 
                 ToggleParameterKind kind = GetKind(project, toggle);

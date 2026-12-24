@@ -482,43 +482,59 @@ namespace Sildar.ToggleTweak.Editor
         // while it plays. Nothing writes the shapes: it stays where Apply put it.
         private static void PlaceReactionsLayer(ToggleTweakProjectData project, VRCAvatarDescriptor descriptor, AnimatorController fx, ReactionSetupResult result)
         {
-            if (MoveReactionsLayerAfterWriters(project, descriptor, fx, out string after))
-                result.built.Add("Layer '" + EyeReactionFind.ReactionsLayerName + "' placed after '" + after + "'.");
+            int from = FindLayerIndex(fx, EyeReactionFind.ReactionsLayerName);
+            OrderReactionLayers(project, descriptor, fx);
+            int to = FindLayerIndex(fx, EyeReactionFind.ReactionsLayerName);
+            if (to != from && to > 0)
+                result.built.Add("Layer '" + EyeReactionFind.ReactionsLayerName + "' placed after '" + fx.layers[to - 1].name + "'.");
         }
 
-        // True while BuildReactions runs: its own Apply must not move the layer (the Build places it and says so).
+        // True while BuildReactions runs: its own Apply must not move the layers (the Build places them and says so).
         private static bool reactionsBuilding;
 
-        // Every Apply of any card: a Reactions layer that is no longer after the last eyelid writer (a toggle built later that writes
-        // Eye Closed, a Blink built again) moves behind it. Only that layer moves; nothing else changes order.
+        // Every Apply of any card: the Reaction layers (Eyes setup and the Reaction cards) that no longer stand where they win
+        // or lose as wanted move (a toggle built later that writes Eye Closed, a Blink built again, a hand move).
         private static void KeepReactionsLayerLast(ToggleTweakProjectData project, VRCAvatarDescriptor descriptor, AnimatorController fx)
         {
-            if (reactionsBuilding || project == null || project.toggles == null || descriptor == null || fx == null || !project.toggles.Any(t => t != null && t.reactionSetup))
-                return;
-            MoveReactionsLayerAfterWriters(project, descriptor, fx, out _);
+            if (!reactionsBuilding)
+                OrderReactionLayers(project, descriptor, fx);
         }
 
-        // Moves the Reactions layer behind the last layer that writes its shapes; false when it is already there or has no place to go.
-        private static bool MoveReactionsLayerAfterWriters(ToggleTweakProjectData project, VRCAvatarDescriptor descriptor, AnimatorController fx, out string after)
+        // Moves only the Reaction layers that stand wrong (WantedLayerOrder) and returns how many moved.
+        internal static int OrderReactionLayers(ToggleTweakProjectData project, VRCAvatarDescriptor descriptor, AnimatorController fx)
         {
-            after = "";
-            int from = FindLayerIndex(fx, EyeReactionFind.ReactionsLayerName);
-            if (from < 0)
-                return false;
+            if (project == null || project.toggles == null || descriptor == null || fx == null ||
+                !project.toggles.Any(t => t != null && (t.reactionSetup || t.liveSetup)))
+                return 0;
+            List<int> wanted = WantedLayerOrder(project, descriptor, fx, out HashSet<int> managed);
+            List<int> current = Enumerable.Range(0, wanted.Count).ToList();
+            int moves = 0;
+            for (int i = 1; i < wanted.Count; i++)
+            {
+                // In the wanted order, each Reaction layer goes right behind the layer before it.
+                if (!managed.Contains(wanted[i]))
+                    continue;
+                int from = current.IndexOf(wanted[i]);
+                int before = current.IndexOf(wanted[i - 1]);
+                int to = from > before ? before + 1 : before;
+                if (to == from)
+                    continue;
+                MoveLayerKeepControls(fx, from, to);
+                current.RemoveAt(from);
+                current.Insert(to, wanted[i]);
+                moves++;
+            }
+            return moves;
+        }
+
+        // The last layer that writes an eyelid shape or is the blink layer, not counting Reaction layers; -1 when none.
+        private static int EyelidWriterIndex(ToggleTweakProjectData project, VRCAvatarDescriptor descriptor, AnimatorController fx)
+        {
             EyeReactionFindResult now = EyeReactionFind.Find(fx, descriptor, project);
-            int last = now.LastWriterIndex();
             ToggleConfiguration blink = project.toggles.FirstOrDefault(t => t != null && t.loopSetup);
             string blinkLayer = blink != null ? blink.layerName : now.blinkLayerName;
-            if (!string.IsNullOrEmpty(blinkLayer))
-                last = Math.Max(last, FindLayerIndex(fx, blinkLayer));
-            if (last < 0 || last == from)
-                return false;
-            int to = from > last ? last + 1 : last;
-            if (to == from)
-                return false;
-            MoveLayerKeepControls(fx, from, to);
-            after = fx.layers[to - 1].name;
-            return true;
+            int last = now.LastWriterIndex();
+            return string.IsNullOrEmpty(blinkLayer) ? last : Math.Max(last, FindLayerIndex(fx, blinkLayer));
         }
 
         // ------------------------------------------------------------ Remove: the creator layers come back

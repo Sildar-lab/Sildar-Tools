@@ -8,7 +8,8 @@ namespace Sildar.ToggleTweak.Editor
 {
     // A later layer that wins over a card (Check tab, FX layers): a layer that is not Toggle Tweak's, after the card's own
     // layer or the combined DBT layer, whose clips write the same path, type and property. Only Override layers with weight
-    // above 0. A card in the combined DBT writes through its own tree there. Read only.
+    // above 0. A card in the combined DBT writes through its own tree there. The layer a Reaction card loses to gets no
+    // line for that card. Read only.
     internal static class LayerOverwrites
     {
         internal const int MaxLines = 6;
@@ -33,25 +34,34 @@ namespace Sildar.ToggleTweak.Editor
             if (fx == null || project == null || project.toggles == null)
                 return pairs;
             var cards = new List<KeyValuePair<string, HashSet<string>>>(); // card name, curves; the layers so far
+            var losesTo = new Dictionary<HashSet<string>, string>(); // a Reaction card's curves -> the layer it loses to
             foreach (AnimatorControllerLayer layer in fx.layers)
             {
                 ToggleConfiguration card;
                 FxLayerOwner owner = FxLayerOwners.OwnerOf(project, layer.name, out card);
                 IEnumerable<Motion> motions = MenuImportScanner.AllStates(layer.stateMachine).Select(s => s.motion);
                 if (owner == FxLayerOwner.TtCard)
+                {
                     cards.Add(new KeyValuePair<string, HashSet<string>>(card.toggleName, Curves(motions.SelectMany(m => Clips(m, 0)))));
+                    if (card.liveSetup && card.live != null)
+                        losesTo[cards[cards.Count - 1].Value] = card.live.losesToLayer;
+                }
                 else if (owner == FxLayerOwner.Dbt)
                     AddDbtCards(cards, project, motions);
                 else if (owner == FxLayerOwner.Creator && cards.Count > 0 && layer.defaultWeight > 0f &&
                          layer.blendingMode == AnimatorLayerBlendingMode.Override)
                 {
                     HashSet<string> written = Curves(motions.SelectMany(m => Clips(m, 0)));
-                    pairs.AddRange(cards.Where(c => c.Value.Overlaps(written))
+                    pairs.AddRange(cards.Where(c => c.Value.Overlaps(written) && !(losesTo.TryGetValue(c.Value, out string to) && to == layer.name))
                         .Select(c => new KeyValuePair<string, string>(layer.name, c.Key)));
                 }
             }
             return pairs.Distinct().ToList();
         }
+
+        // Every value the layer's clips write (path, type, property).
+        internal static HashSet<string> CurvesOf(AnimatorControllerLayer layer) =>
+            Curves(MenuImportScanner.AllStates(layer.stateMachine).SelectMany(s => Clips(s.motion, 0)));
 
         // The cards of the combined DBT layer: each owns the tree that blends on its parameter.
         private static void AddDbtCards(List<KeyValuePair<string, HashSet<string>>> cards, ToggleTweakProjectData project,

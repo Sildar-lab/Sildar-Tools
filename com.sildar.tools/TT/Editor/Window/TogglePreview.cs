@@ -146,10 +146,11 @@ namespace Sildar.ToggleTweak.Editor
         // ---------------------------------------------------------------- Bool toggle preview (AnimationMode)
 
         // The state the Bool preview shows: the Default state (Default on = the On look, Default off = the Off look).
-        // Pressing the Default box while the preview runs restarts it with the other state.
+        // Pressing the Default box while the preview runs restarts it with the other state. A Reaction card has no
+        // Default box: its preview is always the full On look.
         public static bool BoolShowsOn(ToggleConfiguration toggle)
         {
-            return toggle.defaultEnabled;
+            return toggle.liveSetup || toggle.defaultEnabled;
         }
 
         // Null when the Bool toggle can be previewed, otherwise the reason. skippedNote is null or a text about skipped actions.

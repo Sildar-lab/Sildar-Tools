@@ -133,7 +133,7 @@ namespace Sildar.ToggleTweak.Editor
             System.Action refresh = () => StylePreviewButton(button, TogglePreview.IsActiveFor(id) && TogglePreview.ActiveIsBool);
 
             string tip = (showsOn ? "Shows the On state" : "Shows the Off state") +
-                         " (the Default state). Nothing is saved. Press again to reset.";
+                         (toggle.liveSetup ? " (the full look)" : " (the Default state)") + ". Nothing is saved. Press again to reset.";
             if (reason != null)
                 tip += "\nNot available: " + reason;
             else if (skippedNote != null)

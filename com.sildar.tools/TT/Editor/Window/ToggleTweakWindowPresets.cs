@@ -213,9 +213,7 @@ private VisualElement BuildPresetHeader(PresetConfiguration preset)
             Button addRow = null;
             addRow = MakeSmallButton("+ Row", null, () =>
             {
-                // A preset cannot set a puppet, so puppet cards are not offered.
-                List<string> allIds = projectData.toggles.Where(x => x != null && x.kind != ToggleKind.Puppet).Select(x => x.Id).ToList();
-                List<MenuPickerNode> tree = BuildToggleTree(allIds, PresetTargetLabel, null);
+                List<MenuPickerNode> tree = BuildToggleTree(PresetTargetIds(null), PresetTargetLabel, null);
                 string presetId = preset.Id;
                 MenuPickerPopup.ShowToggles(addRow.worldBound, tree, null, "", pickedId =>
                 {
@@ -407,8 +405,7 @@ private VisualElement BuildPresetHeader(PresetConfiguration preset)
                 () => row.targetToggleId ?? "",
                 () =>
                 {
-                    // A puppet cannot be a preset target; one chosen earlier stays listed (it is skipped with a note at Apply).
-                    List<string> list = projectData.toggles.Where(x => x != null && (x.kind != ToggleKind.Puppet || x.Id == row.targetToggleId)).Select(x => x.Id).ToList();
+                    List<string> list = PresetTargetIds(row.targetToggleId);
                     if (!string.IsNullOrEmpty(row.targetToggleId) && target == null)
                         list.Add(row.targetToggleId);
                     return list;
@@ -439,6 +436,15 @@ private VisualElement BuildPresetHeader(PresetConfiguration preset)
             return targetPopup;
         }
 
+        // The cards a preset row can set: no puppet and no card without a menu switch. keepId (the row's pick) stays listed,
+        // so a row that lost its target's switch still shows which card it means.
+        private List<string> PresetTargetIds(string keepId)
+        {
+            return projectData.toggles
+                .Where(x => x != null && (x.Id == keepId || x.kind != ToggleKind.Puppet && !GameObjectToggleBuilder.IsSwitchless(x)))
+                .Select(x => x.Id).ToList();
+        }
+
         // Value of a preset row: depends on the type of the target (hint, radial value, Choice option or On / Off).
         private VisualElement MakePresetValueField(PresetConfiguration preset, PresetRow row, ToggleConfiguration target)
         {
@@ -452,6 +458,15 @@ private VisualElement BuildPresetHeader(PresetConfiguration preset)
                 if (!string.IsNullOrEmpty(row.targetToggleId))
                     hint.style.color = ToggleTweakStyle.Orange;
                 return hint;
+            }
+            if (GameObjectToggleBuilder.IsSwitchless(target))
+            {
+                var none = new Label("(no menu switch)");
+                none.tooltip = "A preset cannot set a card without a menu switch. Tick 'Menu switch' on its card or remove the row.";
+                none.style.opacity = 0.7f;
+                none.style.unityFontStyleAndWeight = FontStyle.Italic;
+                none.style.color = ToggleTweakStyle.Orange;
+                return none;
             }
             if (target.kind == ToggleKind.Puppet)
             {

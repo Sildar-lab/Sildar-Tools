@@ -98,7 +98,7 @@ namespace Sildar.ToggleTweak.Editor
                     AnimatorControllerParameter[] animParams = c.controller.parameters;
                     for (int i = 0; i < animParams.Length; i++)
                     {
-                        if (animParams[i].name == info.parameterName)
+                        if (animParams[i].name == info.parameterName && !info.animParamNotAdded)
                         {
                             c.controller.RemoveParameter(i);
                             break;
@@ -135,6 +135,18 @@ namespace Sildar.ToggleTweak.Editor
                         if (list.RemoveAll(p => p != null && p.name == extra.name) > 0)
                             c.parameters.parameters = list.ToArray();
                     }
+                }
+            }
+
+            // Reaction card: the value and pause parameters it added, each only when nothing else uses it.
+            public void RemoveLiveParameters()
+            {
+                foreach (ExtraParameter extra in info.liveParameters)
+                {
+                    if (extra.users.Count == 0)
+                        c.controller.RemoveParameter(Array.FindIndex(c.controller.parameters, p => p.name == extra.name));
+                    else if (extra.heir != null && !extra.heir.live.addedParameters.Contains(extra.name))
+                        extra.heir.live.addedParameters.Add(extra.name);
                 }
             }
 
@@ -211,6 +223,9 @@ namespace Sildar.ToggleTweak.Editor
                 }
                 toggle.parameterIsExternal = false;
                 toggle.appliedBindings = new List<AppliedBinding>();
+                // Taken, handed to another card, or kept for another user: none of them is this card's to remove anymore.
+                if (toggle.liveSetup && toggle.live != null)
+                    toggle.live.addedParameters.Clear();
             }
 
             // Exclusive partners and the Vector defaults layer are rebuilt without this toggle.

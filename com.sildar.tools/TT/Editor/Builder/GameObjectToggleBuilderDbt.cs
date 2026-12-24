@@ -43,6 +43,9 @@ namespace Sildar.ToggleTweak.Editor
             if (project == null || toggle == null)
                 return "No Avatar Data.";
 
+            if (toggle.liveSetup)
+                return "A live value drives it, so it keeps its own FX layer.";
+
             // The DBT must never touch the parameters or layers of VRChat itself (GestureLeft, Viseme, ...).
             string reserved = ReservedParameterBlocker(toggle.parameterName);
             if (reserved.Length > 0)

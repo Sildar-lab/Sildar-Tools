@@ -101,6 +101,7 @@ namespace Sildar.ToggleTweak.Editor
             run.AddSyncBudgetWarning();
             run.AddWriteDefaultsWarnings();
             run.AddCombinedDbtWarning();
+            run.AddLiveLines();
 
             return plan;
         }
@@ -252,8 +253,13 @@ namespace Sildar.ToggleTweak.Editor
                 // The binding type of material actions depends on the renderer type.
                 RefreshRendererTypes(toggle, avatar);
 
+                // Read before the layer is rebuilt without it.
+                bool switchLeft = HasSwitchOnAvatar(toggle, c.controller, parameterName);
+                List<string> switchFiles = null;
+
                 toggle.parameterName = parameterName;
                 toggle.parameterIsExternal = external;
+                NameLiveBone(project, toggle, avatar, parameterName);
                 if (puppetNames != null)
                 {
                     EnsurePuppetPositions(toggle);
@@ -269,12 +275,16 @@ namespace Sildar.ToggleTweak.Editor
                 ApplyAnimatorSide(project, toggle, avatar, c, kind, parameterName, puppetNames, external, layerName, writeDefaults, staleDbt, useDbt, defaultValue);
                 if (kind == ToggleParameterKind.ChoiceCard)
                     RemoveLegacyChoiceLayers(c.controller, toggle);
-                foreach (string n in puppetNames ?? new List<string> { parameterName })
-                    EnsureExpressionParameterOfKind(
-                        c.parameters, n, kind, defaultValue, GetSaved(project, toggle), GetSynced(project, toggle),
-                        GetSyncSettings(project, toggle, kind), external);
+                if (!IsSwitchless(toggle))
+                    foreach (string n in puppetNames ?? new List<string> { parameterName })
+                        EnsureExpressionParameterOfKind(
+                            c.parameters, n, kind, defaultValue, GetSaved(project, toggle), GetSynced(project, toggle),
+                            GetSyncSettings(project, toggle, kind), external);
                 FinishAxisSwitch(puppetSwitch, c, puppetNames);
-                EnsureMenuPlacement(project, toggle, c, parameterName);
+                if (!IsSwitchless(toggle))
+                    EnsureMenuPlacement(project, toggle, c, parameterName);
+                else if (switchLeft)
+                    switchFiles = RemoveSwitch(project, toggle, c, parameterName);
 
                 // Vector parts (for example lilToon Hue = _MainTexHSVG.x): keep the other parts at the
                 // material's values, so they never become 0.
@@ -290,6 +300,8 @@ namespace Sildar.ToggleTweak.Editor
                     KeepReactionsLayerLast(project, c.descriptor, c.controller);
 
                 MarkAppliedAndSave(project, toggle, c);
+                if (switchFiles != null && switchFiles.Count > 0)
+                    DeleteToggleTweakFiles(project, switchFiles);
 
                 if (saveBatchDepth > 0)
                 {
@@ -397,13 +409,117 @@ namespace Sildar.ToggleTweak.Editor
                 if (puppetNames != null)
                     foreach (string n in puppetNames)
                         EnsureAnimatorParameterOfKind(c.controller, n, kind, defaultValue, external);
-                else
+                else if (!IsSwitchless(toggle))
+                {
+                    bool added = !c.controller.parameters.Any(p => p.name == parameterName);
                     EnsureAnimatorParameterOfKind(c.controller, parameterName, kind, defaultValue, external);
-                toggle.layerName = EnsureLayer(c.controller, layerName, toggle, parameterName, writeDefaults, kind, project);
+                    if (added && toggle.liveSetup)
+                        RememberLiveParameter(toggle, parameterName);
+                }
+                toggle.layerName = EnsureLayer(c.controller, layerName, toggle, parameterName, writeDefaults, kind, project, avatar);
                 toggle.inDbt = false;
                 if (kind == ToggleParameterKind.Toggle)
                     EnsureOffOtherOnState(project, c.controller, toggle, parameterName, writeDefaults);
             }
+        }
+
+        // ------------------------------------------------------- a card without a menu switch
+
+        // A Reaction card whose "Menu switch" tick is off: no Expression Parameter, no menu control, no switch condition.
+        // parameterName stays: it is the name the switch gets back.
+        internal static bool IsSwitchless(ToggleConfiguration toggle) =>
+            toggle != null && toggle.liveSetup && toggle.live != null && !toggle.live.menuSwitch;
+
+        // The tick is off, the switch Toggle Tweak made is still on the avatar and the next Apply takes it: the same decision
+        // as Apply's, so a parameter that something else keeps stays counted. parameters: of the avatar in an open scene.
+        internal static bool SwitchLeaves(ToggleTweakProjectData project, ToggleConfiguration toggle, VRCExpressionParameters parameters)
+        {
+            if (!IsSwitchless(toggle) || !IsOnAvatar(toggle) || toggle.parameterIsExternal ||
+                !toggle.live.addedParameters.Contains(toggle.parameterName))
+                return false;
+            VRCAvatarDescriptor descriptor = AvatarDescriptorUtility.SceneAvatars().FirstOrDefault(d => d.expressionParameters == parameters);
+            AnimatorController fx = descriptor != null ? GetFxAnimatorController(descriptor) : null;
+            if (fx == null || descriptor.expressionsMenu == null)
+                return false;
+            var c = new Context { descriptor = descriptor, controller = fx, parameters = parameters, menu = descriptor.expressionsMenu };
+            return AnalyzeSwitch(project, toggle, c, toggle.parameterName, RebuiltBySwitchOff(project, toggle, fx, toggle.layerName)).kept == null;
+        }
+
+        // The layers Apply writes without the switch before it removes it: the card's layer (unless it was changed by hand)
+        // and its exclusive partners' "Off (other on)" states.
+        private static List<string> RebuiltBySwitchOff(ToggleTweakProjectData project, ToggleConfiguration toggle,
+                                                       AnimatorController fx, string layerName)
+        {
+            List<string> rebuilt = ExclusivePartners(project, toggle, fx).Select(t => t.layerName).ToList();
+            int own = FindLayerIndex(fx, layerName);
+            AnimatorStateMachine machine = own >= 0 ? fx.layers[own].stateMachine : null;
+            if (machine != null && machine.states.Length == 2 && FindState(machine, IdleStateName) != null &&
+                FindState(machine, LiveStateName) != null)
+                rebuilt.Add(layerName);
+            return rebuilt;
+        }
+
+        // Also a switch on a parameter that is not Toggle Tweak's: then only the card's layer and menu control know it.
+        private static bool HasSwitchOnAvatar(ToggleConfiguration toggle, AnimatorController fx, string name)
+        {
+            if (!IsSwitchless(toggle) || !IsOnAvatar(toggle) || string.IsNullOrEmpty(name))
+                return false;
+            if (toggle.live.addedParameters.Contains(name))
+                return true;
+            int own = FindLayerIndex(fx, toggle.layerName);
+            return own >= 0 && StateMachineUsesParameter(fx.layers[own].stateMachine, name);
+        }
+
+        private sealed class SwitchRemoval
+        {
+            public ControlLocation control;   // the card's menu control; null when there is none
+            public bool animator, expression; // that parameter is removed
+            public string kept;               // why the parameters stay; null = nothing keeps them
+        }
+
+        // Read only. rebuilt: layers Apply writes without the switch before it removes anything (the plan asks before that).
+        private static SwitchRemoval AnalyzeSwitch(ToggleTweakProjectData project, ToggleConfiguration toggle, Context c,
+                                                   string name, IEnumerable<string> rebuilt = null)
+        {
+            var found = new SwitchRemoval { control = FindToggleControlLocation(project, c.menu, name, ToggleParameterKind.Toggle) };
+            List<string> users = FindParameterUsers(c.descriptor, c.controller, name, -1);
+            foreach (string layer in rebuilt ?? Enumerable.Empty<string>())
+                users.Remove("layer '" + layer + "'");
+            users.AddRange(project.toggles.Where(t => t != null && t != toggle && t.parameterName == name)
+                .Select(t => "another toggle configuration '" + t.toggleName + "'"));
+            users.AddRange(project.presets.Where(p => p != null && p.parameterName == name).Select(p => "preset '" + p.presetName + "'"));
+            int controls = AllMenuAssets(project, c.menu).Sum(page => page.controls.Count(
+                control => control != null && control.parameter != null && control.parameter.name == name));
+            if (controls > (found.control != null ? 1 : 0))
+                users.Add("another menu control");
+
+            found.kept = toggle.parameterIsExternal ? "not made by Toggle Tweak"
+                : users.Count > 0 ? "still used by " + string.Join(", ", users.ToArray()) : null;
+            found.expression = found.kept == null && c.parameters.parameters.Any(p => p != null && p.name == name);
+            found.animator = found.kept == null && toggle.live.addedParameters.Contains(name) && c.controller.parameters.Any(p => p.name == name);
+            return found;
+        }
+
+        // The menu control goes, and the two parameters when nothing else uses them. Returns the files of emptied extra menu
+        // pages, for the Trash folder. A group menu stays, also when empty (a group without cards has one too).
+        private static List<string> RemoveSwitch(ToggleTweakProjectData project, ToggleConfiguration toggle, Context c, string name)
+        {
+            SwitchRemoval found = AnalyzeSwitch(project, toggle, c, name);
+            var files = new List<string>();
+            if (found.control != null)
+            {
+                found.control.page.controls.Remove(found.control.control);
+                EditorUtility.SetDirty(found.control.page);
+                if (found.control.pageIndex > 0)
+                    CleanupEmptyPage(project, c.menu, found.control.owner, found.control.pageIndex, files);
+            }
+            if (found.animator)
+                c.controller.RemoveParameter(Array.FindIndex(c.controller.parameters, p => p.name == name));
+            if (found.expression)
+                c.parameters.parameters = c.parameters.parameters.Where(p => p == null || p.name != name).ToArray();
+            // Taken, or kept for another user: either way it is not the card's to remove anymore.
+            toggle.live.addedParameters.Remove(name);
+            return files;
         }
 
         // Step 5 of Apply: mark the toggle applied, set every changed asset dirty and save (not inside a batch).
@@ -449,6 +565,8 @@ namespace Sildar.ToggleTweak.Editor
             ResolveGroupChain(project, toggle.groupId, "toggle", null, errors, out c.group, out c.chain);
             if (c.menu == null)
                 errors.Add(ApplyProblems.NoExpressionsMenu);
+            if (toggle.liveSetup && errors.Count == 0)
+                errors.AddRange(PlanLive(project, toggle, avatar, c.controller, toggle.layerName, ResolveParameterName(project, toggle, c)).errors);
 
             return errors.Count == 0 ? c : null;
         }
@@ -612,11 +730,16 @@ namespace Sildar.ToggleTweak.Editor
 
         private static string EnsureLayer(
             AnimatorController controller, string layerName, ToggleConfiguration toggle,
-            string parameterName, bool writeDefaults, ToggleParameterKind kind, ToggleTweakProjectData project = null)
+            string parameterName, bool writeDefaults, ToggleParameterKind kind, ToggleTweakProjectData project = null,
+            GameObject avatar = null)
         {
             int index = FindLayerIndex(controller, layerName);
             if (index < 0)
+            {
                 index = AddLayerFullWeight(controller, layerName);
+                if (toggle.liveSetup && kind == ToggleParameterKind.Toggle)
+                    index = PlaceNewLiveLayer(controller, project, index);
+            }
 
             AnimatorControllerLayer layer = controller.layers[index];
             AnimatorStateMachine machine = layer.stateMachine;
@@ -632,6 +755,14 @@ namespace Sildar.ToggleTweak.Editor
             {
                 // Eyes setup, Reactions: Idle / Headpat / Poke Both / Poke L / Poke R, layer weight 0 while idle.
                 if (EnsureReactionStates(controller, machine, toggle, index, writeDefaults, layer.name))
+                    SetReactionLayerWeightZero(controller, index);
+                return layer.name;
+            }
+
+            if (toggle.liveSetup && kind == ToggleParameterKind.Toggle)
+            {
+                // Reaction card: Idle / Live, layer weight 0 while idle.
+                if (EnsureLiveStates(project, controller, machine, toggle, avatar, index, writeDefaults, layer.name, parameterName))
                     SetReactionLayerWeightZero(controller, index);
                 return layer.name;
             }

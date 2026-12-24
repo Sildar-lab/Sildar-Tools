@@ -389,6 +389,7 @@ namespace Sildar.ToggleTweak.Editor
             {
                 menu.AddItem(new GUIContent("Toggle"), false, CreateToggle);
                 menu.AddItem(new GUIContent("Preset"), false, AddPreset);
+                menu.AddItem(new GUIContent("Reaction"), false, CreateReaction);
                 menu.AddItem(new GUIContent("Menu"), false, CreateGroup);
                 // Eyes setup (blink, headpat and eye poke reactions) lives here since Settings lost its button; same rule as before.
                 menu.AddSeparator("");
@@ -402,6 +403,7 @@ namespace Sildar.ToggleTweak.Editor
             {
                 menu.AddItem(new GUIContent("Toggle"), false, () => CreateToggleIn(group));
                 menu.AddItem(new GUIContent("Preset"), false, () => CreatePresetIn(group));
+                menu.AddItem(new GUIContent("Reaction"), false, () => CreateReactionIn(group));
                 menu.AddItem(new GUIContent("Menu"), false, () => CreateGroupIn(group));
             }
             menu.DropDown(bounds);

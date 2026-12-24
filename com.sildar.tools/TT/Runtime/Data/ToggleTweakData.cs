@@ -216,6 +216,87 @@ namespace Sildar.ToggleTweak
         public string sourceLayer = "";
     }
 
+    // Reaction cards (live cards): a card that moves by itself with a value. Saved data: new values are only added at the end
+    // of these enums, and later features only ADD fields to LiveReaction.
+
+    // What drives the card. None = a new card, nothing picked yet.
+    public enum LiveSource
+    {
+        None,
+        PhysBone,
+        Contact,
+        VRChat
+    }
+
+    // Which value of the source. A Contact Receiver writes one value only, so it stays None there.
+    public enum LiveValue
+    {
+        None,
+        // PhysBone
+        Grabbed,
+        Posed,
+        Angle,
+        Stretch,
+        Squish,
+        // VRChat
+        Voice,
+        Falling,
+        Rising,
+        WalkSpeed,
+        Turning,
+        CrouchHeight,
+        TriggerLeft,
+        TriggerRight,
+        Afk
+    }
+
+    // Follow = as strong as the value (start = 0%, end = 100%). Switch = on at onAt, off again at offAt.
+    public enum LiveMove
+    {
+        Follow,
+        Switch
+    }
+
+    public enum LiveTest
+    {
+        IsOn,
+        IsOff,
+        Above,
+        Below
+    }
+
+    // "Only while": one condition on a parameter the FX already has. An empty name = no condition.
+    [Serializable]
+    public class LiveCondition
+    {
+        public string parameter = "";
+        public LiveTest test;
+        public float number;
+    }
+
+    [Serializable]
+    public class LiveReaction
+    {
+        public LiveSource source;
+        // PhysBone / Contact: the object with the component, relative to the avatar root.
+        public string objectPath = "";
+        // The component's own parameter name, to tell two components on one object apart. "" = a PhysBone without a name.
+        public string sourceName = "";
+        public LiveValue value;
+        public LiveMove move;
+        public float start = 0f;
+        public float end = 1f;
+        public float onAt = 0.5f;
+        public float offAt = 0.3f;
+        // "Loses to": the FX layer this card must stay before. "" = Nothing, the card wins over all.
+        public string losesToLayer = "";
+        public LiveCondition onlyWhile = new LiveCondition();
+        public bool menuSwitch = true;
+        public bool pauseFaceTracking;
+        // FX parameters that Toggle Tweak added for this card, so Remove never takes a creator's.
+        public List<string> addedParameters = new List<string>();
+    }
+
     // A middle step of a Radial card (redesign plan Stage 2b): the clip at this position of the slider. Off is at 0 and
     // On at 1 (offClip / onClip); a step sits between them (Boob Size 1 / 2 / 3: the creator's clip at 0.5).
     [Serializable]
@@ -393,6 +474,11 @@ namespace Sildar.ToggleTweak
         // eye poke reactions of eyeReactions (Idle / Headpat / Poke Both / Poke L / Poke R). Old data: false / empty.
         public bool reactionSetup;
         public List<EyeReaction> eyeReactions = new List<EyeReaction>();
+
+        // Reaction cards: true = the card moves by itself with the value in 'live'. Only this bool decides: Unity fills an
+        // empty 'live' on load, so it is never null. parameterName is then the menu switch. Old data: false.
+        public bool liveSetup;
+        public LiveReaction live = new LiveReaction();
 
         // True when the parameter already existed on the avatar (not made by Toggle Tweak). Apply does not change it
         // and Remove never deletes it. Old data: false = made by the tool.

@@ -341,9 +341,10 @@ namespace Sildar.ToggleTweak.Editor
                 return 0;
 
             var fresh = new List<ToggleAction>();
+            bool follows = toggle.liveSetup && GameObjectToggleBuilder.ReadLiveCard(projectData, toggle, avatarRoot).follows;
             foreach (ToggleAction row in rows)
             {
-                if (row == null || IsUnsupportedForKind(toggle, row))
+                if (row == null || IsUnsupportedForKind(toggle, row) || follows && IsUnusedWhenFollowing(row))
                     continue;
                 if ((toggle.actions != null && toggle.actions.Any(a => SameAction(a, row))) || fresh.Any(a => SameAction(a, row)))
                     continue;

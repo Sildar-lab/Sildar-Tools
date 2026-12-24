@@ -110,6 +110,49 @@ namespace Sildar.ToggleTweak.Editor
             RevealNewRow(toggle.Id);
         }
 
+        // "+" > Reaction at the root level.
+        private void CreateReaction()
+        {
+            CreateReactionIn(null);
+        }
+
+        // A new Reaction card (liveSetup) in the group (null = root level). Nothing is picked under "Driven by" and it has
+        // no rows: the object selected in the scene is not taken, since most values can not move an object. The menu switch
+        // is on and starts on (the data defaults).
+        private void CreateReactionIn(ToggleGroup group)
+        {
+            if (avatarRoot == null)
+            {
+                RequireAvatar(AvatarSelectMessage);
+                return;
+            }
+
+            // The menu switch takes a place in the menu: a full menu offers a "-->" sub-menu, like a new toggle does.
+            if (group != null)
+            {
+                ToggleGroup roomGroup;
+                if (!ResolveRoomIn(group, null, out roomGroup))
+                    return;
+                group = roomGroup;
+            }
+
+            Undo.RecordObject(projectData, "Toggle Tweak: Create Reaction");
+            var card = new ToggleConfiguration { toggleName = "New Reaction", liveSetup = true };
+            card.EnsureId();
+            card.collapsed = false;
+            if (group != null)
+            {
+                card.groupId = group.Id;
+                group.collapsed = false;
+            }
+            projectData.toggles.Add(card);
+
+            focusNameToggleId = card.Id;
+            MarkDirty();
+
+            RevealNewRow(card.Id);
+        }
+
         private void AddAction(ToggleConfiguration toggle, ToggleActionType type)
         {
             Undo.RecordObject(projectData, "Toggle Tweak: Add Toggle Action");

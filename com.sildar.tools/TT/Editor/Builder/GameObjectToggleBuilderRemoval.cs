@@ -162,6 +162,10 @@ namespace Sildar.ToggleTweak.Editor
             public readonly List<string> users = new List<string>();
             // Puppet card: the 2nd, 3rd, ... parameter (the first is parameterName above).
             public readonly List<ExtraParameter> extraParameters = new List<ExtraParameter>();
+            // Reaction card: the other FX parameters it added (the value, the pause values).
+            public readonly List<ExtraParameter> liveParameters = new List<ExtraParameter>();
+            // Reaction card: its switch's FX parameter was not added by the card, so it stays in the FX.
+            public bool animParamNotAdded;
         }
 
         private class ExtraParameter
@@ -170,6 +174,8 @@ namespace Sildar.ToggleTweak.Editor
             public bool animExists;
             public bool exprExists;
             public readonly List<string> users = new List<string>();
+            // Reaction card: another Reaction card that reads the parameter; it takes it over.
+            public ToggleConfiguration heir;
         }
 
         private static RemovalContext ResolveForRemoval(
@@ -207,12 +213,26 @@ namespace Sildar.ToggleTweak.Editor
             ToggleTweakProjectData project, ToggleConfiguration toggle, RemovalContext c)
         {
             var info = new RemovalInfo { parameterName = toggle.parameterName };
+            bool live = toggle.liveSetup && toggle.live != null;
+
+            // A card without a menu switch keeps the name for later. It is the card's only while the old switch is still on
+            // the avatar (tick taken off, not applied): else something else may have that name by now.
+            if (IsSwitchless(toggle) &&
+                (!HasSwitchOnAvatar(toggle, c.controller, toggle.parameterName) ||
+                 (!toggle.live.addedParameters.Contains(toggle.parameterName) &&
+                  project.toggles.Any(t => t != null && t != toggle && t.parameterName == toggle.parameterName))))
+            {
+                info.parameterName = "";
+                info.external = toggle.parameterIsExternal;
+            }
 
             if (!string.IsNullOrEmpty(toggle.layerName))
             {
                 info.layerIndex = FindLayerIndex(c.controller, toggle.layerName);
                 if (info.layerIndex >= 0)
-                    info.layerRemovable = HasExpectedLayerStructure(c.controller.layers[info.layerIndex], toggle.loopSetup, toggle.reactionSetup);
+                    info.layerRemovable = HasExpectedLayerStructure(c.controller.layers[info.layerIndex], toggle.loopSetup, toggle.reactionSetup, toggle.liveSetup) ||
+                                          (!toggle.loopSetup && !toggle.reactionSetup && !toggle.liveSetup &&
+                                           HasOffOtherOnStructure(c.controller.layers[info.layerIndex]));
                 if (info.layerRemovable && toggle.loopSetup && !string.IsNullOrEmpty(toggle.loopSourceLayer))
                     info.restore = FindRestoreSource(project, toggle, c.descriptor, c.controller, out info.restoreProblem);
                 if (info.layerRemovable && toggle.reactionSetup)
@@ -228,6 +248,7 @@ namespace Sildar.ToggleTweak.Editor
             if (!string.IsNullOrEmpty(info.parameterName))
             {
                 info.animParamExists = c.controller.parameters.Any(p => p.name == info.parameterName);
+                info.animParamNotAdded = live && !toggle.live.addedParameters.Contains(info.parameterName);
                 info.exprParamExists = c.parameters.parameters.Any(p => p != null && p.name == info.parameterName);
                 ToggleParameterKind removeKind = GetKind(project, toggle);
                 info.control = removeKind == ToggleParameterKind.ChoiceCard
@@ -241,6 +262,13 @@ namespace Sildar.ToggleTweak.Editor
                 if (info.dbtChild)
                     excluded = info.dbtLayerIndex;
                 info.users.AddRange(FindParameterUsers(c.descriptor, c.controller, info.parameterName, excluded));
+                // An exclusive partner's "Off (other on)" state reads it too, but Remove rebuilds that layer without this card.
+                foreach (ToggleConfiguration partner in ExclusivePartners(project, toggle, c.controller))
+                {
+                    int at = partner.inDbt || string.IsNullOrEmpty(partner.layerName) ? -1 : FindLayerIndex(c.controller, partner.layerName);
+                    if (at >= 0 && HasOffOtherOnStructure(c.controller.layers[at]))
+                        info.users.Remove("layer '" + partner.layerName + "'");
+                }
 
                 foreach (ToggleConfiguration other in project.toggles)
                     if (other != null && other != toggle && other.parameterName == info.parameterName)
@@ -289,17 +317,48 @@ namespace Sildar.ToggleTweak.Editor
                 }
             }
 
+            if (live && IsOnAvatar(toggle))
+                AddLiveParameters(project, toggle, c, info);
+
             return info;
+        }
+
+        // The FX parameters Toggle Tweak added for a Reaction card besides its switch, each with what else uses it.
+        private static void AddLiveParameters(
+            ToggleTweakProjectData project, ToggleConfiguration toggle, RemovalContext c, RemovalInfo info)
+        {
+            int excluded = info.layerRemovable ? info.layerIndex : -1;
+            foreach (string name in toggle.live.addedParameters.Distinct())
+            {
+                if (name == info.parameterName || !c.controller.parameters.Any(p => p.name == name))
+                    continue;
+                var extra = new ExtraParameter { name = name, animExists = true };
+                extra.users.AddRange(FindParameterUsers(c.descriptor, c.controller, name, excluded));
+                foreach (ToggleConfiguration other in project.toggles)
+                {
+                    if (other == null || other == toggle || !IsOnAvatar(other))
+                        continue;
+                    if (OwnedParameterNames(other).Contains(name))
+                        extra.users.Add("another toggle configuration '" + other.toggleName + "'");
+                    int at = other.liveSetup && other.live != null ? FindLayerIndex(c.controller, other.layerName) : -1;
+                    if (extra.heir == null && at >= 0 && StateMachineUsesParameter(c.controller.layers[at].stateMachine, name))
+                        extra.heir = other;
+                }
+                info.liveParameters.Add(extra);
+            }
         }
 
         // The layer made by Toggle Tweak has exactly the states Off and On and nothing else.
         // A Blink setup card's layer (loopCard) has Off, Idle and On.
         // A Reactions card's layer (reactionCard) has Idle and only the states Headpat, Poke Both, Poke L and Poke R besides.
-        private static bool HasExpectedLayerStructure(AnimatorControllerLayer layer, bool loopCard = false, bool reactionCard = false)
+        // A Reaction card's layer (liveCard) has exactly Idle and Live.
+        private static bool HasExpectedLayerStructure(AnimatorControllerLayer layer, bool loopCard = false, bool reactionCard = false,
+                                                      bool liveCard = false)
         {
             AnimatorStateMachine machine = layer.stateMachine;
             if (machine == null) return false;
             if (machine.stateMachines.Length != 0) return false;
+            if (liveCard) return HasLiveStates(layer);
             if (reactionCard)
             {
                 var allowed = new[] { IdleStateName, HeadpatStateName, PokeBothStateName, PokeLeftStateName, PokeRightStateName };
@@ -314,6 +373,15 @@ namespace Sildar.ToggleTweak.Editor
                 return FindState(machine, SliderStateName) != null || FindState(machine, PuppetStateName) != null;
             if (machine.states.Length != 2) return false;
             return FindState(machine, OffStateName) != null && FindState(machine, OnStateName) != null;
+        }
+
+        // A card in an exclusive group: Off, On and the "Off (other on)" state Apply added.
+        private static bool HasOffOtherOnStructure(AnimatorControllerLayer layer)
+        {
+            AnimatorStateMachine machine = layer.stateMachine;
+            return machine != null && machine.stateMachines.Length == 0 && machine.states.Length == 3 &&
+                   FindState(machine, OffStateName) != null && FindState(machine, OnStateName) != null &&
+                   FindState(machine, OffOtherOnStateName) != null;
         }
 
         // What on the avatar still uses a parameter: the layers of the FX controller (except one) and the other
@@ -437,7 +505,8 @@ namespace Sildar.ToggleTweak.Editor
                 else
                 {
                     plan.skip.Add("FX layer '" + toggle.layerName + "'");
-                    plan.warnings.Add("The layer '" + toggle.layerName + "' does not have only the states Off and On. " +
+                    plan.warnings.Add("The layer '" + toggle.layerName + "' does not have only the states " +
+                                      (toggle.liveSetup ? "Idle and Live. " : "Off and On. ") +
                                       "It was probably changed by hand, so it is left on the avatar.");
                 }
             }
@@ -464,6 +533,8 @@ namespace Sildar.ToggleTweak.Editor
                     {
                         plan.skip.Add("Animator parameter '" + info.parameterName + "' (still used by " + usedBy + ")");
                     }
+                    else if (info.animParamNotAdded)
+                        plan.skip.Add("Animator parameter '" + info.parameterName + "' (was in the FX before this card)");
                     else
                         plan.remove.Add("Animator parameter '" + info.parameterName + "'");
                 }
@@ -501,6 +572,7 @@ namespace Sildar.ToggleTweak.Editor
             }
 
             PlanChoiceButtonRemoval(project, c.menu, info, plan);
+            PlanLiveParameters(toggle, c.descriptor.gameObject, info, plan);
 
             // The clip files of this toggle are deleted too, unless its layer stays on the avatar.
             if (!keepClips && !keepFiles && (info.layerIndex < 0 || info.layerRemovable))
@@ -522,6 +594,18 @@ namespace Sildar.ToggleTweak.Editor
                 plan.warnings.Add("Nothing of this toggle was found on the avatar.");
 
             return plan;
+        }
+
+        // Reaction card: the parameters it added, and the PhysBone's own name, which stays on the component.
+        private static void PlanLiveParameters(ToggleConfiguration toggle, GameObject avatar, RemovalInfo info, RemovalPlan plan)
+        {
+            foreach (ExtraParameter extra in info.liveParameters)
+                AddParameterPlanLine(plan, "Animator parameter", extra.name, false, string.Join(", ", extra.users.ToArray()));
+            if (!toggle.liveSetup || toggle.live == null || toggle.live.source != LiveSource.PhysBone || !IsOnAvatar(toggle))
+                return;
+            LiveSourceItem item = LiveValues.Resolve(toggle.live, avatar);
+            if (item != null && !string.IsNullOrEmpty(item.parameter))
+                plan.skip.Add("Parameter name '" + item.parameter + "' of the PhysBone on '" + item.component.name + "' (stays on the PhysBone)");
         }
 
         private static void AddParameterPlanLine(RemovalPlan plan, string what, string name, bool external, string usedBy)
@@ -742,6 +826,7 @@ namespace Sildar.ToggleTweak.Editor
                 run.RemoveCombinedDbtChild();
                 run.RemoveOwnParameters();
                 run.RemoveExtraParameters();
+                run.RemoveLiveParameters();
                 run.RestoreBlinkParameter();
                 run.RemoveMenuParts();
                 run.ForgetClipFiles();

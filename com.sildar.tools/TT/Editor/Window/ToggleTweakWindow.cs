@@ -14,7 +14,7 @@ namespace Sildar.ToggleTweak.Editor
     public partial class ToggleTweakWindow : EditorWindow
     {
         // Tool version shown in the header. Change it here only.
-        internal const string ToolVersion = "0.1.10";
+        internal const string ToolVersion = "0.2.0";
 
         // Serialized so the window keeps its state when scripts reload.
         [SerializeField] private ToggleTweakProjectData projectData;
@@ -62,6 +62,8 @@ namespace Sildar.ToggleTweak.Editor
             Undo.undoRedoPerformed += OnUndoRedo;
             EditorApplication.hierarchyChanged -= OnHierarchyChanged;
             EditorApplication.hierarchyChanged += OnHierarchyChanged;
+            EditorApplication.update -= TickLiveNumbers;
+            EditorApplication.update += TickLiveNumbers;
             ResolveAvatarFromProject();
         }
 
@@ -78,6 +80,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             Undo.undoRedoPerformed -= OnUndoRedo;
             EditorApplication.hierarchyChanged -= OnHierarchyChanged;
+            EditorApplication.update -= TickLiveNumbers;
             TogglePreview.Stop();
             AnimationWindowBridge.Close();
             ReleaseDragAutoScroll();

@@ -89,6 +89,9 @@ namespace Sildar.ToggleTweak.Editor
 
         private static string RuleToggleIssue(ToggleConfiguration toggle, AnimatorController controller)
         {
+            // First: such a card keeps a parameterName that is not on the avatar.
+            if (IsSwitchless(toggle))
+                return "has no menu switch, so a rule cannot use it. Tick 'Menu switch' on its card or take it out of the rule.";
             if (!toggle.applied || string.IsNullOrEmpty(toggle.parameterName))
                 return "is not applied to the avatar yet.";
             if (controller != null && !controller.parameters.Any(p => p.name == toggle.parameterName))

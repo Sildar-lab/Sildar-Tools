@@ -44,6 +44,14 @@ namespace Sildar.ToggleTweak.Editor
                 {
                     if (toggle == null || ((toggle.actions == null || toggle.actions.Count == 0) && !GameObjectToggleBuilder.HasClipOnlyContent(toggle)))
                         continue;
+                    if (GameObjectToggleBuilder.IsSwitchless(toggle))
+                    {
+                        // Never "waiting for Apply". An old switch that the next Apply takes costs nothing after it.
+                        if (GameObjectToggleBuilder.SwitchLeaves(project, toggle, parameters) && parameters.FindParameter(toggle.parameterName) != null &&
+                            !counted.ContainsKey(toggle.parameterName))
+                            counted[toggle.parameterName] = toggle;
+                        continue;
+                    }
                     if (string.IsNullOrEmpty(toggle.parameterName))
                         pendingCards.Add(toggle);
                     else

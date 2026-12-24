@@ -63,6 +63,9 @@ namespace Sildar.ToggleTweak.Editor
         // Apply then changes the menu assets only.
         internal static bool IsMenuMoveOnly(ToggleTweakProjectData project, GameObject avatar, ToggleConfiguration toggle)
         {
+            // A Reaction card's place in the list is its layer's place in the FX, so a move needs a full Apply.
+            if (toggle.liveSetup)
+                return false;
             // A card in the DBT layer that the move makes ineligible (for example a 'Turn off menus' preset now covers its
             // menu) needs its own FX layer: that is a full Apply, not a menu-only one.
             if (toggle.inDbt && GameObjectToggleBuilder.GetDbtBlocker(project, toggle).Length > 0)
@@ -152,7 +155,9 @@ namespace Sildar.ToggleTweak.Editor
 
             // Menus on the way to a toggle or preset of this batch are created by its apply, so they are left out here.
             var covered = new HashSet<string>();
-            foreach (string groupId in plan.members.Select(t => t.groupId).Concat(plan.presets.Select(p => p.groupId)))
+            // A card without a menu switch puts nothing in its menu, so it creates none.
+            foreach (string groupId in plan.members.Where(t => !GameObjectToggleBuilder.IsSwitchless(t)).Select(t => t.groupId)
+                         .Concat(plan.presets.Select(p => p.groupId)))
             {
                 ToggleGroup current = GameObjectToggleBuilder.FindGroup(project, groupId);
                 while (current != null && covered.Add(current.Id ?? ""))

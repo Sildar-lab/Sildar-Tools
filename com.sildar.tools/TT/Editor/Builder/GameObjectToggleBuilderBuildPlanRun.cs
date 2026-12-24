@@ -40,6 +40,7 @@ namespace Sildar.ToggleTweak.Editor
             public SyncSettings sync;
             public bool external;
             public bool needSyncUpdate;
+            public SwitchRemoval switchOff = new SwitchRemoval(); // a card without a menu switch: what Apply takes of the old one
 
             // Kind, parameter / layer names, puppet names, kind errors, take-over plan.
             public void ResolveNames()
@@ -78,6 +79,9 @@ namespace Sildar.ToggleTweak.Editor
             // Errors for an Animator or Expression parameter of another type.
             public void AddParameterClashErrors()
             {
+                if (IsSwitchless(toggle))
+                    return; // no switch is written, so its name can clash with nothing
+
                 // Check for conflicts with existing content.
                 animParam =
                     c.controller.parameters.FirstOrDefault(p => p.name == parameterName);
@@ -127,9 +131,37 @@ namespace Sildar.ToggleTweak.Editor
             // Menu placement for the whole chain of groups.
             public void PlanMenu()
             {
+                if (IsSwitchless(toggle))
+                {
+                    menuPlan = PlanSwitchOff();
+                    return;
+                }
+
                 // Menu placement for the whole chain of groups. Every menu on the chain is checked here,
                 // before anything is changed.
                 menuPlan = PlanMenuChanges(project, toggle, c, parameterName, plan);
+            }
+
+            // The menu part of a card without a menu switch: nothing is added; a switch still on the avatar is taken.
+            private MenuPlan PlanSwitchOff()
+            {
+                var menu = new MenuPlan();
+                if (!HasSwitchOnAvatar(toggle, c.controller, parameterName))
+                    return menu;
+                switchOff = AnalyzeSwitch(project, toggle, c, parameterName, RebuiltBySwitchOff(project, toggle, c.controller, layerName));
+
+                if (switchOff.control != null)
+                {
+                    menu.modify.Add("Remove menu control '" + switchOff.control.control.name + "' from " +
+                                    OwnerLabel(c.menu, switchOff.control.owner) + " (the menu switch is off)");
+                    menu.rootTouched = switchOff.control.owner == null;
+                }
+                if (switchOff.animator) menu.modify.Add("Remove Animator parameter '" + parameterName + "'");
+                if (switchOff.expression) menu.modify.Add("Remove Expression parameter '" + parameterName + "'");
+                if (switchOff.kept != null)
+                    plan.warnings.Add("Parameter '" + parameterName + "' stays on the avatar (" + switchOff.kept + ").");
+                menu.anyChange = menu.modify.Count > 0;
+                return menu;
             }
 
             // Action lines, action warnings, the creator's files warning and the Choice card lines.
@@ -165,6 +197,8 @@ namespace Sildar.ToggleTweak.Editor
                 sync = GetSyncSettings(project, toggle, kind);
                 external = DecideParameterExternal(toggle, c, parameterName);
                 needSyncUpdate = !needExprParam && !external && SyncDiffers(exprParam, kind, sync);
+                if (IsSwitchless(toggle))
+                    needAnimParam = needExprParam = needSyncUpdate = external = false;
                 if (external && (!needAnimParam || !needExprParam))
                     plan.warnings.Add("Parameter '" + parameterName + "' already exists. It is reused unchanged. Remove will not delete it.");
             }
@@ -209,7 +243,8 @@ namespace Sildar.ToggleTweak.Editor
                 else if (needLayer) plan.create.Add("FX layer '" + layerName + "' with " +
                     (kind == ToggleParameterKind.Slider ? "one state and a blend tree"
                         : puppet ? (PuppetAxisCount(toggle) == 4 ? "one state and a Direct blend tree (Center clip + 4 difference clips)" : "one state and a 2D blend tree with the 5 position clips")
-                        : card ? "one state per option (" + CardOptions(toggle).Count + ")" : "states Off and On"));
+                        : card ? "one state per option (" + CardOptions(toggle).Count + ")"
+                        : toggle.liveSetup ? "states Idle and Live" : "states Off and On"));
                 else if (card) plan.modify.Add("FX layer '" + layerName + "': states and transitions of the options");
                 if (puppet)
                 {
@@ -233,9 +268,9 @@ namespace Sildar.ToggleTweak.Editor
             {
                 plan.create.AddRange(menuPlan.create);
 
-                if (needLayer || needAnimParam)
+                if (needLayer || needAnimParam || switchOff.animator)
                     plan.modify.Add("FX controller: " + AssetDatabase.GetAssetPath(c.controller));
-                if (needExprParam || needSyncUpdate)
+                if (needExprParam || needSyncUpdate || switchOff.expression)
                     plan.modify.Add("Expression Parameters: " + AssetDatabase.GetAssetPath(c.parameters));
                 plan.modify.AddRange(menuPlan.modify);
 
@@ -248,7 +283,7 @@ namespace Sildar.ToggleTweak.Editor
             {
                 // Shared asset warnings. The other avatars of the scene are searched once.
                 List<VRCAvatarDescriptor> otherAvatars = FindOtherAvatars(c.descriptor);
-                AddSharedWarning(plan, "FX controller", c.controller, needLayer || needAnimParam,
+                AddSharedWarning(plan, "FX controller", c.controller, needLayer || needAnimParam || switchOff.animator,
                     FindSharedUsers(otherAvatars, c.controller, d => AvatarDescriptorUtility.GetFxController(d, false)));
                 // A material value and a material swap on the same renderer: a value or a Renamed name belongs to one
                 // material, so after a swap it may do nothing on the new material.
@@ -257,7 +292,7 @@ namespace Sildar.ToggleTweak.Editor
                 if (UsesVectorParts(toggle))
                     plan.modify.Add("FX layer '" + VectorDefaultsLayerName + "': keeps the other parts of the Vector properties " +
                                     "of this toggle at the material's values (created if needed).");
-                AddSharedWarning(plan, "Expression Parameters", c.parameters, needExprParam || needSyncUpdate,
+                AddSharedWarning(plan, "Expression Parameters", c.parameters, needExprParam || needSyncUpdate || switchOff.expression,
                     FindSharedUsers(otherAvatars, c.parameters, d => d.expressionParameters));
                 AddSharedWarning(plan, "Expressions Menu", c.menu, menuPlan.rootTouched,
                     FindSharedUsers(otherAvatars, c.menu, d => d.expressionsMenu));
@@ -297,6 +332,17 @@ namespace Sildar.ToggleTweak.Editor
                     if (onCount > 0 && offCount > 0)
                         plan.warnings.Add("The existing FX controller mixes Write Defaults on and off. Toggle Tweak matches the majority and does not change existing states.");
                 }
+            }
+
+            // Reaction card: the name an unnamed PhysBone gets, and the card's notes (its errors came with Resolve).
+            public void AddLiveLines()
+            {
+                if (!toggle.liveSetup)
+                    return;
+                LiveWanted wanted = PlanLive(project, toggle, avatar, c.controller, toggle.layerName, parameterName);
+                if (wanted.naming != null)
+                    plan.modify.Add(wanted.naming);
+                plan.warnings.AddRange(wanted.notes);
             }
 
             // Combined DBT is on but the toggle gets its own layer.

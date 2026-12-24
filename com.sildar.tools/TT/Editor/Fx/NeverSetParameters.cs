@@ -339,7 +339,8 @@ namespace Sildar.ToggleTweak.Editor
             if (project != null && project.toggles != null)
                 foreach (ToggleConfiguration card in project.toggles.Where(t => t != null))
                 {
-                    names.Add(card.parameterName);
+                    if (!GameObjectToggleBuilder.IsSwitchless(card))
+                        names.Add(card.parameterName);
                     names.UnionWith(GameObjectToggleBuilder.OwnedParameterNames(card));
                 }
             if (project != null && project.presets != null)

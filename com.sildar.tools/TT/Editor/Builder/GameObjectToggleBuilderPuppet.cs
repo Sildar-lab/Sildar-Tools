@@ -75,6 +75,8 @@ namespace Sildar.ToggleTweak.Editor
         // The parameter names a card owns: the puppet list for a puppet card, else its one parameterName (when set).
         public static List<string> OwnedParameterNames(ToggleConfiguration toggle)
         {
+            if (IsSwitchless(toggle))
+                return new List<string>();
             if (IsPuppet(toggle))
                 return PuppetParameterNames(toggle);
             var names = new List<string>();

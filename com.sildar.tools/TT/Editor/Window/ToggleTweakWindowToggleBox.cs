@@ -38,9 +38,17 @@ private VisualElement BuildToggleBox(ToggleConfiguration toggle)
             if (IsCollapsedView(toggle))
                 return box;
 
-            box.Add(BuildOptionsRow(toggle));
-            if (IsAdvancedView(AdvancedKeyOf(toggle)))
-                box.Add(BuildAdvancedRow(toggle));
+            // A Reaction card has its own rows instead of Type and Default.
+            LiveCardInfo live = toggle.liveSetup ? GameObjectToggleBuilder.ReadLiveCard(projectData, toggle, avatarRoot) : null;
+            if (live != null)
+                box.Add(BuildLiveRows(toggle, live));
+            else
+            {
+                box.Add(BuildOptionsRow(toggle));
+                if (IsAdvancedView(AdvancedKeyOf(toggle)))
+                    box.Add(BuildAdvancedRow(toggle));
+            }
+            bool follows = live != null && live.follows;
             if (toggle.kind == ToggleKind.Choice)
                 box.Add(BuildChoiceOptionsLine(toggle));
             else if (toggle.kind == ToggleKind.Puppet)
@@ -63,7 +71,10 @@ private VisualElement BuildToggleBox(ToggleConfiguration toggle)
                 VisualElement actionRow = perOption ? BuildOptionValuesRow(toggle, action) : BuildActionRow(toggle, action);
                 if (toggle.kind == ToggleKind.Choice && !perOption)
                     AddChoiceValuesButton(actionRow, toggle, action);
-                MarkUnsupportedAction(actionRow, toggle, action);
+                if (follows && IsUnusedWhenFollowing(action))
+                    MarkNotUsed(actionRow, "Not used while the card follows a value. Pick 'Switches on and off' under Moves, or remove it.");
+                else
+                    MarkUnsupportedAction(actionRow, toggle, action);
                 WirePreviewHighlight(actionRow, toggle, action);
                 ToggleAction rowAction = action;
                 (actionRow.Q(OptionRowHeadName) ?? actionRow).Insert(0, MakeRowGrip(toggle.actions, rowAction, () => DescribeShort(rowAction)));
@@ -113,7 +124,7 @@ private VisualElement BuildToggleBox(ToggleConfiguration toggle)
                 box.Add(extras);
 
             // Add-action row.
-            box.Add(BuildAddActionRow(toggle));
+            box.Add(BuildAddActionRow(toggle, follows));
             return box;
         }
 
@@ -138,8 +149,10 @@ private VisualElement BuildToggleHeader(ToggleConfiguration toggle)
             row.Add(MakeRowMiddle(
                 folded ? MiddleMinWidth : HeaderNameMinWidth + HeaderParentMinWidth,
                 name,
+                toggle.liveSetup ? MakeLiveTag() : null,
                 folded ? null : BuildToggleParentButton(toggle),
-                MakeParameterLabel(toggle.parameterName),
+                // Without a menu switch the stored name is not a parameter of the avatar.
+                MakeParameterLabel(GameObjectToggleBuilder.IsSwitchless(toggle) ? null : toggle.parameterName),
                 null));
 
             row.Add(MakeRowEnd(
@@ -386,8 +399,20 @@ private VisualElement BuildDefaultToggle(ToggleConfiguration toggle)
         {
             if (!IsUnsupportedForKind(toggle, action))
                 return;
-            string tip = toggle.kind == ToggleKind.Puppet ? "Not used by puppets (the values blend). Remove it before Apply."
-                : "Not used by Radial toggles. Remove it before Apply.";
+            MarkNotUsed(row, toggle.kind == ToggleKind.Puppet ? "Not used by puppets (the values blend). Remove it before Apply."
+                : "Not used by Radial toggles. Remove it before Apply.");
+        }
+
+        // A Reaction card that follows a value blends it, like a Radial: no object, component or material swap rows.
+        private static bool IsUnusedWhenFollowing(ToggleAction action)
+        {
+            return action.actionType == ToggleActionType.GameObject ||
+                   action.actionType == ToggleActionType.Component ||
+                   action.actionType == ToggleActionType.MaterialSwap;
+        }
+
+        private static void MarkNotUsed(VisualElement row, string tip)
+        {
             Color orange = ToggleTweakStyle.Orange;
             row.style.borderLeftWidth = 3;
             row.style.borderLeftColor = orange;
@@ -411,8 +436,9 @@ private VisualElement BuildDefaultToggle(ToggleConfiguration toggle)
         }
 
         // The row with the "+ GameObject", "+ BlendShape", "+ Material"... buttons.
-        private VisualElement BuildAddActionRow(ToggleConfiguration toggle)
+        private VisualElement BuildAddActionRow(ToggleConfiguration toggle, bool follows = false)
         {
+            bool blends = BlendsOnly(toggle) || follows;
             var addRow = new VisualElement();
             addRow.style.flexDirection = FlexDirection.Row;
             addRow.style.flexWrap = Wrap.Wrap;
@@ -423,7 +449,7 @@ private VisualElement BuildDefaultToggle(ToggleConfiguration toggle)
             var addObject = MakeSmallButton("+ GameObject", null,
                 () => AddAction(toggle, ToggleActionType.GameObject));
             ToggleTweakUi.SetButtonIcon(addObject, "GameObject Icon", "+", 14f, "GameObject");
-            if (!BlendsOnly(toggle))
+            if (!blends)
                 addRow.Add(addObject);
 
             var addShape = MakeSmallButton("+ BlendShape", null,
@@ -441,14 +467,14 @@ private VisualElement BuildDefaultToggle(ToggleConfiguration toggle)
                 "Replaces the material in one slot, for example outfit colors in a Choice card.",
                 () => AddAction(toggle, ToggleActionType.MaterialSwap));
             ToggleTweakUi.SetButtonIcon(addSwap, "d_PreMatSphere", "+", 14f, "Material swap");
-            if (!BlendsOnly(toggle))
+            if (!blends)
                 addRow.Add(addSwap);
 
             var addComponent = MakeSmallButton("+ Component",
                 null,
                 () => AddAction(toggle, ToggleActionType.Component));
             ToggleTweakUi.SetButtonIcon(addComponent, "cs Script Icon", "+", 14f, "Component");
-            if (!BlendsOnly(toggle))
+            if (!blends)
                 addRow.Add(addComponent);
 
             var addTransform = MakeSmallButton("+ Transform", "Changes position, rotation or scale.",

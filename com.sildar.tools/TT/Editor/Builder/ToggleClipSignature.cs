@@ -86,6 +86,8 @@ namespace Sildar.ToggleTweak.Editor
                 if (toggle.choiceZeroKeeps)
                     sb.Append("|Z");
             }
+            if (toggle.liveSetup)
+                AppendLive(sb, toggle.live);
             // The parameter name is last, so older saved signatures (without it) can still be compared.
             sb.Append("|P=").Append(toggle.parameterName ?? "");
             return sb.ToString();

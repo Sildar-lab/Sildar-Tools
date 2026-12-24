@@ -66,6 +66,7 @@ namespace Sildar.ToggleTweak.Editor
         public readonly List<string> shapes = new List<string>();
         public bool isToggleTweak;
         public bool isReactionsLayer;
+        public bool isLiveLayer; // a Reaction card's layer
     }
 
     internal sealed class EyeReactionFindResult
@@ -94,9 +95,10 @@ namespace Sildar.ToggleTweak.Editor
             return list.Count > 0 && !IsAmbiguous(part) ? list[0] : null;
         }
 
-        // The last FX layer that writes an eyelid shape, not counting the Reactions layer itself; -1 when none.
+        // The last FX layer that writes an eyelid shape, not counting Reaction layers (they would jump over each other);
+        // -1 when none.
         public int LastWriterIndex() =>
-            eyelidWriters.Where(w => !w.isReactionsLayer).Select(w => w.layerIndex).DefaultIfEmpty(-1).Max();
+            eyelidWriters.Where(w => !w.isReactionsLayer && !w.isLiveLayer).Select(w => w.layerIndex).DefaultIfEmpty(-1).Max();
     }
 
     internal static class EyeReactionFind
@@ -121,6 +123,9 @@ namespace Sildar.ToggleTweak.Editor
 
             HashSet<string> ttLayers = TtLayerNames(project);
             var receiverParameters = new HashSet<string>(result.receivers.Where(r => r.parameter.Length > 0).Select(r => r.parameter));
+            var liveLayers = new HashSet<string>(project != null && project.toggles != null
+                ? project.toggles.Where(t => t != null && t.liveSetup).Select(t => t.layerName)
+                : Enumerable.Empty<string>());
             AnimatorControllerLayer[] layers = fx.layers;
             for (int i = 0; i < layers.Length; i++)
             {
@@ -134,6 +139,7 @@ namespace Sildar.ToggleTweak.Editor
 
                 List<AnimationClip> clips = MenuImportScanner.AllStates(machine).SelectMany(s => Clips(s.motion, 0)).Distinct().ToList();
                 var writer = new EyelidWriter { layerIndex = i, layerName = layers[i].name, isToggleTweak = isTt, isReactionsLayer = isReactions };
+                writer.isLiveLayer = liveLayers.Contains(layers[i].name);
                 foreach (string shape in EyelidShapes)
                     if (clips.Any(c => WritesShape(c, shape)))
                         writer.shapes.Add(shape);

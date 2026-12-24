@@ -459,7 +459,8 @@ private VisualElement BuildRuleBox(ToggleRule rule)
                 {
                     var ids = new List<string>();
                     foreach (ToggleConfiguration toggle in projectData.toggles)
-                        if (toggle != null && (toggle.kind == ToggleKind.Toggle || (choiceOk && toggle.kind == ToggleKind.Choice)))
+                        if (toggle != null && !GameObjectToggleBuilder.IsSwitchless(toggle) &&
+                            (toggle.kind == ToggleKind.Toggle || (choiceOk && toggle.kind == ToggleKind.Choice)))
                             ids.Add(toggle.Id);
                     string now = captured.toggleIds[slot] ?? "";
                     if (now != "" && !ids.Contains(now))
@@ -592,6 +593,9 @@ private VisualElement BuildRuleBox(ToggleRule rule)
                 ToggleConfiguration toggle = FindRuleToggle(id);
                 if (toggle == null)
                     warnings.Add("Slot " + (i + 1) + ": toggle no longer exists.");
+                else if (GameObjectToggleBuilder.IsSwitchless(toggle))
+                    warnings.Add("Slot " + (i + 1) + ": " + GameObjectToggleBuilder.RuleToggleName(toggle) +
+                                 " has no menu switch, so a rule cannot use it. Tick 'Menu switch' on its card or pick another.");
                 else if (toggle.kind == ToggleKind.Choice && RuleAllowsChoice(rule))
                     GameObjectToggleBuilder.CheckChoiceSlot(rule, i, toggle, null, "Slot " + (i + 1), warnings);
                 else if (toggle.kind != ToggleKind.Toggle)
@@ -710,6 +714,9 @@ private VisualElement BuildRuleBox(ToggleRule rule)
             button.style.fontSize = 9;
             ToggleTweakUi.Pad(button, 0);
             ToggleTweakUi.Margin(button, 0, 0, 0, 4);
+            // A card without a menu switch cannot be in a rule. Hidden, not removed: the row keeps its columns.
+            if (GameObjectToggleBuilder.IsSwitchless(toggle))
+                button.style.visibility = Visibility.Hidden;
             return button;
         }
 

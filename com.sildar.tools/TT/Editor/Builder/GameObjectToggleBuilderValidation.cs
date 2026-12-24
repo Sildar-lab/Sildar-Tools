@@ -215,6 +215,8 @@ namespace Sildar.ToggleTweak.Editor
                         return ToggleStatus.MissingFromAvatar;
                     if (MissingAvatarPart(toggle, descriptor, controller) != null)
                         return ToggleStatus.MissingFromAvatar;
+                    if (LiveOrderChanged(controller, toggle))
+                        return ToggleStatus.NotApplied;
                 }
             }
             else
@@ -246,7 +248,7 @@ namespace Sildar.ToggleTweak.Editor
             }
 
             string name = toggle.parameterName;
-            if (string.IsNullOrEmpty(name))
+            if (string.IsNullOrEmpty(name) || IsSwitchless(toggle))
                 return null;
             if (!controller.parameters.Any(p => p.name == name))
                 return "Animator parameter '" + name + "' is missing";

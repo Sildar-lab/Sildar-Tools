@@ -50,6 +50,7 @@ namespace Sildar.ToggleTweak.Editor
         }
 
         // "Turn off Menu(s)": the On/Off toggles in the chosen menus (and the menus inside them) that have no row.
+        // A card without a menu switch has no parameter a preset could set, so it is never one of them.
         // onlyOnAvatar = true: only toggles that are on the avatar (they have a parameter to set).
         public static List<ToggleConfiguration> GetTurnOffTargets(
             ToggleTweakProjectData project, PresetConfiguration preset, bool onlyOnAvatar)
@@ -77,7 +78,7 @@ namespace Sildar.ToggleTweak.Editor
             {
                 if (toggle == null || inRows.Contains(toggle.Id) || !groupIds.Contains(toggle.groupId ?? ""))
                     continue;
-                if (GetKind(project, toggle) != ToggleParameterKind.Toggle)
+                if (GetKind(project, toggle) != ToggleParameterKind.Toggle || IsSwitchless(toggle))
                     continue;
                 if (onlyOnAvatar && (!toggle.applied || string.IsNullOrEmpty(toggle.parameterName)))
                     continue;
@@ -264,6 +265,13 @@ namespace Sildar.ToggleTweak.Editor
                 if (!used.Add(row.targetToggleId))
                     problems.Add("Two rows use '" + target.toggleName + "'. Remove one.");
 
+                if (IsSwitchless(target))
+                {
+                    problems.Add("'" + target.toggleName + "' has no menu switch, so a preset cannot set it. " +
+                                 "Tick 'Menu switch' on its card or remove the row.");
+                    continue;
+                }
+
                 float value;
                 string error;
                 if (!TryGetPresetValue(target, row, out value, out error))
@@ -351,7 +359,7 @@ namespace Sildar.ToggleTweak.Editor
             foreach (PresetRow row in preset.rows ?? new List<PresetRow>())
             {
                 ToggleConfiguration target = FindPresetTarget(project, row);
-                if (target == null || !seen.Add(target.Id))
+                if (target == null || !seen.Add(target.Id) || IsSwitchless(target))
                     continue;
                 bool onAvatar = target.applied && !string.IsNullOrEmpty(target.parameterName);
                 if (!onAvatar && !pendingToggleIds.Contains(target.Id))

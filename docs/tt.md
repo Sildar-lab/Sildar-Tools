@@ -27,6 +27,7 @@ The heart of the tool is the **Menus** tab: that is where you make your toggles.
   [Take over a creator's menu](#take-over-a-creators-menu) ·
   [Make menu icons](#make-menu-icons) ·
   [Set up blink and reactions](#set-up-blink-and-reactions) ·
+  [Make something react by itself](#make-something-react-by-itself) ·
   [Fit the sync budget](#fit-the-sync-budget) ·
   [Fix flashing or vanishing clothes](#fix-flashing-or-vanishing-clothes) ·
   [Clean up unused files](#clean-up-unused-files)
@@ -236,6 +237,25 @@ The **Icon Maker** takes a photo of your avatar and makes a menu icon from it.
 
 One switch in the menu turns all reactions off. The original animations are never changed: **Toggle Tweak** makes `TT_` copies when it needs to change one.
 
+<a id="make-something-react-by-itself"></a>
+
+## <img src="images/icons/eye.svg" width="22" height="22" alt=""> Make something react by itself
+
+A **Reaction** card moves by itself: the further the tongue is pulled, the wider the eyes; a loud voice shows a mouth shape.
+
+1. In the **Menus** tab, press **+** and pick **Reaction**. Give it a name.
+2. **Driven by:** pick **PhysBone**, **Contact** or **VRChat**, then the object and the value. **Contact** needs a contact receiver with a parameter on the avatar.
+3. Add the rows, the same ones as on a toggle (**+ BlendShape**, **+ GameObject** and the rest).
+4. **Moves:** **Follows the value** (half pulled = half the effect) or **Switches on and off** (all at once).
+5. **Range:** the value where the effect starts and where it is full. For a switch: **On at** and **Off at**.
+6. Press **Apply**.
+
+To see the real numbers, enter Play mode and open the card: **Now** is the value at this moment, **Highest** is the biggest one so far.
+
+- A card that follows a value can change blend shapes, numbers and colours. Object, component and material swap rows are marked **Not used**; pick **Switches on and off** for those.
+- A yes/no value (grabbed, posed, AFK) always switches.
+- Nothing is synced for the value itself. Each player's computer works out PhysBone and contact values, so others may see a slightly different strength.
+
 <a id="fit-the-sync-budget"></a>
 
 ## <img src="images/icons/gauge.svg" width="22" height="22" alt=""> Fit the sync budget
@@ -317,7 +337,7 @@ This is where you build. Every card is one button of the avatar menu.
 ![Menus tab](images/tt-menus.png)
 
 <!-- marks -->
-1. **+** adds a card: Toggle, Preset, Menu or Eyes setup
+1. **+** adds a card: Toggle, Preset, Reaction, Menu or Eyes setup
 2. Adds many cards at once
 3. Search the cards
 4. **Apply** this menu or card
@@ -331,7 +351,7 @@ A card with a folder icon is a **Menu**: a sub-menu of the Expressions Menu.
 - The name field and **Rename** set its name. The pop-up under it is the menu it sits in.
 - **Slots 5 / 8** shows how many of the 8 buttons of that menu are used. VRChat allows 8 per menu.
 - **Apply** applies the menu and the cards inside it.
-- **+** adds one card inside it: a **Toggle**, a **Preset** or a **Menu**. **Eyes setup...** is in the same list. The list button next to it adds many cards at once (see [Add many](#add-many)).
+- **+** adds one card inside it: a **Toggle**, a **Preset**, a **Reaction** or a **Menu**. **Eyes setup...** is in the same list. The list button next to it adds many cards at once (see [Add many](#add-many)).
 - The red trash button takes the menu and everything inside it off the avatar and out of the list. The files stay. It asks first.
 - Drag a card by its dotted handle to move it. Drop it on the top bar to put it in the root menu.
 - Above the cards: **Search** filters them, the arrows fold or open them all, and the drop-down limits the list.
@@ -359,6 +379,20 @@ A toggle card has a name, the menu it sits in, an **icon** field, a **Default** 
   - **Type** and **Default**.
   - **Lerp (s)**: the seconds it takes to move to a new value. 0 is at once.
 - **Also in the clip (n)** lists changes inside an imported clip that no row shows. They are kept and keep working. **Make row** turns one into a row.
+
+### Reaction cards
+
+A reaction card has a name, an icon, **Apply** and the trash button, the rows of a toggle card, and these lines. Until something is picked under **Driven by**, only that line shows.
+
+| Line | What it does |
+|---|---|
+| **Driven by** | The value that moves the card. A PhysBone without a parameter name gets one at Apply. |
+| **Moves** | **Follows the value** or **Switches on and off**. |
+| **Range** | **0% at** and **100% at**, or **On at** and **Off at**. A range may go down, for example falling. |
+| **Loses to** | An FX layer that should win over this card. **Nothing** means the card wins. |
+| **Menu** | **Menu switch** adds a button that turns the reaction on and off. It costs 1 sync bit; without it the card costs nothing. |
+| **Pause** | **While face tracking is on** stops the reaction then. |
+| **Only while** | The card runs only while one other parameter of the FX is on, off, above or below a number. |
 
 ### Choice cards
 
@@ -598,6 +632,9 @@ The Unity menu **Tools > Sildar > Shader Templates [TT]** opens the shader templ
 | Two rows use the same toggle. Remove one. | A preset has the same card twice. |
 | Sub-menu exists. Press Apply to remove it. The menu file stays. | You unchecked **sub-menu** on a Choice card. Apply to finish. |
 | (made when applied) | The parameter does not exist until you press Apply. |
+| Pick what drives the card. | A Reaction card with nothing under **Driven by**. |
+| '...' is not on the avatar anymore. | The object a Reaction card reads is gone or renamed. Pick it again. |
+| Action 1: a card that follows a value cannot ... | Remove that row, or pick **Switches on and off** under **Moves**. |
 | Added at build (VRCFury / Modular Avatar) | Those tools add this when the avatar is built. **Toggle Tweak** lists it but does not change it. |
 | Make the Avatar Data first: there is no folder to save the icons in. | Press **New** next to **Avatar Data** in Settings. |
 

@@ -4,6 +4,12 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.2.0 (2026-12-23)
+
+- Toggle Tweak: new **Reaction** card (**+** > **Reaction**): a card that moves by itself when someone pulls a tongue (PhysBone), touches the avatar (Contact Receiver), talks, falls, walks, turns, crouches, squeezes a trigger or is AFK. It has the same rows as a toggle and either follows the value or switches fully on and off. The value costs no sync bits; the optional menu switch costs 1. **Loses to**, **Pause while face tracking is on** and **Only while** set when something else wins, and in Play mode the card shows the live number. New saved data on Reaction cards only; older Avatar Data loads unchanged.
+- Toggle Tweak: removing a card that is in an exclusive rule with shared properties now takes its FX layer and parameters too. Before, they stayed on the avatar with a message that the layer was changed by hand. No saved-data change.
+- Saved data: new fields for Reaction cards, with safe defaults; older Avatar Data loads unchanged, nothing to re-apply. Not clicked: the preset and rule messages for a card without a menu switch.
+
 ## 0.1.10 (2026-12-23)
 
 - Component Tweak: a collider with Global Collision set to "Other" is no longer listed as unused, so Clean does not offer to remove it. No saved-data change.
