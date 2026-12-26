@@ -139,7 +139,7 @@ namespace Sildar.ToggleTweak.Editor
             }
 
             // Leftovers: layers named "TT ..." that no toggle of the Toggles tab owns.
-            ScanLeftovers(project, fx, shares, scan);
+            ScanLeftovers(project, fx, shares, toolParameters, scan);
 
             // FX parameters that nothing in the FX controller uses.
             AddUnusedFxParameters(fx, parameters, toolParameters, externalParameters, dbtLayerExists, scan.items);
@@ -170,7 +170,8 @@ namespace Sildar.ToggleTweak.Editor
             ScanUnusedControllerObjects(fx, scan);
         }
 
-        private static void ScanLeftovers(ToggleTweakProjectData project, AnimatorController fx, List<SharedAvatarFiles.Share> shares, CleanScan scan)
+        private static void ScanLeftovers(ToggleTweakProjectData project, AnimatorController fx, List<SharedAvatarFiles.Share> shares,
+                                          HashSet<string> toolParameters, CleanScan scan)
         {
             if (project == null)
                 return;
@@ -184,6 +185,8 @@ namespace Sildar.ToggleTweak.Editor
             var parameterTypes = new Dictionary<string, AnimatorControllerParameterType>();
             foreach (AnimatorControllerParameter p in fx.parameters)
                 parameterTypes[p.name] = p.type;
+            List<ToggleTweakProjectData> otherData = null;
+            var owners = new SortedSet<string>(StringComparer.Ordinal);
 
             foreach (AnimatorControllerLayer layer in fx.layers)
             {
@@ -205,14 +208,21 @@ namespace Sildar.ToggleTweak.Editor
                     continue;
                 }
 
-                // The parameter of the layer: the one used in its transitions or blend tree (TT_ first).
+                // The parameter of the layer: the one used in its transitions or blend tree (TT_ first). Never one a card or
+                // preset of this avatar has ("Only while" reads it): cleaning would take that card's menu button.
+                // A Reaction card's layer also reads values (Voice, a contact): only its own yes/no menu switch counts.
+                bool isLive = GameObjectToggleBuilder.HasLiveStates(layer);
                 var names = new HashSet<string>();
                 CollectFromMachine(layer.stateMachine, names);
+                names.ExceptWith(toolParameters);
+                if (isLive)
+                    names.RemoveWhere(n => !n.StartsWith(GameObjectToggleBuilder.ParameterPrefix, StringComparison.Ordinal) ||
+                                           !parameterTypes.TryGetValue(n, out AnimatorControllerParameterType t) || t != AnimatorControllerParameterType.Bool);
                 string parameter = names.Where(parameterTypes.ContainsKey)
                     .OrderBy(n => n.StartsWith(GameObjectToggleBuilder.ParameterPrefix, StringComparison.Ordinal) ? 0 : 1)
                     .FirstOrDefault() ?? "";
 
-                // Its clips: the Off and On states, or the first and last motion of a slider blend tree.
+                // Its clips: the Off and On states or the first and last motion of a blend tree.
                 AnimationClip onClip = null, offClip = null;
                 foreach (ChildAnimatorState child in layer.stateMachine.states)
                 {
@@ -230,10 +240,28 @@ namespace Sildar.ToggleTweak.Editor
                         offClip = child.state.motion as AnimationClip;
                 }
 
+                // A Reaction's tree has its clips in any order: Idle plays the Off clip, the other one is On.
+                if (isLive)
+                {
+                    offClip = layer.stateMachine.states.First(s => s.state.name == GameObjectToggleBuilder.IdleStateName).state.motion as AnimationClip;
+                    onClip = GameObjectToggleBuilder.AllClips(layer.stateMachine.states.First(s => s.state.name == GameObjectToggleBuilder.LiveStateName).state.motion, 0)
+                        .FirstOrDefault(c => c != offClip);
+                }
+
                 bool isSlider = parameterTypes.TryGetValue(parameter, out AnimatorControllerParameterType type) &&
                                 type == AnimatorControllerParameterType.Float;
                 // A card of an avatar that shares the menu or parameters: cleaning would take that avatar's button and parameter.
                 bool otherOwns = shares.Any(s => s.OwnsLayer(layer, project));
+                if (!otherOwns)
+                {
+                    // The same, but that avatar is not in an open scene: its Avatar Data still has the card.
+                    if (otherData == null)
+                        otherData = OtherAvatarData(project);
+                    ToggleTweakProjectData owner = otherData.FirstOrDefault(d => HasCardOf(d, layer, parameter));
+                    otherOwns = owner != null;
+                    if (otherOwns)
+                        owners.Add(owner.name);
+                }
                 int clips = (onClip != null ? 1 : 0) + (offClip != null && offClip != onClip ? 1 : 0);
                 scan.items.Add(new CleanItem
                 {
@@ -241,16 +269,43 @@ namespace Sildar.ToggleTweak.Editor
                     action = CleanAction.RemoveLeftover,
                     label = layer.name,
                     detail = (parameter.Length > 0 ? "parameter " + parameter : "no parameter") + ", " + clips + (clips == 1 ? " clip" : " clips") +
-                             (isSlider ? ", Radial" : ""),
+                             (isSlider ? ", Radial" : "") + (isLive ? ", Reaction" : ""),
                     layerName = layer.name,
                     parameterName = parameter,
                     isSlider = isSlider,
+                    isLive = isLive,
                     onClip = onClip,
                     offClip = offClip,
                     include = true,
                     thisAvatar = !otherOwns
                 });
             }
+            foreach (string name in owners.Take(3))
+                scan.notes.Add("Careful: the Avatar Data '" + name + "' still has cards for some leftovers here (an avatar in another scene, or older data). " +
+                               "They are under 'Other or unknown'.");
+        }
+
+        // Every other Avatar Data in the project (not the backups in Trash and backup folders).
+        private static List<ToggleTweakProjectData> OtherAvatarData(ToggleTweakProjectData project)
+        {
+            List<ToggleTweakProjectData> all = CollectDataAssets(project, new HashSet<string>());
+            all.Remove(project);
+            return all;
+        }
+
+        // True when a card or preset of `data` made this layer: the same layer name and one of its clips plays in it (a card), or
+        // the same layer name and parameter (a preset). A name alone is not enough: many avatars have a "TT Hat".
+        private static bool HasCardOf(ToggleTweakProjectData data, AnimatorControllerLayer layer, string parameter)
+        {
+            if (parameter.Length > 0 && data.presets.Any(p => p != null && p.layerName == layer.name && p.parameterName == parameter))
+                return true;
+            List<ToggleConfiguration> cards = data.toggles.Where(t => t != null && (t.layerName == layer.name ||
+                t.inDbt && layer.name == GameObjectToggleBuilder.DbtLayerName)).ToList();
+            if (cards.Count == 0)
+                return false;
+            var clips = new HashSet<AnimationClip>(MenuImportScanner.AllStates(layer.stateMachine)
+                .SelectMany(s => GameObjectToggleBuilder.AllClips(s.motion, 0)).Where(c => c != null));
+            return cards.Any(t => GameObjectToggleBuilder.ClipsOf(t).Any(c => c != null && clips.Contains(c)));
         }
 
         private static readonly HashSet<string> VrcLayerNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)

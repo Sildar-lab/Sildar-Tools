@@ -160,6 +160,42 @@ namespace Sildar.ToggleTweak.Editor
             }
         }
 
+        // The files of `files` (in the Trash folder) that an avatar, a prefab, a scene or an Avatar Data still uses: Ctrl+Z after a
+        // removal brings the menu button or card back, but its menu page or clip stays in the Trash folder. Read only.
+        internal static List<string> UsedTrashFiles(ToggleTweakProjectData project, List<string> files)
+        {
+            currentTrash = ToggleAssetManager.TrashFolder(project);
+            var candidates = new HashSet<string>(files);
+            var used = new HashSet<string>();
+            if (candidates.Count == 0)
+                return new List<string>();
+            // Not saved yet (an Undo just now): the open avatars and the Avatar Data as they are in memory.
+            AddOpenSceneReferences(candidates, used);
+            var saved = new HashSet<string>();
+            foreach (ToggleTweakProjectData data in CollectDataAssets(project, saved).Where(d => d != null))
+                used.UnionWith(EditorUtility.CollectDependencies(new UnityEngine.Object[] { data })
+                    .Where(dep => dep != null).Select(dep => AssetDatabase.GetAssetPath(dep)).Where(candidates.Contains));
+            // As saved: avatars in scenes and prefabs that are not open.
+            foreach (string filter in new[] { "t:Scene", "t:Prefab" })
+                foreach (string guid in AssetDatabase.FindAssets(filter, new[] { "Assets" }))
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    if (!InTrash(path))
+                        saved.Add(path);
+                }
+            // One call for all of them is the fastest way; the first one after Unity opens can still take many seconds.
+            EditorUtility.DisplayProgressBar("Toggle Tweak", "Checking if files in the Trash folder are still used...", 0.5f);
+            try
+            {
+                used.UnionWith(AssetDatabase.GetDependencies(saved.ToArray(), true).Where(candidates.Contains));
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+            return files.Where(used.Contains).ToList();
+        }
+
         // A candidate that a used candidate references is used too.
         private static void SpreadUsed(HashSet<string> used, Dictionary<string, List<string>> links)
         {

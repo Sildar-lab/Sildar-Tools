@@ -51,6 +51,8 @@ namespace Sildar.ToggleTweak.Editor
         public string layerName = "";
         public string parameterName = "";
         public bool isSlider;
+        // The layer of a Reaction card (states Idle and Live). parameterName is then its menu switch, empty without one.
+        public bool isLive;
         public AnimationClip onClip;
         public AnimationClip offClip;
         // False when nothing links a file to the current avatar, or when another avatar that shares the files still uses
@@ -326,6 +328,15 @@ namespace Sildar.ToggleTweak.Editor
                     offClip = item.offClip,
                     applied = true
                 };
+                if (item.isLive)
+                {
+                    ghost.liveSetup = true;
+                    ghost.live = new LiveReaction { menuSwitch = item.parameterName.Length > 0 };
+                    // Remove takes only a parameter Toggle Tweak added. The value it read ("Voice", a contact) may be the
+                    // creator's: it stays, and the next scan lists it when nothing reads it.
+                    if (item.parameterName.Length > 0)
+                        ghost.live.addedParameters.Add(item.parameterName);
+                }
                 ghost.EnsureId();
 
                 if (GameObjectToggleBuilder.Remove(project, ghost, avatar, out string message, keepClips: true))

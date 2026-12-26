@@ -167,9 +167,9 @@ namespace Sildar.ToggleTweak.Editor
 
         // The text of the Import question. Pure (no window state), so it is tested with fixed numbers.
         // menuPart: the menu tab imports something; copies: menu assets that Duplicate would copy; warnCount: included
-        // controls with a warning; skipped: SkippedControlsText(); external: picked VRCFury / MA toggles.
+        // controls with a warning; skipped: SkippedControlsText(); external: picked VRCFury / MA toggles; lost: ExternalImport.LostText of them.
         internal static string BuildImportConfirmText(bool menuPart, int toggles, int groups, int presets, bool duplicate,
-            int copies, string assetRoot, int warnCount, string skipped, int external)
+            int copies, string assetRoot, int warnCount, string skipped, int external, string lost = "")
         {
             string text = "";
             if (menuPart)
@@ -195,6 +195,8 @@ namespace Sildar.ToggleTweak.Editor
             {
                 text += CountText(external, "VRCFury / MA toggle becomes a card", "VRCFury / MA toggles become cards") +
                         "; their components are removed (Undo brings them back).\n\n";
+                if (lost.Length > 0)
+                    text += "A card can not do this part, so the avatar loses it:\n" + lost + "\n\n";
             }
             text += "The FX controller and the parameters are not changed. The new cards show as Apply again (orange); " +
                     "cards marked No actions need their actions by hand. Then click Apply.";
@@ -233,7 +235,7 @@ namespace Sildar.ToggleTweak.Editor
                     .Count(i => i.include && i.Importable && i.type != ImportItemType.Group && i.warnings.Count > 0);
             }
             string text = BuildImportConfirmText(menuPart, toggles, groups, presets, importDuplicate, copies,
-                projectData.assetRoot, warnCount, menuPart ? SkippedControlsText() : "", external.Count);
+                projectData.assetRoot, warnCount, menuPart ? SkippedControlsText() : "", external.Count, ExternalImport.LostText(external));
             if (!EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, text, "Import", "Cancel"))
                 return;
 

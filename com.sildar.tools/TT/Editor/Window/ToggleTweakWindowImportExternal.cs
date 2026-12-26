@@ -101,7 +101,8 @@ namespace Sildar.ToggleTweak.Editor
                           (card.menuPath.Length > 0 ? "  ·  menu " + string.Join("/", card.menuPath) : "");
             Label type = MakeImportType(what);
             type.tooltip = (fury ? "VRCFury Toggle" : "Modular Avatar Menu Item") + "\n" + what +
-                           (card.kept.Count > 0 ? "\nKept in the clip: " + string.Join(", ", card.kept.Take(20).ToArray()) : "");
+                           (card.kept.Count > 0 ? "\nKept in the clip: " + string.Join(", ", card.kept.Take(20).ToArray()) : "") +
+                           (card.lost.Count > 0 ? "\nNot imported: " + string.Join(", ", card.lost.Distinct().Take(20).ToArray()) : "");
             row.Add(type);
             if (!importable)
                 row.Add(MakeImportPill("Keep in add-on", ImportGrey, AddOnTip(card.addOn)));

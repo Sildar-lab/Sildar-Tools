@@ -48,7 +48,10 @@ namespace Sildar.ToggleTweak.Editor
         {
             public string parameter = "";   // the live value in the FX
             public bool numbers;            // false: it switches like a yes/no value
-            // Idle -> Live needs all of `on`; Live -> Idle is one transition for each of `off`.
+            // The value's own tests: Idle -> Live is one transition for each of `valueOn`, Live -> Idle one for each of `valueOff`.
+            public readonly List<AnimatorCondition[]> valueOn = new List<AnimatorCondition[]>();
+            public readonly List<AnimatorCondition[]> valueOff = new List<AnimatorCondition[]>();
+            // The rest: every Idle -> Live also needs all of `on`; Live -> Idle is one more transition for each of `off`.
             public readonly List<AnimatorCondition> on = new List<AnimatorCondition>();
             public readonly List<AnimatorCondition> off = new List<AnimatorCondition>();
             // FX parameters to add, or (the live value only) to turn into a Float.
@@ -114,21 +117,24 @@ namespace Sildar.ToggleTweak.Editor
 
             if (!wanted.numbers)
             {
-                wanted.on.Add(IsTrue(parameter, type));
-                wanted.off.Add(IsFalse(parameter, type));
+                wanted.valueOn.Add(new[] { IsTrue(parameter, type) });
+                wanted.valueOff.Add(new[] { IsFalse(parameter, type) });
             }
             else if (live.move == LiveMove.Switch)
             {
-                bool rising = live.onAt > live.offAt;
-                wanted.on.Add(rising ? AtLeast(parameter, live.onAt) : AtMost(parameter, live.onAt));
-                wanted.off.Add(rising ? AtMost(parameter, live.offAt) : AtLeast(parameter, live.offAt));
+                float onAt = LiveValues.Used(live, live.onAt), offAt = LiveValues.Used(live, live.offAt);
+                bool rising = onAt > offAt, both = LiveValues.BothWays(live);
+                wanted.valueOn.AddRange(rising ? Beyond(AtLeast, AtMost, onAt, parameter, both) : Within(AtLeast, AtMost, onAt, parameter, both));
+                wanted.valueOff.AddRange(rising ? Within(AtLeast, AtMost, offAt, parameter, both) : Beyond(AtLeast, AtMost, offAt, parameter, both));
             }
             else
             {
                 // Strict on both sides, so a value that rests exactly at "0% at" leaves.
-                float range = live.end - live.start;
-                wanted.on.Add(Condition(range > 0f ? AnimatorConditionMode.Greater : AnimatorConditionMode.Less, live.start + range * LiveEnterPart, parameter));
-                wanted.off.Add(Condition(range > 0f ? AnimatorConditionMode.Less : AnimatorConditionMode.Greater, live.start + range * LiveLeavePart, parameter));
+                float start = LiveValues.Used(live, live.start), range = LiveValues.Used(live, live.end) - start;
+                float enter = start + range * LiveEnterPart, leave = start + range * LiveLeavePart;
+                bool both = LiveValues.BothWays(live);
+                wanted.valueOn.AddRange(range > 0f ? Beyond(Above, Below, enter, parameter, both) : Within(Above, Below, enter, parameter, both));
+                wanted.valueOff.AddRange(range > 0f ? Within(Above, Below, leave, parameter, both) : Beyond(Above, Below, leave, parameter, both));
             }
 
             if (live.menuSwitch)
@@ -317,7 +323,8 @@ namespace Sildar.ToggleTweak.Editor
             return card > to || fx.layers.Skip(card + 1).Take(to - card - 1).Any(layer => !HasLiveStates(layer));
         }
 
-        private static bool HasLiveStates(AnimatorControllerLayer layer)
+        // Clean up uses it too, to know a Reaction card's leftover layer.
+        internal static bool HasLiveStates(AnimatorControllerLayer layer)
         {
             AnimatorStateMachine machine = layer.stateMachine;
             return machine != null && machine.states.Length == 2 &&
@@ -335,7 +342,11 @@ namespace Sildar.ToggleTweak.Editor
               .Append(';').Append(SigNum(live.onAt)).Append(';').Append(SigNum(live.offAt))
               .Append(';').Append(live.losesToLayer)
               .Append(';').Append(only?.parameter).Append(';').Append(only?.test).Append(';').Append(SigNum(only?.number ?? 0f))
-              .Append(';').Append(live.menuSwitch ? '1' : '0').Append(live.pauseFaceTracking ? '1' : '0').Append(']');
+              .Append(';').Append(live.menuSwitch ? '1' : '0').Append(live.pauseFaceTracking ? '1' : '0');
+            // A Turning card applied before it counted both ways shows "not applied" once.
+            if (LiveValues.BothWays(live))
+                sb.Append(";both");
+            sb.Append(']');
         }
 
         private static void AddOnlyWhile(LiveWanted wanted, LiveCondition only, AnimatorControllerParameterType type)
@@ -566,6 +577,26 @@ namespace Sildar.ToggleTweak.Editor
             return new AnimatorCondition { mode = mode, threshold = threshold, parameter = parameter };
         }
 
+        private static AnimatorCondition Above(string parameter, float n) => Condition(AnimatorConditionMode.Greater, n, parameter);
+
+        private static AnimatorCondition Below(string parameter, float n) => Condition(AnimatorConditionMode.Less, n, parameter);
+
+        // The value is past n: one test, or for a value that counts both ways one transition for each way (past n, or past -n).
+        private static IEnumerable<AnimatorCondition[]> Beyond(Func<string, float, AnimatorCondition> above, Func<string, float, AnimatorCondition> below,
+                                                               float n, string parameter, bool both)
+        {
+            yield return new[] { above(parameter, n) };
+            if (both)
+                yield return new[] { below(parameter, -n) };
+        }
+
+        // The value is not past n: one test, or both tests of one transition (between -n and n).
+        private static IEnumerable<AnimatorCondition[]> Within(Func<string, float, AnimatorCondition> above, Func<string, float, AnimatorCondition> below,
+                                                               float n, string parameter, bool both)
+        {
+            yield return both ? new[] { below(parameter, n), above(parameter, -n) } : new[] { below(parameter, n) };
+        }
+
         private static AnimatorCondition IsTrue(string parameter, AnimatorControllerParameterType type)
         {
             if (type == AnimatorControllerParameterType.Bool)
@@ -646,8 +677,8 @@ namespace Sildar.ToggleTweak.Editor
             else
                 SetLiveMotion(fx, live, toggle.onClip);
 
-            EnsureLiveTransitions(idle, live, new List<AnimatorCondition[]> { wanted.on.ToArray() });
-            EnsureLiveTransitions(live, idle, wanted.off.Select(c => new[] { c }).ToList());
+            EnsureLiveTransitions(idle, live, wanted.valueOn.Select(v => v.Concat(wanted.on).ToArray()).ToList());
+            EnsureLiveTransitions(live, idle, wanted.valueOff.Concat(wanted.off.Select(c => new[] { c })).ToList());
 
             SetDefaultState(machine, idle);
             EditorUtility.SetDirty(machine);
@@ -685,14 +716,20 @@ namespace Sildar.ToggleTweak.Editor
                 Undo.DestroyObjectImmediate(old);
         }
 
-        // The Follow tree: the Off clip at "0% at", the On clip at "100% at", lower number first (a falling range).
+        // The Follow tree: the Off clip at "0% at", the On clip at "100% at", lower number first (a falling range). A value that
+        // counts both ways has the same places again below 0 (On -3, Off 0, On 3).
         private static void EnsureLiveTree(AnimatorController fx, AnimatorState state, ToggleConfiguration toggle, string parameter)
         {
-            var children = new[]
+            float start = LiveValues.Used(toggle.live, toggle.live.start), end = LiveValues.Used(toggle.live, toggle.live.end);
+            var places = new List<ChildMotion>
             {
-                new ChildMotion { motion = toggle.offClip, threshold = toggle.live.start, timeScale = 1f },
-                new ChildMotion { motion = toggle.onClip, threshold = toggle.live.end, timeScale = 1f }
-            }.OrderBy(c => c.threshold).ToArray();
+                new ChildMotion { motion = toggle.offClip, threshold = start, timeScale = 1f },
+                new ChildMotion { motion = toggle.onClip, threshold = end, timeScale = 1f }
+            };
+            if (LiveValues.BothWays(toggle.live))
+                places.AddRange(places.Where(c => c.threshold != 0f)
+                    .Select(c => new ChildMotion { motion = c.motion, threshold = -c.threshold, timeScale = 1f }).ToList());
+            ChildMotion[] children = places.OrderBy(c => c.threshold).ToArray();
 
             var tree = state.motion as BlendTree;
             if (tree == null || tree.blendType != BlendTreeType.Simple1D || AssetDatabase.GetAssetPath(tree) != AssetDatabase.GetAssetPath(fx))

@@ -410,9 +410,18 @@ namespace Sildar.ToggleTweak.Editor
                 ? cleanScan.items.Where(i => i.include && !i.reportOnly).ToList()
                 : new List<CleanItem>();
             List<TrashFolderEntry> folders = trashEntries.Where(e => trashChecked.Contains(e.path)).ToList();
+            // A file in the Trash folder can be used again (Ctrl+Z after a removal): its folder never goes to the Recycle Bin.
+            List<string> freeFolders = folders.Select(e => e.path).ToList();
+            string keptTrash = KeepUsedTrashFolders(projectData, freeFolders);
+            folders.RemoveAll(e => !freeFolders.Contains(e.path));
             if (selected.Count == 0 && folders.Count == 0)
             {
-                if (rescanned)
+                if (keptTrash.Length > 0)
+                {
+                    cleanMessage = keptTrash + " Nothing was cleaned.";
+                    RefreshCleanView();
+                }
+                else if (rescanned)
                 {
                     cleanMessage = CountText(dropped, "checked item is", "checked items are") + " no longer unused (the avatar changed since the scan). Nothing was cleaned.";
                     RefreshCleanView();
@@ -454,6 +463,8 @@ namespace Sildar.ToggleTweak.Editor
                 if (selected.Count > 0)
                     lines.Add("Unused files go to the Trash folder and can be restored. Trash folders go to the Recycle Bin.");
             }
+            if (keptTrash.Length > 0)
+                lines.Add("- " + keptTrash);
             if (cleanScan != null)
                 foreach (string note in cleanScan.notes.Where(n => n.StartsWith("Careful")))
                     lines.Add(note);
@@ -483,6 +494,8 @@ namespace Sildar.ToggleTweak.Editor
                 int done = MoveTrashFoldersToRecycleBin(folders);
                 message += (selected.Count > 0 ? "\n" : " ") + "Trash folders moved to the Recycle Bin: " + done + " of " + folders.Count + ".";
             }
+            if (keptTrash.Length > 0)
+                message += "\n" + keptTrash;
             cleanMessage = message;
             trashChecked.Clear();
             Debug.Log("Toggle Tweak Clean: " + cleanMessage);

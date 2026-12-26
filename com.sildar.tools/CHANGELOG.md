@@ -4,6 +4,21 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.3.1 (2026-12-26)
+
+- Toggle Tweak: a **Reaction** card shows a yellow note when it can never react, because **Allow Grabbing** or **Allow Posing** is off on its PhysBone, or when only you see it, because its contact is **Local Only** and its parameter is not synced. No saved-data change.
+- Toggle Tweak: importing a VRCFury or Modular Avatar toggle now says what a card can not do (for example a VRCFury action that is not an on/off, blend shape, material or clip) before it removes the component. Before, that part was lost without a message. Ctrl+Z brings the component back. No saved-data change.
+- Toggle Tweak: **Use a copy** for a menu file no longer writes over a menu file of the same name that a Choice card or an extra page still uses; the copy gets another name. No saved-data change.
+- Toggle Tweak: **Limit shapes** with two clips that are stored in one file (inside a controller, an FBX or a build file) now makes one copy for each clip. Before, both got the same copy, and **Undo limits** could put the wrong clip back. If you used it on such clips, press **Undo limits**, check those clips in the FX, and apply again. No saved-data change.
+- Toggle Tweak: a toggle row on a locked Poiyomi material always gets a warning when its property is not marked A (Animated) or RA (Renamed), because only those can move. Before, it only got an information line when a clip in the FX already used the property, which said that it works in game. No saved-data change.
+- Toggle Tweak: the Check tab (PC and Quest) warns when a **Reaction** card does nothing on the other version of the avatar, because the PhysBone there has no parameter name or another one. It names the card, the object and the name to type. The other avatar must be in the open scenes; it is never changed. No saved-data change.
+- Toggle Tweak: a **Reaction** card on **Turning** now reacts when you turn left and when you turn right. Before, only one way did something. The numbers count without a minus: 3 is a fast turn to either side. Cards you already made show "not applied": press **Apply** once. No saved-data change.
+- Toggle Tweak: a Trash folder with files that are still used no longer goes to the Recycle Bin. This can happen after Ctrl+Z: the menu button or card comes back, but its file stays in the Trash folder. Clean up now keeps that folder and says to press **Restore** on it. No saved-data change.
+- Toggle Tweak: Clean up now also knows an avatar that shares the FX but is in a scene that is not open (often the Quest version). Its toggles are under "Other or unknown" with a note, not under "This avatar". Before, only avatars in the open scenes counted. No saved-data change.
+- Toggle Tweak: Clean up now removes a leftover **Reaction** layer completely. Before, the layer stayed ("changed by hand"), and a leftover Reaction with "Only while" on one of your toggles took that toggle's menu button away. A leftover layer never takes the parameter or button of a card you still have. No saved-data change.
+- Toggle Tweak: the tooltip of **+** names the Reaction card too, and inside a menu it no longer speaks of Eyes setup, which is only in the main menu's **+**. No saved-data change.
+- Toggle Tweak: Clean up shows a progress bar while it checks if a Trash folder is still used. In a big project the first check after opening Unity can take many seconds. No saved-data change.
+
 ## 0.3.0 (2026-12-26)
 
 - Toggle Tweak: a card or preset that you remove and make again now gets its icon under the same file name (`Snow.png`), instead of a new file each time (`Snow 2.png`, `Snow 3.png`). Only a picture the Icon Maker made, whose card is gone and that nothing else uses, is replaced; your own pictures are never touched. If you undo the removal after that, the old card shows the new picture. No saved-data change.

@@ -22,7 +22,9 @@ namespace Sildar.ToggleTweak.Editor
         public bool saved = true;
         public bool synced = true;
         public readonly List<ToggleAction> rows = new List<ToggleAction>();
-        public readonly List<string> kept = new List<string>();
+        public readonly List<string> kept = new List<string>();     // in the clip, without a row
+        // What a card can not do and no clip holds: it is gone when the component is removed (the question before Import says so).
+        public readonly List<string> lost = new List<string>();
         // VRCFury clip actions: copied as the card's On clip (curves without a row keep working).
         public AnimationClip clip;
         // Removed after the import (VRCFury: the component; MA: the Menu Item and its reactive parts).
@@ -224,7 +226,7 @@ namespace Sildar.ToggleTweak.Editor
                         }
                         else
                         {
-                            card.kept.Add(renderer.name + ": " + prop + " (vector)");
+                            card.lost.Add(renderer.name + ": " + prop + " (vector)");
                             continue;
                         }
                         AddRow(card, avatar, row);
@@ -251,7 +253,10 @@ namespace Sildar.ToggleTweak.Editor
                 {
                     // An animation clip (AnimationClipAction and others): read like an FX clip; every clip goes into the On clip
                     // (merged), because the component is removed after the import and a curve left out would be lost.
-                    foreach (AnimationClip clip in ClipsIn(a))
+                    List<AnimationClip> clips = ClipsIn(a).ToList();
+                    if (clips.Count == 0 && type.Length > 0)
+                        card.lost.Add(ActionLabel(type));
+                    foreach (AnimationClip clip in clips)
                     {
                         card.rows.AddRange(ClipImport.Rows(clip, null, avatar, card.kept, card.slider));
                         card.clip = MergeClips(card.clip, clip);
@@ -259,6 +264,22 @@ namespace Sildar.ToggleTweak.Editor
                     break;
                 }
             }
+        }
+
+        // "PoiyomiUVTileAction" -> "Poiyomi UV Tile".
+        internal static string ActionLabel(string type)
+        {
+            const string end = "Action";
+            string name = type.Length > end.Length && type.EndsWith(end, StringComparison.Ordinal) ? type.Substring(0, type.Length - end.Length) : type;
+            return ObjectNames.NicifyVariableName(name);
+        }
+
+        // "Tail: Scale" for each thing the picked cards lose, at most `max` and then "... and 3 more". Empty: nothing is lost.
+        internal static string LostText(IEnumerable<ExternalCard> cards, int max = 8)
+        {
+            List<string> all = cards.Where(c => c != null).SelectMany(c => c.lost.Distinct().Select(l => c.name + ": " + l)).ToList();
+            string text = string.Join("\n", all.Take(max).ToArray());
+            return all.Count > max ? text + "\n... and " + (all.Count - max) + " more" : text;
         }
 
         // A VRCFury toggle with more than one clip action: one in-memory clip with the curves of both (the same binding: the
@@ -339,7 +360,7 @@ namespace Sildar.ToggleTweak.Editor
                             string shape = Str(e, "ShapeName");
                             if (smr == null || smr.sharedMesh == null || EnumName(e, "ChangeType") != "Set")
                             {
-                                card.kept.Add(go.name + ": " + shape + " (delete or not a mesh)");
+                                card.lost.Add(go.name + ": " + shape + " (delete or not a mesh)");
                                 return null;
                             }
                             int index = smr.sharedMesh.GetBlendShapeIndex(shape);
@@ -413,7 +434,7 @@ namespace Sildar.ToggleTweak.Editor
             if (card.slider && (row.actionType == ToggleActionType.GameObject || row.actionType == ToggleActionType.Component ||
                                 row.actionType == ToggleActionType.MaterialSwap))
             {
-                card.kept.Add(row.targetPath + " (a Radial has no row for it)");
+                card.lost.Add(row.targetPath + " (a Radial has no row for it)");
                 return;
             }
             card.rows.Add(row);

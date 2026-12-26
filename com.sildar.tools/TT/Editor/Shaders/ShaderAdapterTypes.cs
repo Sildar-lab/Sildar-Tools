@@ -90,8 +90,6 @@ namespace Sildar.ToggleTweak.Editor
         // Materials that the mark fix changes.
         public readonly List<Material> fixable = new List<Material>();
         public string text = "";
-        // The only problem is a locked material whose property is not marked Animated (no rename problem).
-        public bool lockedOnly;
 
         public bool CanFix => fix != AnimatedFix.None;
 

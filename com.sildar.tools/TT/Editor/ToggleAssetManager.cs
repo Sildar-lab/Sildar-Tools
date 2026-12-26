@@ -309,8 +309,8 @@ namespace Sildar.ToggleTweak.Editor
             return null;
         }
 
-        // Copies a menu into "<assetRoot>/Menus". A file with the same name is reused, unless a group uses it
-        // (then _Copy, _Copy2 ...), like the menu copies of Import Menu.
+        // Copies a menu into "<assetRoot>/Menus". A file with the same name is reused, unless a group, an extra page or a
+        // Choice card uses it (then _Copy, _Copy2 ...), like the menu copies of Import Menu.
         public static VRC.SDK3.Avatars.ScriptableObjects.VRCExpressionsMenu CopyMenuIntoProject(
             ToggleTweakProjectData project, VRC.SDK3.Avatars.ScriptableObjects.VRCExpressionsMenu source)
         {
@@ -320,7 +320,8 @@ namespace Sildar.ToggleTweak.Editor
             string path = folder + "/" + baseName + ".asset";
             int number = 0;
             while (path == sourcePath ||
-                   project.groups.Exists(g => g != null && g.subMenu != null && AssetDatabase.GetAssetPath(g.subMenu) == path))
+                   GameObjectToggleBuilder.MenuFileInUse(project,
+                       AssetDatabase.LoadAssetAtPath<VRC.SDK3.Avatars.ScriptableObjects.VRCExpressionsMenu>(path)))
             {
                 number++;
                 path = folder + "/" + baseName + "_Copy" + (number > 1 ? number.ToString() : "") + ".asset";

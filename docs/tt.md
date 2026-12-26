@@ -73,7 +73,7 @@ Your avatar came with a menu from its creator? After these steps, see [Take over
 
 | Tab | What you do there |
 |---|---|
-| <span style="white-space:nowrap"><img src="images/icons/list.svg" width="16" height="16" alt=""> **Menus**</span> | Build the menu: toggles, Choice cards, Radials, Puppets, Presets, Rules and sub-menus. |
+| <span style="white-space:nowrap"><img src="images/icons/list.svg" width="16" height="16" alt=""> **Menus**</span> | Build the menu: toggles, Choice cards, Radials, Puppets, Reactions, Presets, Rules and sub-menus. |
 | <span style="white-space:nowrap"><img src="images/icons/list-tree.svg" width="16" height="16" alt=""> **Tree Menu**</span> | See the menu as VRChat will show it, and what still needs **Apply**. |
 | <span style="white-space:nowrap"><img src="images/icons/variable.svg" width="16" height="16" alt=""> **Parameters**</span> | See every expression parameter and the sync budget. Remove what is not used. |
 | <span style="white-space:nowrap"><img src="images/icons/layers.svg" width="16" height="16" alt=""> **FX Layers**</span> | See every layer of the FX controller. Fix Write Defaults. Limit blend shapes. |
@@ -175,7 +175,7 @@ Many avatars come with a menu made by the creator. **Toggle Tweak** can read it 
 6. Press the **Import ...** button at the bottom.
 7. Look at the new cards in the **Menus** tab and press **Apply all**.
 
-At the end, the window also lists the toggles that VRCFury and Modular Avatar add. Toggles of outfits and add-ons are greyed out: **Toggle Tweak** never imports them, and they keep working through VRCFury or Modular Avatar. Your avatar's own VRCFury or Modular Avatar toggles are not checked at first. Check one only if you want it as a card. Its component is then removed from the avatar, because those tools do not skip a disabled component. Ctrl+Z brings it back.
+At the end, the window also lists the toggles that VRCFury and Modular Avatar add. Toggles of outfits and add-ons are greyed out: **Toggle Tweak** never imports them, and they keep working through VRCFury or Modular Avatar. Your avatar's own VRCFury or Modular Avatar toggles are not checked at first. Check one only if you want it as a card. Its component is then removed from the avatar, because those tools do not skip a disabled component. If the toggle also does something a card cannot do, the question before the import names it. Ctrl+Z brings the component back.
 
 <a id="make-menu-icons"></a>
 
@@ -254,6 +254,7 @@ To see the real numbers, enter Play mode and open the card: **Now** is the value
 
 - A card that follows a value can change blend shapes, numbers and colours. Object, component and material swap rows are marked **Not used**; pick **Switches on and off** for those.
 - A yes/no value (grabbed, posed, AFK) always switches.
+- A yellow note on the card says when it can never react (**Allow Grabbing** or **Allow Posing** is off on the PhysBone), or when only you see it (the contact is **Local Only** and its parameter is not synced).
 - Nothing is synced for the value itself. Each player's computer works out PhysBone and contact values, so others may see a slightly different strength.
 
 <a id="fit-the-sync-budget"></a>
@@ -288,13 +289,16 @@ When an outfit flashes, or a piece vanishes for a moment when you load in, the c
 
 ## <img src="images/icons/recycle.svg" width="22" height="22" alt=""> Clean up unused files
 
-After a lot of changes, some clips and menus are not used by anything any more.
+After a lot of changes, some clips, menus and icons are not used by anything any more.
 
 1. In the **Settings** tab, press **Clean up**.
 2. Press **Scan**. The window lists files, parameters and layers that nothing uses.
 3. Check what to remove and press **Clean selected (n)**.
 
 The files go to the **Trash** folder, and **Restore** brings them back. Ctrl+Z does not undo moved files: see [What Ctrl+Z does not undo](user-guide.md#what-ctrlz-does-not-undo). Nothing is checked or changed until you press **Clean selected**.
+
+- **This avatar** lists what belongs to the avatar you have open. **Other or unknown** lists what another avatar may still use, for example your Quest version, and pictures the Icon Maker did not make. Look at each one before you check it.
+- Check a folder of the **Trash folder** group to send it to your computer's Recycle Bin. A folder with files that are still used (this can happen after Ctrl+Z) stays: press **Restore** on it.
 
 ![Clean up window](images/tt-clean-up.png)
 
@@ -325,7 +329,7 @@ The files go to the **Trash** folder, and **Restore** brings them back. Ctrl+Z d
 - The orange count, like "4 not applied", is how many cards still need **Apply**. "All applied" means everything is on the avatar.
 - **Apply all** applies every toggle, preset and rule that is not applied yet, in one Undo step. **Reapply all** applies everything again (the clips are made again). It asks first.
 - **Sync DBT** shows when the combined Direct Blend Tree is out of date. Press it to bring it up to date.
-- At the bottom, **Validation** lists setup problems. Click it to see them. **Find object** looks for an object with the same name. **Show material** selects a locked material whose property must be marked Animated.
+- At the bottom, **Validation** lists setup problems. Click it to see them. **Find object** looks for an object with the same name. **Show material** selects a locked material whose property must be marked Animated or Renamed.
 - The help box under the tabs explains the tab you are on. Close it with its **x**, and bring it back with **? Show help**.
 
 <a id="menus"></a>
@@ -349,9 +353,9 @@ This is where you build. Every card is one button of the avatar menu.
 A card with a folder icon is a **Menu**: a sub-menu of the Expressions Menu.
 
 - The name field and **Rename** set its name. The pop-up under it is the menu it sits in.
-- **Slots 5 / 8** shows how many of the 8 buttons of that menu are used. VRChat allows 8 per menu.
+- **Slots 5 / 8** shows how many of the 8 buttons of that menu are used. VRChat allows 8 per menu. With more, Apply adds a "More" page. When that page gets empty, the next Apply takes it away.
 - **Apply** applies the menu and the cards inside it.
-- **+** adds one card inside it: a **Toggle**, a **Preset**, a **Reaction** or a **Menu**. **Eyes setup...** is in the same list. The list button next to it adds many cards at once (see [Add many](#add-many)).
+- **+** adds one card inside it: a **Toggle**, a **Preset**, a **Reaction** or a **Menu**. **Eyes setup...** is only in the **+** of the top bar. The list button next to it adds many cards at once (see [Add many](#add-many)).
 - The red trash button takes the menu and everything inside it off the avatar and out of the list. The files stay. It asks first.
 - Drag a card by its dotted handle to move it. Drop it on the top bar to put it in the root menu.
 - Above the cards: **Search** filters them, the arrows fold or open them all, and the drop-down limits the list.
@@ -388,7 +392,7 @@ A reaction card has a name, an icon, **Apply** and the trash button, the rows of
 |---|---|
 | **Driven by** | The value that moves the card. A PhysBone without a parameter name gets one at Apply. |
 | **Moves** | **Follows the value** or **Switches on and off**. |
-| **Range** | **0% at** and **100% at**, or **On at** and **Off at**. A range may go down, for example falling. |
+| **Range** | **0% at** and **100% at**, or **On at** and **Off at**. A range may go down, for example falling. **Turning** counts the same to the left and to the right. |
 | **Loses to** | An FX layer that should win over this card. **Nothing** means the card wins. |
 | **Menu** | **Menu switch** adds a button that turns the reaction on and off. It costs 1 sync bit; without it the card costs nothing. |
 | **Pause** | **While face tracking is on** stops the reaction then. |
@@ -524,7 +528,7 @@ Every layer of the FX controller, with its owner, weight, states and Write Defau
 
 - The drop-down at the top picks which playable layer to list. Only FX is **Toggle Tweak**'s. The others are read only.
 - Each row shows the **Layer**, its owner, the **Card** that made it (click to open it in Menus), and **WD on**, **WD off** or **WD mixed**. **Animator** opens the layer in Unity's Animator.
-- **Set all WD on** / **Set all WD off** change every creator layer in the `TT_` copy. Open a layer for **This layer WD on** / **This layer WD off**.
+- **Set all WD on** / **Set all WD off** change every creator layer in the `TT_` copy. Additive layers stay on, because they need it. Open a layer for **This layer WD on** / **This layer WD off**.
 - **Limit shapes** gives blend shapes a maximum. Pick the **Mesh**, set the maximum per shape and press **Apply**. Clips that go over it get a `TT_` copy with the shape scaled down. **Undo limits** removes the limits. One mesh per Apply.
 - **Merge controller** copies the layers of another controller into the `TT_` copy. It shows the sync budget before and after.
 - **Swap clips** replaces the clips of a layer's states.
@@ -549,9 +553,9 @@ Run this tab before every upload. **Check again** runs it again, and **Copy repo
 
 - **Validation**: setup problems. Click a line to go there. Many lines have a fix button.
 - **Sync budget**, **PC and Quest**, **All Toggles**, **Combined DBT**: the sync bits in use against the maximum. **Fit budget** offers fewer bits for some cards.
-- **Menus**: a menu has more controls than VRChat allows.
+- **Menus**: a menu has more controls than VRChat allows, or the same control is more than once on a page. **Select** shows the menu file.
 - **FX layers**: the Write Defaults of the layers, and a warning when they are mixed. It also lists a parameter that animations wait for but nothing on the avatar sets (no menu control, contact, PhysBone, driver or clip), with how many states may never run. It is information only: an OSC app can still set it. It also names a later layer that writes the same value as a card and so wins over it.
-- **PC and Quest**: shown when another version of the avatar is in the open scenes (named in the SDK's Per-Platform Overrides, or with the same Blueprint ID) and its parameter list differs.
+- **PC and Quest**: shown when another version of the avatar is in the open scenes (named in the SDK's Per-Platform Overrides, or with the same Blueprint ID) and its parameter list differs. It also names a Reaction card that does nothing on another avatar with the same FX, because the PhysBone there has no parameter name or another one.
 - **Avatar files**: which files the avatar uses, and whether they are `TT_` copies.
 - **Leftovers**: what the Clean up window would remove.
 - **Recent actions (n)**: what **Toggle Tweak** did in this Unity session. **Show** takes you there.
@@ -565,7 +569,7 @@ The setup steps are in [Start here: the Settings tab](#start-here-the-settings-t
 ### Setup
 
 - **Detect avatar** uses the avatar selected in the Hierarchy, or the one in the open scene. The **Avatar** field holds it.
-- **Avatar Data** is the folder for every file **Toggle Tweak** makes. **New** creates it. **Move to <folder>** moves it to the standard place, and links stay.
+- **Avatar Data** is the folder for every file **Toggle Tweak** makes. **New** creates it. **Move to <folder>** moves it to the standard place, and links stay. A warning here says when another avatar in the open scenes uses the same files: a toggle you make then changes both.
 - **Apply before build**: **Toggle Tweak** applies everything before the VRChat SDK builds the avatar.
 
 ### Avatar files
@@ -615,7 +619,7 @@ The Unity menu **Tools > Sildar > Shader Templates [TT]** opens the shader templ
 - **Menu buttons.** VRChat allows 8 buttons per menu. A Choice card without a sub-menu uses one button per option.
 - **Sync bits.** Each synced card costs bits. 256 is the limit for one avatar.
 - **Read only.** The FX Layers tab can only change a `TT_` copy. Make the copies first.
-- **Locked materials.** For a locked (optimized) material, the property must be marked Animated in the shader inspector before you lock it. The Validation bar tells you which one.
+- **Locked materials.** On a locked (optimized) Poiyomi material, only properties marked **A** (Animated) or **RA** (Renamed) can move. The rest is fixed, also when a clip changes it. Mark the property in the shader inspector before you lock the material. The Validation bar tells you which one, and **Unlock, mark, lock** does it for you.
 
 <a id="messages-you-may-see"></a>
 

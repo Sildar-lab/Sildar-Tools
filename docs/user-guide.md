@@ -58,7 +58,7 @@ The three tools are one package. You install it once and get all three.
 4. Paste this line and click **Add**. It installs the newest version, and your project stays on that version until you [update](#update):
 
    ```
-   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.3.0
+   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.3.1
    ```
 
 5. Wait until Unity has downloaded the package. It shows as **Sildar Tools** in the Package Manager list.
@@ -77,7 +77,7 @@ The three tools are one package. You install it once and get all three.
 3. Add this line right after `"dependencies": {`. It ends with a comma, so it goes before the lines that are already there. Like the line above, it installs the newest version.
 
    ```
-   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.3.0",
+   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.3.1",
    ```
 
 4. Save the file and go back to Unity. Unity downloads the package.
@@ -93,6 +93,7 @@ Nothing is copied into your `Assets` folder. The package lives under **Packages*
 | Make my first toggle | <span style="white-space:nowrap"><img src="images/icons/toggle-right.svg" width="16" height="16" alt=""> **Toggle Tweak**</span> | [Make your first toggle](tt.md#make-your-first-toggle) |
 | Let people pick an outfit colour from a menu | <span style="white-space:nowrap"><img src="images/icons/toggle-right.svg" width="16" height="16" alt=""> **Toggle Tweak**</span> | [Outfit colours with a Choice card](tt.md#outfit-colours-with-a-choice-card) |
 | Edit a menu my avatar came with | <span style="white-space:nowrap"><img src="images/icons/toggle-right.svg" width="16" height="16" alt=""> **Toggle Tweak**</span> | [Take over a creator's menu](tt.md#take-over-a-creators-menu) |
+| Make something react to a pull, a touch or a voice | <span style="white-space:nowrap"><img src="images/icons/toggle-right.svg" width="16" height="16" alt=""> **Toggle Tweak**</span> | [Make something react by itself](tt.md#make-something-react-by-itself) |
 | Make menu icons | <span style="white-space:nowrap"><img src="images/icons/toggle-right.svg" width="16" height="16" alt=""> **Toggle Tweak**</span> | [Make menu icons](tt.md#make-menu-icons) |
 | Fix "too many synced parameters" | <span style="white-space:nowrap"><img src="images/icons/toggle-right.svg" width="16" height="16" alt=""> **Toggle Tweak**</span> | [Fit the sync budget](tt.md#fit-the-sync-budget) |
 | Fix clothes that flash or vanish | <span style="white-space:nowrap"><img src="images/icons/toggle-right.svg" width="16" height="16" alt=""> **Toggle Tweak**</span> | [Fix flashing or vanishing clothes](tt.md#fix-flashing-or-vanishing-clothes) |
@@ -130,6 +131,8 @@ Unity's Undo does not cover files that are moved or overwritten.
 | **Texture Extractor** | **Copy** textures, or make a mask | The new files stay in your project. Delete them by hand if you do not want them. |
 | **Toggle Tweak** | **Clean up** files | Press **Restore** in the Trash list. |
 | **Toggle Tweak** | **Clean up** unused objects inside the FX controller | A copy of the controller is saved in the **Trash** folder first. Move it back. |
+| **Toggle Tweak** | **Apply** after a "More" page got empty | Ctrl+Z brings the button back and it works. The page file stays in the **Trash** folder until you press **Restore**. |
+| **Toggle Tweak** | Make an icon for a card you removed and made again | The new picture replaces the old one. If you undo the removal, the old card shows the new picture: make its icon again. |
 | **Toggle Tweak** | Import a menu again | A menu copy with the same name is overwritten. The creator's menu is not changed. |
 | **Toggle Tweak** | Let a Validation fix unlock a material and lock it again | The look does not change. You can unlock the material in its shader inspector. |
 | **Toggle Tweak** | Move the Avatar Data to the standard folder | Links stay. Move the folder back in the Project window. |

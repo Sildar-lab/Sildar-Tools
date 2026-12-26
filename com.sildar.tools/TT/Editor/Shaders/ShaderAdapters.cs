@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEngine;
 
 namespace Sildar.ToggleTweak.Editor
@@ -538,10 +537,10 @@ namespace Sildar.ToggleTweak.Editor
             {
                 IShaderAdapter bakedAdapter = For(baked[0]);
                 bool canUnlock = bakedAdapter != null && bakedAdapter.CanSetLocked;
-                parts.Add("'" + property + "' is not marked as Animated and the material is locked (" + Names(baked) + "). " +
-                          "The upload may mark it by itself; if the toggle changes nothing in game, " + (canUnlock
+                parts.Add("'" + property + "' is not marked as Animated (A) or Renamed (RA) and the material is locked (" + Names(baked) + "). " +
+                          "It can not move, so this row does nothing. " + (canUnlock
                               ? "'Unlock, mark, lock' unlocks it, marks the property as Animated and locks it again."
-                              : "unlock the material, then mark the property as Animated."));
+                              : "Unlock the material, then mark the property as Animated."));
                 // One fix for both: the unlocked materials are only marked, the locked ones are unlocked first.
                 if (canUnlock && (issue.fix == AnimatedFix.None || issue.fix == AnimatedFix.MarkAnimated))
                 {
@@ -571,42 +570,8 @@ namespace Sildar.ToggleTweak.Editor
 
             if (parts.Count == 0)
                 return null;
-            issue.lockedOnly = parts.Count == 1 && baked.Count > 0;
             issue.text = string.Join(" ", parts.ToArray());
             return issue;
-        }
-
-        // The material properties that clips of the FX controller animate, as "path|property" (a Vector part ".r" counts as its
-        // property). Every clip counts, Toggle Tweak's own too: Make TT copies and Apply replace the creator's clips with its own.
-        public static HashSet<string> AnimatedByClips(AnimatorController fx)
-        {
-            var set = new HashSet<string>();
-            if (fx == null)
-                return set;
-            foreach (AnimationClip clip in fx.animationClips.Distinct())
-            {
-                if (clip == null)
-                    continue;
-                foreach (EditorCurveBinding binding in AnimationUtility.GetCurveBindings(clip))
-                {
-                    if (!binding.propertyName.StartsWith("material.", StringComparison.Ordinal))
-                        continue;
-                    string name = binding.propertyName.Substring("material.".Length);
-                    int dot = name.IndexOf('.');
-                    if (dot >= 0)
-                        name = name.Substring(0, dot);
-                    set.Add(binding.path + "|" + name);
-                }
-            }
-            return set;
-        }
-
-        // A locked material whose property is not marked, but a clip of the FX already animates it: it works in game
-        // (seen in Play mode on the Clothes Hue slider of an avatar), so this is not a problem to fix.
-        public static bool IsAnimatedByClips(AnimatedMarkIssue issue, HashSet<string> animated)
-        {
-            return issue != null && issue.lockedOnly && issue.action != null && animated != null &&
-                   animated.Contains(issue.action.targetPath + "|" + MaterialPropertyName.Base(issue.action.materialProperty));
         }
 
         // Unlocks the locked materials of the issue (shader's own editor code), marks the property as Animated in every fixable

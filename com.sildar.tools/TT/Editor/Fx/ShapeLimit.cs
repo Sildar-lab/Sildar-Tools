@@ -9,7 +9,7 @@ namespace Sildar.ToggleTweak.Editor
 {
     // Limit shapes (FX Layers tab): caps blend shapes of one mesh in every FX clip. A clip that goes over a limit gets a TT_<clip>.anim copy in
     // <assetRoot>/ShapeLimits (never the creator's file): every limited curve is scaled by max/100, values and tangents, so the motion keeps its
-    // shape. The copy is always built from the ORIGINAL (the copy's .meta userData holds "ttShapeLimit:<original GUID>"), so a new max never
+    // shape. The copy is always built from the ORIGINAL (the copy's .meta userData holds "ttShapeLimit:<original GUID>:<local id>"), so a new max never
     // scales twice. ClipSwap points the TT_ FX copy at the copies (Trash backup, one Undo group); TT card layers are left alone like in Swap clips.
     internal sealed class ShapeUse
     {
@@ -42,8 +42,27 @@ namespace Sildar.ToggleTweak.Editor
             AssetImporter importer = AssetImporter.GetAtPath(path);
             if (importer == null || importer.userData == null || !importer.userData.StartsWith(UserDataPrefix, StringComparison.Ordinal))
                 return null;
-            string original = AssetDatabase.GUIDToAssetPath(importer.userData.Substring(UserDataPrefix.Length));
-            return string.IsNullOrEmpty(original) ? null : AssetDatabase.LoadAssetAtPath<AnimationClip>(original);
+            // "<guid>:<local id>": one file can hold many clips (inside a controller, an FBX). Older copies hold only "<guid>".
+            string rest = importer.userData.Substring(UserDataPrefix.Length);
+            int colon = rest.IndexOf(':');
+            string original = AssetDatabase.GUIDToAssetPath(colon < 0 ? rest : rest.Substring(0, colon));
+            if (string.IsNullOrEmpty(original))
+                return null;
+            if (colon < 0)
+                return AssetDatabase.LoadAssetAtPath<AnimationClip>(original);
+            foreach (UnityEngine.Object o in AssetDatabase.LoadAllAssetsAtPath(original))
+                if (o is AnimationClip && UserDataOf((AnimationClip)o) == importer.userData)
+                    return (AnimationClip)o;
+            return null;
+        }
+
+        // What a copy of this clip remembers, or null when the clip is not a file in the project.
+        private static string UserDataOf(AnimationClip original)
+        {
+            string guid;
+            long localId;
+            return AssetDatabase.TryGetGUIDAndLocalFileIdentifier(original, out guid, out localId) && !string.IsNullOrEmpty(guid)
+                ? UserDataPrefix + guid + ":" + localId : null;
         }
 
         // The FX clips as originals (a limit copy counts as its original), each once.
@@ -198,13 +217,17 @@ namespace Sildar.ToggleTweak.Editor
         // The copy file of an original, if it has one in the ShapeLimits folder (found by its userData), else null.
         private static AnimationClip ExistingCopy(string folder, AnimationClip original)
         {
-            string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(original));
+            string key = UserDataOf(original);
+            if (key == null)
+                return null;
+            // A copy made before the local id was kept: only sure when the clip is the main asset of its file.
+            string oldKey = AssetDatabase.IsMainAsset(original) ? key.Substring(0, key.LastIndexOf(':')) : null;
             foreach (string g in AssetDatabase.FindAssets("t:AnimationClip", new[] { folder }))
             {
                 var c = AssetDatabase.LoadAssetAtPath<AnimationClip>(AssetDatabase.GUIDToAssetPath(g));
                 string path = AssetDatabase.GetAssetPath(c);
                 AssetImporter importer = AssetImporter.GetAtPath(path);
-                if (importer != null && importer.userData == UserDataPrefix + guid)
+                if (importer != null && (importer.userData == key || (oldKey != null && importer.userData == oldKey)))
                     return c;
             }
             return null;
@@ -264,7 +287,7 @@ namespace Sildar.ToggleTweak.Editor
                         string path = AssetDatabase.GenerateUniqueAssetPath(folder + "/" + name + ".anim");
                         AssetDatabase.CreateAsset(scaled, path);
                         AssetImporter importer = AssetImporter.GetAtPath(path);
-                        importer.userData = UserDataPrefix + AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(original));
+                        importer.userData = UserDataOf(original);
                         importer.SaveAndReimport();
                         existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
                     }

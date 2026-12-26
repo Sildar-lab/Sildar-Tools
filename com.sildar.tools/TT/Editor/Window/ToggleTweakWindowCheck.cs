@@ -390,17 +390,21 @@ namespace Sildar.ToggleTweak.Editor
             UpdateStatus();
         }
 
-        // 2b. PC and Quest versions: the parameter lists must have the same order and types.
+        // 2b. PC and Quest versions: the parameter lists must have the same order and types, and the PhysBones that drive
+        // Reaction cards the same names (also on an avatar that only shares the FX).
         private CheckSection CheckOtherPlatform(VRCAvatarDescriptor descriptor)
         {
             if (descriptor == null || descriptor.expressionParameters == null)
                 return null;
             List<KeyValuePair<VRCAvatarDescriptor, string>> others = OtherVersions(descriptor,
                 AvatarDescriptorUtility.SceneAvatars(), BlueprintIdOf, PlatformOverridesOf);
-            if (others.Count == 0)
+            var section = new CheckSection { title = "PC and Quest" };
+            foreach (VRCAvatarDescriptor version in others.Select(o => o.Key).Concat(SharedAvatarFiles.Find(descriptor).Select(s => s.other)).Distinct())
+                foreach (KeyValuePair<ToggleConfiguration, string> line in LiveValues.NameProblems(projectData, avatarRoot, version))
+                    section.lines.Add(Line(CheckLevel.Warning, line.Value, line.Key));
+            if (others.Count == 0 && section.lines.Count == 0)
                 return null;
 
-            var section = new CheckSection { title = "PC and Quest" };
             foreach (KeyValuePair<VRCAvatarDescriptor, string> found in others)
             {
                 VRCAvatarDescriptor other = found.Key;
@@ -819,13 +823,6 @@ namespace Sildar.ToggleTweak.Editor
                     continue;
                 CheckLevel level = entry.brokenAction != null ? CheckLevel.Error : CheckLevel.Warning;
                 validation.lines.Add(Line(level, entry.text, entry.toggle, entry.group));
-            }
-            if (creatorAnimatedNotes.Count > 0)
-            {
-                string names = string.Join(", ", creatorAnimatedNotes.Distinct().Select(n => "'" + n + "'").ToArray());
-                validation.lines.Add(Line(CheckLevel.Info, CountText(creatorAnimatedNotes.Count, "toggle row", "toggle rows") +
-                    " use a property of a locked material that is not marked as Animated (" + names + "), but an animation clip of the " +
-                    "FX already animates it, so it works in game and is not a warning."));
             }
             return validation;
         }

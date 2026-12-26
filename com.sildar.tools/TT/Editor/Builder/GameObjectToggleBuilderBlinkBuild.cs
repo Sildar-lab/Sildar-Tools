@@ -526,7 +526,7 @@ namespace Sildar.ToggleTweak.Editor
             return last;
         }
 
-        private static IEnumerable<AnimationClip> AllClips(Motion motion, int depth)
+        internal static IEnumerable<AnimationClip> AllClips(Motion motion, int depth)
         {
             if (motion is AnimationClip clip)
                 yield return clip;

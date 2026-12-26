@@ -113,6 +113,18 @@ namespace Sildar.ToggleTweak.Editor
             };
         }
 
+        // Turning is minus one way and plus the other: the card's numbers count for both ways, without the sign.
+        public static bool BothWays(LiveReaction live)
+        {
+            return live != null && live.source == LiveSource.VRChat && live.value == LiveValue.Turning;
+        }
+
+        // The card's number as it is used: without the sign for a value that counts both ways.
+        public static float Used(LiveReaction live, float number)
+        {
+            return BothWays(live) ? Mathf.Abs(number) : number;
+        }
+
         // The FX parameter the value is read from. sourceName = the component's own parameter name (not used for VRChat).
         // "" = not known: nothing picked, or a PhysBone without a name.
         public static string FxName(LiveSource source, LiveValue value, string sourceName)
@@ -155,6 +167,37 @@ namespace Sildar.ToggleTweak.Editor
             return named ?? (there.Count == 1 ? there[0] : null);
         }
 
+        // The Reaction cards that do nothing on another version of the avatar (Quest): its FX waits for the value, but its
+        // PhysBone on the same object has no name or another one (Apply names only the avatar it works on). Read only. A
+        // PhysBone that is not there at all gets no line: a Quest version often leaves some out.
+        public static List<KeyValuePair<ToggleConfiguration, string>> NameProblems(ToggleTweakProjectData project, GameObject avatar, VRCAvatarDescriptor other)
+        {
+            var lines = new List<KeyValuePair<ToggleConfiguration, string>>();
+            AnimatorController fx = other == null ? null : AvatarDescriptorUtility.GetFxController(other, false);
+            if (project == null || fx == null)
+                return lines;
+            var waitsFor = new HashSet<string>(fx.parameters.Select(p => p.name));
+            List<LiveSourceItem> theirs = null;
+            foreach (ToggleConfiguration card in project.toggles)
+            {
+                if (card == null || !card.liveSetup || card.live == null || card.live.source != LiveSource.PhysBone || !GameObjectToggleBuilder.IsOnAvatar(card))
+                    continue;
+                LiveSourceItem mine = Resolve(card.live, avatar);
+                if (mine == null || mine.parameter.Length == 0 || !waitsFor.Contains(FxName(card.live.source, card.live.value, mine.parameter)))
+                    continue;
+                if (theirs == null)
+                    theirs = Find(other.gameObject).Where(i => i.source == LiveSource.PhysBone).ToList();
+                LiveSourceItem same = theirs.FirstOrDefault(i => i.objectPath == mine.objectPath);
+                if (same == null || theirs.Any(i => i.parameter == mine.parameter))
+                    continue;
+                lines.Add(new KeyValuePair<ToggleConfiguration, string>(card,
+                    "'" + card.toggleName + "' does nothing on '" + other.gameObject.name + "': its PhysBone on '" + mine.objectPath + "' has " +
+                    (same.parameter.Length == 0 ? "no parameter name" : "the parameter name '" + same.parameter + "'") +
+                    ". Set its Parameter to '" + mine.parameter + "' there."));
+            }
+            return lines;
+        }
+
         // Why the card's source and numbers can not be used, or null.
         public static string Problem(LiveReaction live, GameObject avatar)
         {
@@ -176,29 +219,59 @@ namespace Sildar.ToggleTweak.Editor
                 return info.blocked;
             if (info.yesNo)
                 return null;
-            if (live.move == LiveMove.Follow && live.start == live.end)
+            if (live.move == LiveMove.Follow && Used(live, live.start) == Used(live, live.end))
                 return "'0% at' and '100% at' are the same number.";
-            if (live.move == LiveMove.Switch && live.onAt == live.offAt)
+            if (live.move == LiveMove.Switch && Used(live, live.onAt) == Used(live, live.offAt))
                 return "'On at' and 'Off at' are the same number.";
             return null;
         }
 
-        // What happens when the card's PhysBone is switched off in the middle of a pull, or null. Its 'resetWhenDisabled'
-        // option decides: off = the values stay, on = they go back to 0.
+        // What to know about the card's PhysBone or contact, or null. First: the card can never react (a PhysBone nobody can grab
+        // or pose), or only the wearer sees it (a Local Only contact). Then what happens when the PhysBone is switched off in the
+        // middle of a pull: its 'resetWhenDisabled' option decides, off = the values stay, on = they go back to 0.
         public static string Note(LiveReaction live, GameObject avatar)
         {
-            if (live == null || live.source != LiveSource.PhysBone)
+            if (live == null || live.source != LiveSource.PhysBone && live.source != LiveSource.Contact)
                 return null;
             LiveSourceItem item = Resolve(live, avatar);
             LiveValueInfo info = item == null ? null : item.Value(live.value);
             if (info == null)
                 return null;
             using (var so = new SerializedObject(item.component))
+            {
+                if (live.source == LiveSource.Contact)
+                    return info.blocked == null && BoolOf(so, "localOnly") && !IsSynced(avatar, item.parameter)
+                        ? "This contact is Local Only: other players do not see the reaction." : null;
+                string never = NeverText(live.value, so);
+                if (never != null)
+                    return never;
                 if (!BoolOf(so, "resetWhenDisabled"))
                     return "If this PhysBone is switched off in the middle of a pull, the card stays where it was.";
+            }
             if (info.yesNo || !OnAtZero(live))
                 return null;
             return "If this PhysBone is switched off, its value goes to 0 and the card goes fully on.";
+        }
+
+        // Why Grabbed or Posed can never happen on this PhysBone (posing starts with a grab), or null. Angle, Stretch and Squish
+        // also move without a grab. "Other" is not off: some players may still do it.
+        private static string NeverText(LiveValue value, SerializedObject so)
+        {
+            if (value != LiveValue.Grabbed && value != LiveValue.Posed)
+                return null;
+            bool noGrab = IsOff(so, "allowGrabbing"), noPose = value == LiveValue.Posed && IsOff(so, "allowPosing");
+            if (!noGrab && !noPose)
+                return null;
+            return (noGrab && noPose ? "Allow Grabbing and Allow Posing are" : noGrab ? "Allow Grabbing is" : "Allow Posing is") +
+                   " off on this PhysBone, so this never happens.";
+        }
+
+        // A Local Only contact with a synced expression parameter of the same name: VRChat sends its value to the other players.
+        private static bool IsSynced(GameObject avatar, string parameter)
+        {
+            VRCAvatarDescriptor descriptor = AvatarDescriptorUtility.GetDescriptor(avatar);
+            VRCExpressionParameters asset = descriptor == null ? null : descriptor.expressionParameters;
+            return asset != null && asset.parameters != null && asset.parameters.Any(p => p != null && p.name == parameter && p.networkSynced);
         }
 
         // True when the value 0 is on the "on" side: Follow is at 100% there, or a Switch turns on there.
@@ -527,6 +600,14 @@ namespace Sildar.ToggleTweak.Editor
         {
             SerializedProperty p = so.FindProperty(field);
             return p == null ? -1 : p.propertyType == SerializedPropertyType.Enum ? p.enumValueIndex : p.intValue;
+        }
+
+        // True when a False / True / Other option of the SDK is False. A field that is not there is not off.
+        private static bool IsOff(SerializedObject so, string field)
+        {
+            SerializedProperty p = so.FindProperty(field);
+            return p != null && p.propertyType == SerializedPropertyType.Enum && p.enumValueIndex >= 0 && p.enumValueIndex < p.enumNames.Length &&
+                   p.enumNames[p.enumValueIndex] == "False";
         }
 
         private static bool BoolOf(SerializedObject so, string field)

@@ -54,6 +54,7 @@ Make toggles in the **Menus** tab, card by card, and press **Apply**. **Toggle T
 - **One card = one menu button.** Show or hide objects, set blend shapes, change materials, move bones.
 - **Preview on the avatar** with a slider before you apply.
 - **Choice cards, Radials, Puppets and Presets**, for outfit colours, sliders and one-click looks.
+- **Reaction cards** move by themselves when someone pulls a tongue, touches the avatar or talks.
 - **Your creator's files stay as they are.** **Toggle Tweak** works on `TT_` copies.
 - **Import a creator's menu** and keep editing it as cards.
 - **Icon Maker** makes menu icons from a photo of your avatar.
@@ -110,7 +111,7 @@ You need a Unity 2022.3 VRChat avatar project with the VRChat Avatars SDK 3.10 o
 3. Paste this line and click **Add**. It installs the newest version, and your project stays on that version until you [update](#update):
 
    ```
-   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.3.0
+   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.3.1
    ```
 
    Release notes and the PDF guides of the latest update are on the [latest release](https://github.com/Sildar-lab/Sildar-Tools/releases/latest) page.

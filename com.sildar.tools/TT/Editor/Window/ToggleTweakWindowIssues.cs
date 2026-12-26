@@ -131,7 +131,7 @@ namespace Sildar.ToggleTweak.Editor
                 return null;
             Renderer renderer = GameObjectToggleBuilder.GetMaterialRenderer(avatarRoot, action.targetPath);
             AnimatedMarkIssue issue = ShaderAdapters.CheckActionOnRenderer(action, renderer);
-            if (issue == null || string.IsNullOrEmpty(issue.text) || IsAnimatedByFx(issue))
+            if (issue == null || string.IsNullOrEmpty(issue.text))
                 return null;
             VisualElement icon = MakeWarningIcon(issue.text + "\n\nClick: open this card in the Menus tab.");
             icon.style.marginLeft = 2;

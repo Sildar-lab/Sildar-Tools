@@ -224,34 +224,9 @@ namespace Sildar.ToggleTweak.Editor
                    candidate.transform.IsChildOf(avatarRoot.transform);
         }
 
-        // Locked-material properties that a clip of the FX already animates (one entry per action); shown as one info line.
-        private readonly List<string> creatorAnimatedNotes = new List<string>();
-        private UnityEditor.Animations.AnimatorController creatorAnimatedFx;
-        private HashSet<string> creatorAnimatedCache;
-
-        private bool IsAnimatedByFx(AnimatedMarkIssue issue)
-        {
-            if (issue == null || !issue.lockedOnly || projectData == null || avatarRoot == null)
-                return false;
-            VRC.SDK3.Avatars.Components.VRCAvatarDescriptor descriptor = AvatarDescriptorUtility.GetDescriptor(avatarRoot);
-            UnityEditor.Animations.AnimatorController fx = descriptor == null ? null : AvatarDescriptorUtility.GetFxController(descriptor, true);
-            if (fx == null)
-                return false;
-            // The clip scan is slow on a big avatar: one scan per validation (ValidateProject clears the cache, so a clip
-            // edited since the last check is always read again); the row icons reuse it between validations.
-            if (creatorAnimatedCache == null || fx != creatorAnimatedFx)
-            {
-                creatorAnimatedCache = ShaderAdapters.AnimatedByClips(fx);
-                creatorAnimatedFx = fx;
-            }
-            return ShaderAdapters.IsAnimatedByClips(issue, creatorAnimatedCache);
-        }
-
         private List<string> ValidateProject()
         {
             issueEntries.Clear();
-            creatorAnimatedNotes.Clear();
-            creatorAnimatedCache = null;
 
             if (avatarRoot == null)
                 AddIssue("Avatar root is missing.", null, null);
@@ -315,12 +290,7 @@ namespace Sildar.ToggleTweak.Editor
                 }
 
                 foreach (AnimatedMarkIssue animated in ShaderAdapters.FindAnimatedIssues(toggle, avatarRoot))
-                {
-                    if (IsAnimatedByFx(animated))
-                        creatorAnimatedNotes.Add(MaterialPropertyName.Base(animated.action.materialProperty));
-                    else
-                        AddIssue(label + ": " + animated.text, toggle, null).animatedIssue = animated;
-                }
+                    AddIssue(label + ": " + animated.text, toggle, null).animatedIssue = animated;
 
                 string usedName = (toggle.parameterName ?? "").Trim();
                 if (usedName.Length > 0)

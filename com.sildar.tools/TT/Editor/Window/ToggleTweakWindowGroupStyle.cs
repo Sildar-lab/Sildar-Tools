@@ -361,7 +361,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             Button plus = null;
             plus = new Button(() => ShowAddControlMenu(group, plus.worldBound)) { text = "+" };
-            plus.tooltip = "Add a toggle, preset or menu, or open Eyes setup.";
+            plus.tooltip = group == null ? "Add a toggle, preset, reaction or menu, or open Eyes setup." : "Add a toggle, preset, reaction or menu.";
             StyleBarButton(plus, ToggleTweakStyle.BarButtonGrey, Color.white);
             plus.style.paddingLeft = 0;
             plus.style.paddingRight = 0;

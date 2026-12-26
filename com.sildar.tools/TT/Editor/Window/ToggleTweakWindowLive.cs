@@ -418,6 +418,7 @@ namespace Sildar.ToggleTweak.Editor
             }
             if (!LiveValues.TryReadNow(live, reading.source, avatar, out float value, out reading.why))
                 return;
+            value = LiveValues.Used(live, value); // Turning: the same number for both ways, as the card uses it
             reading.now = value;
             reading.high = reading.read ? Mathf.Max(reading.high, value) : value;
             reading.low = reading.read ? Mathf.Min(reading.low, value) : value;
@@ -434,7 +435,8 @@ namespace Sildar.ToggleTweak.Editor
             if (reading == null)
                 return;
             // A range that runs downwards (falling, crouching) is about the lowest number.
-            bool falling = live.move == LiveMove.Follow ? live.end < live.start : live.onAt < live.offAt;
+            bool falling = live.move == LiveMove.Follow
+                ? LiveValues.Used(live, live.end) < LiveValues.Used(live, live.start) : LiveValues.Used(live, live.onAt) < LiveValues.Used(live, live.offAt);
             string text = reading.why != null ? "Now: can not be read, " + reading.why
                 : "Now " + NumberText(reading.now) + (falling ? "    Lowest " + NumberText(reading.low)
                     : "    Highest " + NumberText(reading.high));

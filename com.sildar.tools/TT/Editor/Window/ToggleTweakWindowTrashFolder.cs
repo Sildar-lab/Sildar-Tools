@@ -262,6 +262,17 @@ namespace Sildar.ToggleTweak.Editor
             RefreshCleanView();
         }
 
+        // Takes the folders with a file that is still used out of `folders`. Returns the line that says so ("" = none).
+        internal static string KeepUsedTrashFolders(ToggleTweakProjectData project, List<string> folders)
+        {
+            List<string> used = CleanScanner.UsedTrashFiles(project, folders.SelectMany(f => TrashFolderFiles(f)).ToList());
+            int kept = folders.RemoveAll(f => used.Any(file => file.StartsWith(f + "/", System.StringComparison.Ordinal)));
+            if (kept == 0)
+                return "";
+            return CountText(kept, "Trash folder stays", "Trash folders stay") + ": " + CountText(used.Count, "file in it is", "files in it are") +
+                   " still used ('" + Path.GetFileName(used[0]) + "'), for example after Ctrl+Z. Press Restore on the folder to put the files back.";
+        }
+
         // The folders go to the OS Recycle Bin (never deleted for good). Only folders inside the trash folder are accepted.
         private int MoveTrashFoldersToRecycleBin(List<TrashFolderEntry> folders)
         {
