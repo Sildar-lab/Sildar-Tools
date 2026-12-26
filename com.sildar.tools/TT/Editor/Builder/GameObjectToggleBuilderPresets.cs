@@ -451,6 +451,8 @@ namespace Sildar.ToggleTweak.Editor
                 SaveAssetsUnlessBatch();
 
                 RecordFinalState(undoObjects.ToArray());
+                if (ownUndoGroup)
+                    RemoveEmptyExtraPages(project, avatar); // a batch does it at its end
                 message = "Applied the preset '" + preset.presetName + "'.\n\n" + plan.ToText();
                 return true;
             }

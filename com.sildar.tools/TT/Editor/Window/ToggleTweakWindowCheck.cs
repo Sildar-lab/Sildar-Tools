@@ -853,6 +853,16 @@ namespace Sildar.ToggleTweak.Editor
                             buttonTip = "Select this menu in the Project window.",
                             button = () => AssetShow.Show(menu)
                         });
+                    // A menu renamed in 0.2.0 or older could show its cards twice (Squishy-cat 37).
+                    foreach (KeyValuePair<string, int> twice in GameObjectToggleBuilder.DoubleControls(menu))
+                        menus.lines.Add(new CheckLine
+                        {
+                            level = CheckLevel.Warning,
+                            text = "'" + twice.Key + "' is " + twice.Value + " times in the menu '" + menu.name + "'. Delete the extra ones in the menu file.",
+                            buttonText = "Select",
+                            buttonTip = "Select this menu in the Project window.",
+                            button = () => AssetShow.Show(menu)
+                        });
                     foreach (VRCExpressionsMenu.Control control in menu.controls)
                     {
                         if (control == null)

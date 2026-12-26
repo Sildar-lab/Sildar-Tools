@@ -246,6 +246,9 @@ namespace Sildar.ToggleTweak.Editor
             // Save the files once at the end (faster than once for each card). The files are also imported once, at the end
             // of the asset batch: in a big project each import refresh costs ~80 ms, and every new clip made one (20 cards:
             // 4.1 s -> 1.1 s, Test 2, 2026-11-25).
+            // Renamed menus: their files are renamed first, a rename inside the asset batch leaves a second file.
+            GameObjectToggleBuilder.SyncMenuFileNames(project, plan.members.Concat(plan.menuMoves).Select(t => t.groupId)
+                .Concat(plan.presets.Concat(plan.presetMenuMoves).Select(p => p.groupId)).Concat(plan.newMenus.Select(g => g.Id)).ToList());
             GameObjectToggleBuilder.BeginSaveBatch();
             ToggleAssetManager.BeginAssetBatch();
             try
@@ -349,6 +352,8 @@ namespace Sildar.ToggleTweak.Editor
                         // so a crashed batch is undone on imported files.
                         ToggleAssetManager.EndAssetBatch();
                     }
+                    if (!result.Crashed)
+                        GameObjectToggleBuilder.RemoveEmptyExtraPages(project, avatar);
                 }
                 finally
                 {

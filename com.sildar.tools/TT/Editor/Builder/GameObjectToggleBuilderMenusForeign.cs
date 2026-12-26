@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using VRC.SDK3.Avatars.Components;
 using VRC.SDK3.Avatars.ScriptableObjects;
 
 namespace Sildar.ToggleTweak.Editor
@@ -94,6 +95,71 @@ namespace Sildar.ToggleTweak.Editor
                         list.Add(new ForeignControl { page = page, control = control });
             }
             return list;
+        }
+
+        // The controls that are more than once on one menu page, as (name, how often): the same kind with the same parameter and
+        // value, or the same sub-menu. The buttons of a Choice card have different values, so they do not count.
+        internal static List<KeyValuePair<string, int>> DoubleControls(VRCExpressionsMenu menu)
+        {
+            var found = new List<KeyValuePair<string, int>>();
+            if (menu == null || menu.controls == null)
+                return found;
+            foreach (IGrouping<string, VRCExpressionsMenu.Control> same in menu.controls.Where(c => c != null).GroupBy(SameControlKey))
+                if (same.Key != null && same.Count() > 1)
+                    found.Add(new KeyValuePair<string, int>(same.First().name, same.Count()));
+            return found;
+        }
+
+        // What makes two controls the same one, or null for a control that opens or sets nothing.
+        private static string SameControlKey(VRCExpressionsMenu.Control control)
+        {
+            string names = control.parameter != null ? control.parameter.name ?? "" : "";
+            if (control.subParameters != null)
+                foreach (VRCExpressionsMenu.Control.Parameter sub in control.subParameters)
+                    names += "|" + (sub != null ? sub.name : "");
+            // A sub-menu button can set a parameter too: the same menu with another value is another button.
+            if (control.type == VRCExpressionsMenu.Control.ControlType.SubMenu)
+                return control.subMenu != null ? "menu " + control.subMenu.GetInstanceID() + " " + control.value + " " + names.Trim('|') : null;
+            return names.Trim('|').Length > 0 ? control.type + " " + control.value + " " + names : null;
+        }
+
+        // True when a component on an avatar that uses this root menu points at the menu file: an add-on (Modular Avatar, VRCFury)
+        // may fill it at build, so an empty one is not removed. Reads any component: its object links, and texts with the file's
+        // GUID (VRCFury keeps both). Only asked for an empty menu, so the scan is rare.
+        private static bool IsMenuUsedByAddOn(VRCExpressionsMenu rootMenu, VRCExpressionsMenu menu)
+        {
+            if (rootMenu == null || menu == null)
+                return false;
+            string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(menu));
+            foreach (VRCAvatarDescriptor avatar in Object.FindObjectsOfType<VRCAvatarDescriptor>(true))
+            {
+                if (avatar.expressionsMenu != rootMenu)
+                    continue;
+                foreach (MonoBehaviour component in avatar.GetComponentsInChildren<MonoBehaviour>(true))
+                    if (component != null && PointsAt(component, menu, guid))
+                        return true;
+            }
+            return false;
+        }
+
+        private static bool PointsAt(MonoBehaviour component, Object target, string guid)
+        {
+            using (var so = new SerializedObject(component))
+            {
+                // Links between [SerializeReference] objects can form a loop: each object is entered once.
+                var entered = new HashSet<long>();
+                SerializedProperty property = so.GetIterator();
+                bool enter = true;
+                while (property.Next(enter))
+                {
+                    enter = property.propertyType != SerializedPropertyType.ManagedReference || entered.Add(property.managedReferenceId);
+                    if (property.propertyType == SerializedPropertyType.ObjectReference && property.objectReferenceValue == target)
+                        return true;
+                    if (property.propertyType == SerializedPropertyType.String && !string.IsNullOrEmpty(guid) && property.stringValue.Contains(guid))
+                        return true;
+                }
+            }
+            return false;
         }
 
         // True for a "More" control: it opens an extra page of a menu.

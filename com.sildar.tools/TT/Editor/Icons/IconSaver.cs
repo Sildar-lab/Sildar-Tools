@@ -6,9 +6,10 @@ using UnityEngine;
 namespace Sildar.ToggleTweak.Editor
 {
     // Icon Maker saver: writes a finished picture as a PNG into "<project folder>/Icons" and imports it as a VRChat menu
-    // icon (alpha, no mipmaps, max 256, compressed). It only ever writes its own files: a recipe that already saved a
-    // PNG overwrites that one; anything else gets a free name ("Jacket.png", "Jacket 2.png", ...), so another toggle's
-    // icon, or the creator's own icon file, is never overwritten.
+    // icon (alpha, no mipmaps, max 256, compressed). It only ever writes the maker's own files: a recipe that already
+    // saved a PNG overwrites that one (IconFiles.Save also hands it the leftover PNG of a card that is gone); anything
+    // else gets a free name ("Jacket.png", "Jacket 2.png", ...), so another toggle's icon, or the creator's own icon
+    // file, is never overwritten.
     internal static class IconSaver
     {
         // File name without extension or folder: characters a file name can not hold become "_"; empty becomes "Icon".

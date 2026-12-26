@@ -337,9 +337,11 @@ namespace Sildar.ToggleTweak.Editor
         // The menu file has the name of its menu. When the menu is renamed, the file gets the new name too (same asset,
         // same GUID: every link keeps working). Only files in the Menus folder of the project data are renamed, never
         // a menu file the user made, and a file that already exists with that name is never replaced.
+        // Never inside an asset batch: Unity saves the menu to its old path at the end of the batch, so a second file with the
+        // old name appeared and the renamed one missed the changes (Squishy-cat 37). BatchApply calls SyncMenuFileNames first.
         private static void SyncSubMenuFileName(ToggleTweakProjectData project, ToggleGroup group)
         {
-            if (group == null || group.subMenu == null)
+            if (group == null || group.subMenu == null || ToggleAssetManager.InAssetBatch)
                 return;
             string path = AssetDatabase.GetAssetPath(group.subMenu);
             string menusFolder = project.assetRoot.TrimEnd('/') + "/Menus/";
@@ -357,6 +359,22 @@ namespace Sildar.ToggleTweak.Editor
                 Debug.LogWarning("Toggle Tweak: the menu file '" + current + "' could not be renamed: " + error);
         }
 
+        // Before a batch: the menu files of these menus (ids) and of their parent menus get the names of their menus.
+        internal static void SyncMenuFileNames(ToggleTweakProjectData project, IEnumerable<string> groupIds)
+        {
+            var done = new HashSet<ToggleGroup>();
+            foreach (string id in groupIds)
+            {
+                string chainError;
+                List<ToggleGroup> chain = GetGroupChain(project, FindGroup(project, id), out chainError);
+                if (chain == null)
+                    continue;
+                foreach (ToggleGroup group in chain)
+                    if (done.Add(group))
+                        SyncSubMenuFileName(project, group);
+            }
+        }
+
         // The first free file name: "wanted", else "wanted 2", "wanted 3" ... The file being renamed (ownPath) is not a clash with itself
         // (a rename that only changes the letter case). A file just created in the same batch has no GUID yet, so the disk is checked too
         // (else RenameAsset fails: "Destination path name does already exist").
@@ -372,10 +390,11 @@ namespace Sildar.ToggleTweak.Editor
             }
         }
 
-        // True when a file is at the path: known to the AssetDatabase or only on disk (not imported yet).
+        // True when a file is at the path: known to the AssetDatabase or only on disk (not imported yet). OnlyExistingAssets: without
+        // it a file that was renamed or deleted a moment ago still counts, and a menu renamed back got " 2".
         internal static bool MenuFileNameTaken(string assetPath)
         {
-            return !string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(assetPath)) || System.IO.File.Exists(assetPath);
+            return !string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(assetPath, AssetPathToGUIDOptions.OnlyExistingAssets)) || System.IO.File.Exists(assetPath);
         }
 
         // Creates a menu asset at the exact path. If a file is already there, it is overwritten:

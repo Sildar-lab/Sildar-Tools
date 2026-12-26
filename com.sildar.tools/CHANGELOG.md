@@ -4,6 +4,17 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.3.0 (2026-12-26)
+
+- Toggle Tweak: a card or preset that you remove and make again now gets its icon under the same file name (`Snow.png`), instead of a new file each time (`Snow 2.png`, `Snow 3.png`). Only a picture the Icon Maker made, whose card is gone and that nothing else uses, is replaced; your own pictures are never touched. If you undo the removal after that, the old card shows the new picture. No saved-data change.
+- Toggle Tweak: renaming a menu and pressing Apply all no longer leaves a second menu file with the old name. Before, changes made in the same Apply could end up in the wrong file, and cards could show twice after the next Apply. A menu renamed back to its old name also gets that file name again, without a " 2". Doubles and extra files from an earlier version stay: check the menu once, and the Clean up window lists the unused files. No saved-data change.
+- Toggle Tweak: a "More" page that gets empty because its cards moved to another menu now goes away with its button at the next Apply; its file goes to the Trash folder. Undo brings it back. No saved-data change.
+- Toggle Tweak: an empty menu that an add-on on the avatar points at (a menu file in a Modular Avatar or VRCFury component) is no longer removed. Before, removing the last card of such a menu took the menu away too. No saved-data change.
+- Toggle Tweak: the Check tab (Menus) warns when the same control is more than once on a menu page, with a Select button for the menu file. No saved-data change.
+- Toggle Tweak: in the Icon Maker, the **Symbol** of a layer is now picked from a grid of the icons themselves instead of a list of names, and the field shows the picked icon. Point at an icon to see its name. No saved-data change.
+- Toggle Tweak: the Clean up window also lists menu icons that nothing uses any more, for example of cards and presets you removed. They go to the Trash folder (Restore brings them back) and their Icon Maker recipe goes with them. A picture the Icon Maker did not make is listed under "Other or unknown". No saved-data change.
+- No saved-data change.
+
 ## 0.2.0 (2026-12-23)
 
 - Toggle Tweak: new **Reaction** card (**+** > **Reaction**): a card that moves by itself when someone pulls a tongue (PhysBone), touches the avatar (Contact Receiver), talks, falls, walks, turns, crouches, squeezes a trigger or is AFK. It has the same rows as a toggle and either follows the value or switches fully on and off. The value costs no sync bits; the optional menu switch costs 1. **Loses to**, **Pause while face tracking is on** and **Only while** set when something else wins, and in Play mode the card shows the live number. New saved data on Reaction cards only; older Avatar Data loads unchanged.

@@ -742,7 +742,7 @@ namespace Sildar.ToggleTweak.Editor
                     return;
                 }
                 IconRecipe own = recipes.Find(target.Key);
-                Texture2D saved = IconSaver.Save(folder, target.Name, FinalPixels(), OutputSize, own != null ? own.output : null);
+                Texture2D saved = IconFiles.Save(folder, target.Name, FinalPixels(), OutputSize, own != null ? own.output : null, recipes, recipe);
                 if (saved == null)
                 {
                     SetMessage("The icon was not saved.");

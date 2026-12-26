@@ -392,6 +392,9 @@ namespace Sildar.ToggleTweak.Editor
             AssetDatabase.StopAssetEditing();
         }
 
+        // A rename or move of a file does not belong in a batch (InAssetBatch): the save at its end writes the old path again.
+        internal static bool InAssetBatch { get { return assetBatchDepth > 0; } }
+
         // Creates the folder and any missing parent folders. Never deletes anything.
         public static string EnsureFolder(string folderPath)
         {

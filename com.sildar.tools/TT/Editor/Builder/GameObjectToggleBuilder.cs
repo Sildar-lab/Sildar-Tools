@@ -510,7 +510,8 @@ namespace Sildar.ToggleTweak.Editor
             {
                 found.control.page.controls.Remove(found.control.control);
                 EditorUtility.SetDirty(found.control.page);
-                if (found.control.pageIndex > 0)
+                // In a batch the emptied page goes at its end (RemoveEmptyExtraPages): no file is moved inside it.
+                if (found.control.pageIndex > 0 && saveBatchDepth == 0)
                     CleanupEmptyPage(project, c.menu, found.control.owner, found.control.pageIndex, files);
             }
             if (found.animator)

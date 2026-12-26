@@ -631,7 +631,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             List<VRCExpressionsMenu> pages = GetPages(project, rootMenu, owner);
             VRCExpressionsMenu page = pages[pageIndex];
-            if (PageCountOf(page, counts) > 0)
+            if (PageCountOf(page, counts) > 0 || IsMenuUsedByAddOn(rootMenu, page))
                 return;
 
             if (pageIndex > 0)
@@ -667,6 +667,56 @@ namespace Sildar.ToggleTweak.Editor
             CleanupEmptyPage(project, rootMenu, loc.owner, loc.pageIndex, deletePaths);
         }
 
+        // Takes an extra page out of the page list of its menu, with the "More" control that opens it.
+        private static void TakeOutExtraPage(ToggleTweakProjectData project, ToggleGroup owner, VRCExpressionsMenu previous,
+                                             VRCExpressionsMenu page, List<string> deletePaths)
+        {
+            if (owner == null) project.rootOverflowPages.Remove(page);
+            else owner.overflowPages.Remove(page);
+            EditorUtility.SetDirty(project);
+
+            VRCExpressionsMenu.Control link = FindSubMenuControl(previous, page);
+            if (link != null)
+            {
+                previous.controls.Remove(link);
+                EditorUtility.SetDirty(previous);
+            }
+
+            AddMenuFileToDelete(project, page, deletePaths);
+        }
+
+        // After an Apply that moved controls: the extra pages at the end of a menu that are empty now go, their files to the
+        // Trash folder (Squishy-cat 38). The menus themselves stay, also when empty, and so does a page an add-on points at. Not inside an asset batch (it moves files);
+        // the changes join the Undo group of the caller.
+        internal static void RemoveEmptyExtraPages(ToggleTweakProjectData project, GameObject avatar)
+        {
+            VRCAvatarDescriptor descriptor = avatar != null ? AvatarDescriptorUtility.GetDescriptor(avatar) : null;
+            VRCExpressionsMenu rootMenu = descriptor != null ? descriptor.expressionsMenu : null;
+            if (project == null || rootMenu == null)
+                return;
+
+            UnityEngine.Object[] undoObjects = null;
+            var files = new List<string>();
+            foreach (ToggleGroup owner in AllOwners(project))
+            {
+                List<VRCExpressionsMenu> pages = GetPages(project, rootMenu, owner);
+                for (int i = pages.Count - 1; i > 0 && pages[i].controls.Count == 0 && !IsMenuUsedByAddOn(rootMenu, pages[i]); i--)
+                {
+                    if (undoObjects == null)
+                    {
+                        undoObjects = AllMenuAssets(project, rootMenu).Cast<UnityEngine.Object>().Concat(new UnityEngine.Object[] { project }).ToArray();
+                        Undo.RegisterCompleteObjectUndo(undoObjects, "Toggle Tweak: Remove empty pages");
+                    }
+                    TakeOutExtraPage(project, owner, pages[i - 1], pages[i], files);
+                }
+            }
+            if (undoObjects == null)
+                return;
+            AssetDatabase.SaveAssets();
+            DeleteToggleTweakFiles(project, files);
+            RecordFinalState(undoObjects);
+        }
+
         private static void CleanupEmptyPage(
             ToggleTweakProjectData project, VRCExpressionsMenu rootMenu, ToggleGroup owner, int pageIndex,
             List<string> deletePaths)
@@ -675,26 +725,14 @@ namespace Sildar.ToggleTweak.Editor
             if (pageIndex >= pages.Count) return;
 
             VRCExpressionsMenu page = pages[pageIndex];
-            if (page.controls.Count > 0)
+            if (page.controls.Count > 0 || IsMenuUsedByAddOn(rootMenu, page))
                 return;
 
             if (pageIndex > 0)
             {
                 // Empty extra page: take it out of the page list, remove the "More" control
                 // and delete the page file.
-                VRCExpressionsMenu previous = pages[pageIndex - 1];
-                if (owner == null) project.rootOverflowPages.Remove(page);
-                else owner.overflowPages.Remove(page);
-                EditorUtility.SetDirty(project);
-
-                VRCExpressionsMenu.Control link = FindSubMenuControl(previous, page);
-                if (link != null)
-                {
-                    previous.controls.Remove(link);
-                    EditorUtility.SetDirty(previous);
-                }
-
-                AddMenuFileToDelete(project, page, deletePaths);
+                TakeOutExtraPage(project, owner, pages[pageIndex - 1], page, deletePaths);
                 CleanupEmptyPage(project, rootMenu, owner, pageIndex - 1, deletePaths);
             }
             else if (owner != null)

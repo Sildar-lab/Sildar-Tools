@@ -257,7 +257,7 @@ namespace Sildar.ToggleTweak.Editor
                 Color32[] photo = Pixels(studio, recipe, item.Target, IconStudio.DefaultSize, out List<string> notes);
                 string folder = IconRecipes.IconsFolder(projectFolder);
                 IconRecipe own = recipes.Find(item.Target.Key);
-                Texture2D saved = IconSaver.Save(folder, item.Name, Finish(photo, recipe, false), IconStudio.DefaultSize, own != null ? own.output : null);
+                Texture2D saved = IconFiles.Save(folder, item.Name, Finish(photo, recipe, false), IconStudio.DefaultSize, own != null ? own.output : null, recipes, recipe);
                 if (saved == null)
                 {
                     result.Note = "Not saved.";

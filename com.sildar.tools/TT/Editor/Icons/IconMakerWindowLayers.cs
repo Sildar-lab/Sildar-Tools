@@ -363,14 +363,10 @@ namespace Sildar.ToggleTweak.Editor
             layerSettings.Add(SettingRow(label, f, def));
         }
 
-        // The symbol list: every Lucide icon in the data (names have no "/", so no sub-menus).
+        // The symbol: the field shows the icon, its popup shows every Lucide icon in the data (IconSymbolPicker.cs).
         void AddSymbolPick(IconLayer l)
         {
-            var names = new List<string>(LucideIcons.Names);
-            names.Sort(StringComparer.Ordinal);
-            if (!names.Contains(l.symbol)) names.Insert(0, l.symbol);
-            if (!names.Contains(d.symbol)) names.Insert(0, d.symbol);
-            var f = new PopupField<string>(names, l.symbol);
+            var f = new IconSymbolField(l.symbol, this);
             f.name = "tt-iconmaker-symbol";
             FixedField(f, 160);
             f.RegisterValueChangedCallback(e => Touched(() => l.symbol = e.newValue));
@@ -498,7 +494,7 @@ namespace Sildar.ToggleTweak.Editor
                     SetMessage("Make the Avatar Data first: there is no folder to save the icon in.");
                     return;
                 }
-                Texture2D saved = IconSaver.Save(folder, target.Name + " Off", FinalPixels(true), OutputSize, recipe.offOutput);
+                Texture2D saved = IconFiles.Save(folder, target.Name + " Off", FinalPixels(true), OutputSize, recipe.offOutput, recipes, recipe);
                 if (saved == null)
                 {
                     SetMessage("The off copy was not saved.");

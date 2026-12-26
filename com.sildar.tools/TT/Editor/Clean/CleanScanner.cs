@@ -98,7 +98,8 @@ namespace Sildar.ToggleTweak.Editor
             switch (category)
             {
                 case CleanCategory.ToggleTweakFiles:
-                    return "Clips and menus in the Toggle Tweak folder that no toggle, controller, menu, prefab or scene uses.";
+                    return "Clips, menus and icons in the Toggle Tweak folder that no toggle, controller, menu, prefab or scene uses. " +
+                           "An icon the Icon Maker made takes its recipe with it.";
                 case CleanCategory.Leftovers:
                     return "FX layers that Toggle Tweak made for toggles that are no longer in the Menus tab. Cleaning removes the " +
                            "layer, its parameter and menu control (like removing the card), and moves its clips to the Trash folder.";
@@ -126,7 +127,10 @@ namespace Sildar.ToggleTweak.Editor
             {
                 EditorUtility.DisplayProgressBar("Toggle Tweak", "Looking for files that nothing uses...", 0.1f);
                 if (project != null)
+                {
                     ScanToggleTweakFiles(project, avatar, scan);
+                    ScanIconFiles(project, scan);
+                }
 
                 EditorUtility.DisplayProgressBar("Toggle Tweak", "Checking parameters and layers...", 0.5f);
                 VRCAvatarDescriptor descriptor = AvatarDescriptorUtility.GetDescriptor(avatar);
@@ -188,7 +192,7 @@ namespace Sildar.ToggleTweak.Editor
         }
 
         // True when a folder of the path (not the file name) is named like a trash or backup folder.
-        private static bool IsBackupFolderPath(string path)
+        internal static bool IsBackupFolderPath(string path)
         {
             string[] parts = path.Split('/');
             for (int i = 0; i < parts.Length - 1; i++)
@@ -428,6 +432,7 @@ namespace Sildar.ToggleTweak.Editor
             if (moves.Count > 0)
             {
                 result.trashFolder = ToggleAssetManager.TrashFolder(project) + "/" + DateTime.Now.ToString("yyyy-MM-dd_HHmmss");
+                var moved = new List<string>();
                 foreach (CleanItem item in moves)
                 {
                     string relative = item.path.Substring("Assets/".Length);
@@ -437,10 +442,14 @@ namespace Sildar.ToggleTweak.Editor
 
                     string error = AssetDatabase.MoveAsset(item.path, destination);
                     if (string.IsNullOrEmpty(error))
+                    {
                         result.moved++;
+                        moved.Add(destination);
+                    }
                     else
                         result.errors.Add(item.path + ": " + error);
                 }
+                ReleaseIcons(project, moved);
             }
         }
 

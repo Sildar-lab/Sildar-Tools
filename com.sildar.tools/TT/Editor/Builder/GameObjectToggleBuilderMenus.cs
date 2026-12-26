@@ -592,6 +592,8 @@ namespace Sildar.ToggleTweak.Editor
                     AfterMenuMoveForTest();
                 markDone();
                 FinishMenuMove(project, c);
+                if (ownUndoGroup)
+                    RemoveEmptyExtraPages(project, avatar); // a batch does it at its end
                 message = doneMessage;
                 return true;
             }
