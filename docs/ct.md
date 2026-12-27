@@ -358,7 +358,7 @@ The setup steps are in [Start here: the Settings tab](#start-here-the-settings-t
 - **Detect avatar** uses the selected avatar, or the only one in the scene. **Avatar** is the object with the VRC Avatar Descriptor.
 - **Setup** is the same section as in **Toggle Tweak**, and both windows always show the same avatar: pick another one in one window, and the other follows.
 - **Component Tweak** is the file with this tool's settings for this avatar. **New** makes the data files that are missing, never a second one. **Move asset** moves the file to the **Component Tweak** folder, and links stay.
-- **Apply with VRC build** and **Duplicate avatar...** are explained in the [Toggle Tweak guide](tt.md#setup).
+- **Apply on VRC build** and **Duplicate avatar...** are explained in the [Toggle Tweak guide](tt.md#setup).
 - **Skinned Mesh Renderer**: **Anchor Override** and **Set all Bounds**. See [Bounds and Anchor Override](#bounds-and-anchor-override).
 - **Recent actions** lists what **Component Tweak** did in this Unity session: time, action and result.
 

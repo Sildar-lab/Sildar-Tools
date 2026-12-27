@@ -5,7 +5,7 @@ using VRC.SDKBase.Editor.BuildPipeline;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // "Apply with VRC build": the VRChat SDK asks every IVRCSDKBuildRequestedCallback before it builds. This one applies what
+    // "Apply on VRC build": the VRChat SDK asks every IVRCSDKBuildRequestedCallback before it builds. This one applies what
     // Toggle Tweak has not applied yet to the avatar that is selected in the SDK Builder (BuildApply.Run), and stops the
     // build when something cannot be applied. It lives in its own assembly, so an SDK that does not match only switches this
     // hook off, not the whole tool. The setting is in the Settings tab (on by default).
@@ -41,7 +41,7 @@ namespace Sildar.ToggleTweak.Editor
                 case BuildApplyStatus.Blocked:
                     int choice = EditorUtility.DisplayDialogComplex(ToggleTweakUi.DialogTitle,
                         "Toggle Tweak could not apply everything before the build of '" + avatar.name + "', so the build was stopped.\n\n" +
-                        result.message + "\n\nFix this in Toggle Tweak, switch off 'Apply with VRC build' in its Settings tab, " +
+                        result.message + "\n\nFix this in Toggle Tweak, switch off 'Apply on VRC build' in its Settings tab, " +
                         "or upload without applying (this build only).", "Open Toggle Tweak", "Stop build", "Upload without applying (this build only)");
                     if (BuildApply.BlockedDialogAllowsBuild(choice))
                     {

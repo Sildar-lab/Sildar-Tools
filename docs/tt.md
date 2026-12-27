@@ -52,7 +52,7 @@ The heart of the tool is the **Menus** tab: that is where you make your toggles.
 2. Press **Detect avatar**. It uses the avatar selected in the Hierarchy, or the one in the open scene. You can also drag the avatar into the **Avatar** field. All other tabs work on this avatar.
 3. Press **New**, then **Create**. This makes the data files of this avatar, one for **Toggle Tweak** and one for **Component Tweak**. The folder of the **Toggle Tweak** file is where every file it makes for this avatar goes: clips, menus, icons. Without it, the Parameters tab is read only.
 4. Press **Make TT copies** in the **Avatar files** card, then **Make copies** in the window that opens. The avatar now uses `TT_` copies of its FX controller, Expression Parameters and Menu, so the creator's files never change. Until you do this, the FX Layers tab is read only. If the avatar has no FX controller, parameters or menu at all, press **Make new files** (shown only then): it makes new, empty `TT_` files for the empty fields. The avatar then stops using VRChat's default files for them.
-5. Optional: leave **Apply with VRC build** checked, so everything is applied when you upload.
+5. Optional: leave **Apply on VRC build** checked, so everything is applied when you upload.
 
 ![Settings tab](images/tt-settings.png)
 
@@ -63,7 +63,7 @@ The heart of the tool is the **Menus** tab: that is where you make your toggles.
 4. **Import Menu...**
 5. **Clean up**
 6. **Combined DBT** and **Sync DBT**
-7. **Apply with VRC build**
+7. **Apply on VRC build**
 
 Your avatar came with a menu from its creator? After these steps, see [Take over a creator's menu](#take-over-a-creators-menu).
 
@@ -572,7 +572,7 @@ This section is the same in **Toggle Tweak** and **Component Tweak**, and both w
 
 - **Detect avatar** uses the avatar selected in the Hierarchy, or the one in the open scene. The **Avatar** field holds it.
 - **Toggle Tweak** and **Component Tweak** hold the data file of each tool for this avatar. **New** makes the files that are missing, never a second one. Every file **Toggle Tweak** makes goes into the folder of its data file. **Move to <folder>** moves that folder to the standard place, and links stay. A warning here says when another avatar in the open scenes uses the same files: a toggle you make then changes both. **Duplicate avatar...** is the way out.
-- **Apply with VRC build**: **Toggle Tweak** applies everything before the VRChat SDK builds the avatar. A problem stops the build.
+- **Apply on VRC build**: **Toggle Tweak** applies everything before the VRChat SDK builds the avatar. A problem stops the build.
 - **Duplicate avatar...** makes a new version of the avatar with its own files. See below.
 
 ### Duplicate an avatar

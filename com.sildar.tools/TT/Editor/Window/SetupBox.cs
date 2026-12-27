@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 namespace Sildar.ToggleTweak.Editor
 {
     // The "Setup" section of the Settings tab, the same one in Toggle Tweak and Component Tweak: the avatar, the data file of each
-    // tool, "New" (makes the data files that are missing), "Apply with VRC build" and "Duplicate avatar...". A window tells it what it shows and what a pick does (Host).
+    // tool, "New" (makes the data files that are missing), "Apply on VRC build" and "Duplicate avatar...". A window tells it what it shows and what a pick does (Host).
     internal sealed class SetupBox
     {
         // The window the section is in.
@@ -134,7 +134,7 @@ namespace Sildar.ToggleTweak.Editor
             }
 
             // On by default: Build & Publish (and Build & Test) first applies what is not applied yet, like Apply all.
-            applyBeforeBuild = ToggleTweakUi.MakeLabeledCheck("Apply with VRC build", BuildApply.Enabled,
+            applyBeforeBuild = ToggleTweakUi.MakeLabeledCheck("Apply on VRC build", BuildApply.Enabled,
                 "Applies everything before a VRChat SDK build; a problem stops the build.");
             applyBeforeBuild.RegisterValueChangedCallback(evt => OnApplyWithBuild(evt.newValue));
             duplicate = ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Duplicate avatar...", null, () => DuplicateAvatarWindow.Open(host.avatar()), 12),

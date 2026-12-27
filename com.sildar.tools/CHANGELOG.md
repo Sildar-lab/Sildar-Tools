@@ -4,6 +4,10 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.5.1 (2026-12-27)
+
+- Toggle Tweak and Component Tweak: the checkbox **Apply with VRC build** in Settings, Setup is now called **Apply on VRC build**. It does the same as before. No saved-data change.
+
 ## 0.5.0 (2026-12-27)
 
 - Toggle Tweak: when **Apply with VRC build** stops a build, the message now has the buttons **Open Toggle Tweak** (stops the build and opens the window on that avatar) and **Stop build**. Before, OK and Cancel did the same.
