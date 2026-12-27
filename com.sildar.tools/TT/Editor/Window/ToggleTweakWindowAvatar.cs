@@ -74,9 +74,11 @@ namespace Sildar.ToggleTweak.Editor
         }
 
         // A pick by hand (Avatar field, Detect avatar): the other window follows.
+        // A picked child counts as its avatar, like in Component Tweak; an object without a Descriptor above it stays (the status line says so).
         private void SetAvatar(GameObject avatar)
         {
-            ShowAvatar(avatar);
+            GameObject root = AvatarDescriptorUtility.FindAvatarRoot(avatar);
+            ShowAvatar(root != null ? root : avatar);
             AvatarPick.Pick(this, avatarRoot);
         }
 

@@ -178,7 +178,7 @@ namespace Sildar.ToggleTweak.Editor
         }
 
         // Humanoid bone first; no Humanoid rig (a test avatar): the bone named Head, Eye_L / LeftEye, Eye_R / RightEye.
-        private static Transform BoneOf(GameObject avatar, HumanBodyBones bone)
+        internal static Transform BoneOf(GameObject avatar, HumanBodyBones bone)
         {
             Animator animator = avatar.GetComponent<Animator>();
             if (animator != null && animator.isHuman)

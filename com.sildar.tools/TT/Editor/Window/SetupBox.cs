@@ -144,6 +144,9 @@ namespace Sildar.ToggleTweak.Editor
             lastRow.Add(applyBeforeBuild);
             lastRow.Add(duplicate);
             box.Add(lastRow);
+            // A deleted avatar or data file: no event reaches both windows for it (an asset has none), so the fields are looked at twice a
+            // second, only while the section is shown.
+            box.schedule.Execute(RefreshIfDeleted).Every(500);
             Refresh();
             return box;
         }
@@ -176,20 +179,33 @@ namespace Sildar.ToggleTweak.Editor
             return noteRow;
         }
 
+        // A field that still holds a deleted object says "Missing (...)"; after a redraw it says "None".
+        private void RefreshIfDeleted()
+        {
+            if (IsDeleted(AvatarField.value) || dataFields.Values.Any(f => IsDeleted(f.value)))
+                Refresh();
+        }
+
+        private static bool IsDeleted(Object shown)
+        {
+            return !ReferenceEquals(shown, null) && shown == null;
+        }
+
         // Shows the window's avatar and its data files. Nothing is changed.
         public void Refresh()
         {
             if (noteRow == null)
                 return;
             GameObject avatar = host.avatar();
-            AvatarField.SetValueWithoutNotify(avatar);
+            // A deleted object is not null for the field: it would show "Missing".
+            AvatarField.SetValueWithoutNotify(avatar != null ? avatar : null);
             ScriptableObject cards = null;
             foreach (SetupPart part in Parts())
             {
                 if (!dataFields.TryGetValue(part.DataType, out ObjectField field))
                     continue;
                 ScriptableObject data = Shown(part, avatar);
-                field.SetValueWithoutNotify(data);
+                field.SetValueWithoutNotify(data != null ? data : null);
                 if (part == toggleTweak)
                     cards = data;
             }

@@ -4,6 +4,12 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.4.1 (2026-12-27)
+
+- Toggle Tweak: the Check tab warns when the avatar's view point is not at the height of its eyes, and says which View Position Y to set. This happens when you scale an avatar, because the view point does not scale with it. No saved-data change.
+- Toggle Tweak: when you put a part of an avatar in the Avatar field, the field takes the whole avatar, as Component Tweak already did. No saved-data change.
+- Toggle Tweak and Component Tweak: after you delete the avatar or a data file, the Setup fields say "None" instead of "Missing". No saved-data change.
+
 ## 0.4.0 (2026-12-27)
 
 - Toggle Tweak: PC and Quest on the Check tab says when two avatars in the open scenes have the same Blueprint ID and neither names the other in its Per-Platform Overrides. That is fine for a PC and Quest pair, but uploading a copy (Ctrl+D) replaces the first avatar on VRChat. No saved-data change.

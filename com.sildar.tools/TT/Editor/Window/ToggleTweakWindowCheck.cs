@@ -276,6 +276,9 @@ namespace Sildar.ToggleTweak.Editor
                 if (descriptor.expressionsMenu == null)
                     files.lines.Add(Line(CheckLevel.Error, "The avatar has no Expressions Menu asset."));
                 AddNewFilesButton(files.lines, descriptor, fx == null);
+                string viewPoint = ViewPointCheck.Problem(descriptor);
+                if (viewPoint != null)
+                    files.lines.Add(Line(CheckLevel.Warning, viewPoint));
             }
             List<string> baked = BakedAvatarFiles.Find(descriptor, fx);
             if (baked.Count > 0)
