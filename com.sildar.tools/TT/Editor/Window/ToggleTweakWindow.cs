@@ -14,7 +14,7 @@ namespace Sildar.ToggleTweak.Editor
     public partial class ToggleTweakWindow : EditorWindow
     {
         // Tool version shown in the header. Change it here only.
-        internal const string ToolVersion = "0.4.1";
+        internal const string ToolVersion = "0.5.0";
 
         // Serialized so the window keeps its state when scripts reload.
         [SerializeField] private ToggleTweakProjectData projectData;
@@ -55,6 +55,13 @@ namespace Sildar.ToggleTweak.Editor
             window.titleContent = new GUIContent("Toggle Tweak");
             window.minSize = new Vector2(600, 380);
             window.Show();
+        }
+
+        // Opens the window on this avatar; an open Component Tweak window follows, as after a pick by hand.
+        internal static void OpenFor(GameObject avatar)
+        {
+            Open();
+            AvatarPick.Pick(null, avatar);
         }
 
         private void OnEnable()

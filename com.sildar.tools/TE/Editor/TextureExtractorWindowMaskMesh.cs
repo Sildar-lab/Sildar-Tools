@@ -402,6 +402,7 @@ namespace Sildar.TextureExtractor
                 _maskMeshCreateButton.SetEnabled(MaskMeshReady());
                 _maskMeshCreateButton.tooltip = tip ?? "";
             }
+            UpdateMaskReplaceButton(tip);
         }
 
         private void AddMaskMeshCardButtons(VisualElement into)
@@ -414,6 +415,7 @@ namespace Sildar.TextureExtractor
             _maskMeshCreateButton.name = "te-mask-mesh-create-button";
             ToggleTweakUi.StyleApplyButton(_maskMeshCreateButton);
             into.Add(_maskMeshPreviewButton);
+            AddMaskReplaceButton(into);
             into.Add(_maskMeshCreateButton);
             UpdateMaskMeshButtons();
         }
@@ -495,6 +497,18 @@ namespace Sildar.TextureExtractor
                 SetMessage(problem, ToggleTweakStyle.WarningText);
                 return;
             }
+            string note;
+            string path = DrawMaskFile((pixels, userData) => MaskChannels.Save(pixels, folder, MaskMeshFileName(), false, userData), out note);
+            if (path == null) return;
+            FinishMaskSave("Mask from mesh", new List<string> { path }, folder, note);
+            RememberMaskMade(path);
+        }
+
+        // Draws the mask of the card at its Resolution and hands the picture and the recipe text to write, which saves it and returns the
+        // path (Create mask and Replace this file). Null when nothing was drawn (cancelled). note = the warnings for the message.
+        private string DrawMaskFile(Func<MaskPixels, string, string> write, out string note)
+        {
+            note = "";
             int size = MaskResolutions[_maskMeshResolution];
             // A large picture takes seconds: show a bar so the editor does not look frozen (Distance shows its own bar with Cancel).
             bool showBar = size >= 2048 && _maskMeshSource != MaskSource.Distance;
@@ -502,12 +516,12 @@ namespace Sildar.TextureExtractor
             try
             {
                 MaskRaster raster = BuildMaskRaster(size);
-                if (raster == null) return;
-                MaskPixels pixels = MaskRasterizer.ToPixels(raster);
-                string path = MaskChannels.Save(pixels, folder, MaskMeshFileName(), false);
-                if (showBar) EditorUtility.ClearProgressBar();
-                showBar = false;
-                FinishMaskSave("Mask from mesh", new List<string> { path }, folder, MaskRasterWarning(raster) + MaskEmptyWarning() + MaskFacingNote());
+                if (raster == null) return null;
+                MaskMeshRecipe recipe = BuildMaskRecipe();
+                string handWork = AddMaskHandWork(recipe);
+                string path = write(MaskRasterizer.ToPixels(raster), recipe.ToUserData());
+                note = MaskRasterWarning(raster) + MaskEmptyWarning() + MaskFacingNote() + handWork;
+                return path;
             }
             finally
             {

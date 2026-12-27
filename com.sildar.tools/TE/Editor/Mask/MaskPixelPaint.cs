@@ -108,6 +108,19 @@ namespace Sildar.TextureExtractor
             if (Changed != null) Changed();
         }
 
+        // Replaces every pixel as one Undo step (null = nothing painted). The bytes are copied. No step when nothing was and is painted.
+        internal void SetAll(byte[] data, string undoName)
+        {
+            if (data != null && data.Length != Size * Size) throw new ArgumentException("The layer needs " + Size * Size + " bytes.");
+            if (data == null && !Any) return;
+            NewUndoStep(undoName);
+            _data = data != null ? (byte[])data.Clone() : new byte[Size * Size];
+            _any = -1;
+            EditorUtility.SetDirty(this);
+            Persist();
+            if (Changed != null) Changed();
+        }
+
         // Every stroke and every Clear is its own Undo step with a full copy of the layer: the window's canvas and buttons do not
         // start a new Undo group by themselves, and a diff of the big byte array against an older state brought back the wrong
         // pixels (Ctrl+Z of Clear painted emptied the layer).

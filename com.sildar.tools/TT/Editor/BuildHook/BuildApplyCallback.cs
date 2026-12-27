@@ -42,12 +42,15 @@ namespace Sildar.ToggleTweak.Editor
                     int choice = EditorUtility.DisplayDialogComplex(ToggleTweakUi.DialogTitle,
                         "Toggle Tweak could not apply everything before the build of '" + avatar.name + "', so the build was stopped.\n\n" +
                         result.message + "\n\nFix this in Toggle Tweak, switch off 'Apply with VRC build' in its Settings tab, " +
-                        "or upload without applying (this build only).", "OK", "Cancel", "Upload without applying (this build only)");
+                        "or upload without applying (this build only).", "Open Toggle Tweak", "Stop build", "Upload without applying (this build only)");
                     if (BuildApply.BlockedDialogAllowsBuild(choice))
                     {
                         Debug.LogWarning("Toggle Tweak: '" + avatar.name + "' is uploaded without applying what Toggle Tweak could not apply (this build only).");
                         return true;
                     }
+                    // Not inside the SDK's build call: the window opens when the stopped build is over.
+                    if (BuildApply.BlockedDialogOpensTool(choice))
+                        EditorApplication.delayCall += () => ToggleTweakWindow.OpenFor(avatar);
                     return false;
                 default:
                     return true;

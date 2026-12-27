@@ -167,9 +167,9 @@ namespace Sildar.ToggleTweak.Editor
                 " (" + plan.states + (plan.states == 1 ? " state" : " states") + "), " + plan.ParametersToAdd +
                 (plan.ParametersToAdd == 1 ? " new parameter" : " new parameters") + ".";
             if (plan.layersRenamed > 0)
-                text += "\n" + plan.layersRenamed + " layer name(s) already exist and get the suffix.";
+                text += "\n" + CountText.Of(plan.layersRenamed, "layer name already exists and gets", "layer names already exist and get") + " the suffix.";
             if (plan.ParametersRenamed > 0)
-                text += "\n" + plan.ParametersRenamed + " parameter name(s) already exist and get the suffix.";
+                text += "\n" + CountText.Of(plan.ParametersRenamed, "parameter name already exists and gets", "parameter names already exist and get") + " the suffix.";
             text += "\n\nA copy of the controller goes to the Trash folder first. Ctrl+Z also undoes it.";
             return text;
         }

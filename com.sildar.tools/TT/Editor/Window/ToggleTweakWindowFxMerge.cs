@@ -98,7 +98,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             box.Add(ToggleTweakUi.MakeLabel(plan.layers.Count + (plan.layers.Count == 1 ? " layer" : " layers") + " (" + plan.states +
                 (plan.states == 1 ? " state" : " states") + "), " + plan.ParametersToAdd + (plan.ParametersToAdd == 1 ? " new parameter" : " new parameters") +
-                (plan.layersRenamed > 0 ? ", " + plan.layersRenamed + " layer name(s) get the suffix" : "") + ".",
+                (plan.layersRenamed > 0 ? ", " + CountText(plan.layersRenamed, "layer name gets", "layer names get") + " the suffix" : "") + ".",
                 ToggleTweakStyle.LightGrey, null, true, null, null, null, null, null, 2f));
 
             VRCExpressionParameters asset = FxExpressionParameters();

@@ -459,7 +459,7 @@ namespace Sildar.ToggleTweak.Editor
             if (folders.Count > 0)
             {
                 lines.Add("- Move " + CountText(folders.Count, "Trash folder", "Trash folders") + " (" + CleanScanner.FormatSize(folders.Sum(e => e.bytes)) + ", " +
-                          folders.Sum(e => e.files) + " files) to the Recycle Bin.");
+                          CountText(folders.Sum(e => e.files), "file", "files") + ") to the Recycle Bin.");
                 if (selected.Count > 0)
                     lines.Add("Unused files go to the Trash folder and can be restored. Trash folders go to the Recycle Bin.");
             }

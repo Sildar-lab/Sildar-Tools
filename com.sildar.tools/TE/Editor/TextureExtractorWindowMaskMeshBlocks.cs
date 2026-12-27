@@ -24,6 +24,7 @@ namespace Sildar.TextureExtractor
                 _maskMeshRendererRef = null; // a new avatar: start at its first renderer
                 ClearMaskMeshPreview();
                 MaskMeshChanged(true);
+                RetryMaskLoad(); // a made mask may wait for this avatar
             });
             section.Add(rootField);
 
@@ -254,6 +255,7 @@ namespace Sildar.TextureExtractor
             var fileNameField = new TextField("File name") { name = "te-mask-mesh-filename", value = _maskMeshFileName };
             fileNameField.RegisterValueChangedCallback(evt => { _maskMeshFileName = evt.newValue; UpdateMaskMeshButtons(); });
             section.Add(fileNameField);
+            AddMaskMadeField(section);
             _maskMeshSaveLabel = ToggleTweakUi.MakeLabel(MaskSaveText(), ToggleTweakStyle.LightGrey, null, true, null, null, null, null, null, 2f);
             _maskMeshSaveLabel.name = "te-mask-mesh-save";
             _maskMeshSaveLabel.style.alignSelf = Align.Center;

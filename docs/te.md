@@ -89,6 +89,12 @@ A mask is a black and white texture that tells a shader where an effect shows. *
 > [!TIP]
 > Is the UV layout spread over several tiles? Set **Tiles X** and **Y** in the Select vertices window to see the tile grid behind the wire.
 
+**Change a mask you made before**
+
+1. In the **Mask from Mesh** card, pick the mask in **Made mask** (under **File name**). The card gets back every setting it was made with, also your picked vertices and painted pixels.
+2. Change what you want.
+3. Press **Replace this file**. The file keeps its place, its import settings and every material that uses it. **Create mask** saves a new file instead.
+
 Other choices for **White where**:
 
 - **Bones**: white where the picked bones move the mesh. **Include children** also counts the bones below (pick Head to get hair and ears).
@@ -246,7 +252,7 @@ Copies the values of whole sections from one material to others. See [Copy setti
 
 ## <img src="images/icons/grid-3x3.svg" width="22" height="22" alt=""> Mask
 
-Makes new mask files. Only **Replace this file** overwrites one, and it asks first. Set the **Output folder** first. When it is empty, files are saved next to the source.
+Makes new mask files. Only **Replace this file** overwrites one. Set the **Output folder** first. When it is empty, files are saved next to the source.
 
 ![Mask tab](images/te-mask.png)
 
@@ -271,6 +277,8 @@ See [Make a mask from the mesh](#make-a-mask-from-the-mesh) for the steps. The o
 - **UV blur** and **Soften on mesh** smooth the mask.
 - **Invert** flips black and white. **UV lines over the mask** draws the UV layout over it.
 - **Start a selection from this** turns the current mask into a vertex selection that you can fix by hand.
+- **Made mask** loads the settings of a mask this card made. When its avatar is not found (for example, its scene is not open), pick the avatar in the card and the rest loads.
+- **Replace this file** draws the mask again into the file in **Made mask**. It asks the first time for each file, and also when the file was changed in another program, when the card shows another mesh, or when hand work in the picture would be lost. Ctrl+Z cannot undo it.
 
 ### Adjust Texture
 
@@ -306,6 +314,9 @@ The last actions of this Unity session, newest first. **Clear log** empties it.
 - **Move and Replace this file have no Undo.** Copy and Bake are the safe choices.
 - **Locked materials.** Locked (optimized) Poiyomi materials cannot be changed by Sync. Unlock them first.
 - **Masks use the pose.** **Distance** and the Scene brush work on the avatar as it is posed now.
+- **A mask made again can look different.** **Distance**, a world axis and **Facing** depend on the pose of the avatar and where it stands. If it moved, the same settings draw another picture.
+- **Settings travel with the mask.** They are in the mask's `.meta` file, with the names of your avatar, mesh and bones. Share the PNG without its `.meta` file if you do not want that.
+- **Old masks.** A mask made before this feature has no settings in it, so it cannot be loaded or replaced.
 - **Big masks.** 8192 px needs about 1 GB of memory and takes a while.
 
 <a id="messages-you-may-see"></a>
@@ -320,6 +331,11 @@ The last actions of this Unity session, newest first. **Clear log** empties it.
 | Check the target materials to see what would change. | In Sync, check at least one target. |
 | nothing checked | In Sync, no value of that section is checked. |
 | This mesh has no blend shapes. | Pick another source for **White where**. |
+| Not made by this card (or by an older version), so it can not be replaced. | The picture in **Made mask** has no saved settings. Use **Create mask** to make a new file. |
+| Its avatar or mesh was not found. | Open the scene of the avatar, or pick the avatar in the card. |
+| The card does not have its painted pixels: Replace this file would remove them from the picture. | The mask was made with hand work that could not be loaded. Use **Create mask** to keep the old file. |
+| The mesh changed (...), so the picked vertices were left out. | The mesh has another number of vertices now. Pick the vertices again before you replace the file. |
+| ... too big to keep as settings | The mask is saved, but its picked vertices and painted pixels are over 500 KB, so they will not come back when you load it. |
 | No actions yet. | The Log is empty in this Unity session. |
 
 [Back to the top](#texture-extractor-guide)

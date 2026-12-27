@@ -245,7 +245,7 @@ namespace Sildar.ToggleTweak.Editor
             if (lines.Count > 12)
                 text += "\n... " + (lines.Count - 12) + " more";
             if (plan.skippedExternal > 0)
-                text += "\n\n" + plan.skippedExternal + " use(s) are in a blend tree that is saved as its own file or shared with a Toggle Tweak layer: it is left as it is (copy it first).";
+                text += "\n\n" + CountText.Of(plan.skippedExternal, "use is", "uses are") + " in a blend tree that is saved as its own file or shared with a Toggle Tweak layer: it is left as it is (copy it first).";
             text += "\n\nToggle Tweak layers keep their clips: Apply rebuilds them. A copy of the controller goes to the Trash folder first. Ctrl+Z also undoes it.";
             return text;
         }

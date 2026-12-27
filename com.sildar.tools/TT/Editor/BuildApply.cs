@@ -36,14 +36,20 @@ namespace Sildar.ToggleTweak.Editor
             set { EditorPrefs.SetBool(EnabledKey, value); }
         }
 
-        // The build-stopped dialog (DisplayDialogComplex: 0 = OK, 1 = Cancel / Esc, 2 = the third button) lets the person
-        // upload without applying, for this build only: the setting is not touched. Only the third button does it, so Esc
-        // and the close box still stop the build.
+        // The build-stopped dialog (DisplayDialogComplex: 0 = Open Toggle Tweak, 1 = Stop build / Esc, 2 = the third button) lets
+        // the person upload without applying, for this build only: the setting is not touched. Only the third button does it, so
+        // Esc and the close box still stop the build.
+        internal const int OpenToolOption = 0;
         internal const int UploadWithoutApplyingOption = 2;
 
         internal static bool BlockedDialogAllowsBuild(int dialogOption)
         {
             return dialogOption == UploadWithoutApplyingOption;
+        }
+
+        internal static bool BlockedDialogOpensTool(int dialogOption)
+        {
+            return dialogOption == OpenToolOption;
         }
 
         // The avatar's own data (the same lookup as the window).
@@ -88,7 +94,7 @@ namespace Sildar.ToggleTweak.Editor
             if (plan.HasProblems)
             {
                 List<string> lines = BatchApply.ProblemLines(plan.toggleProblems.Concat(plan.presetProblems).Concat(plan.menuProblems));
-                ActionLog.Add("Apply with VRC build", "Build stopped: " + lines.Count + " problem(s).", ActionLevel.Warning);
+                ActionLog.Add("Apply with VRC build", "Build stopped: " + CountText.Of(lines.Count, "problem") + ".", ActionLevel.Warning);
                 return Blocked("Nothing was changed.", lines);
             }
 
@@ -103,12 +109,12 @@ namespace Sildar.ToggleTweak.Editor
             List<KeyValuePair<string, string>> failures = result.Failures;
             if (failures.Count > 0)
             {
-                ActionLog.Add("Apply with VRC build", failures.Count + " item(s) could not be applied.", ActionLevel.Error);
+                ActionLog.Add("Apply with VRC build", CountText.Of(failures.Count, "item") + " could not be applied.", ActionLevel.Error);
                 return Blocked("Some items could not be applied. The rest was applied.", BatchApply.ProblemLines(failures));
             }
 
             int moved = plan.menuMoves.Count + plan.presetMenuMoves.Count;
-            string done = "applied " + plan.members.Count + " toggle(s), " + plan.presets.Count + " preset(s), " + plan.newMenus.Count + " menu(s)" + (moved > 0 ? ", " + moved + " moved (menu only)" : "");
+            string done = "applied " + CountText.Of(plan.members.Count, "toggle") + ", " + CountText.Of(plan.presets.Count, "preset") + ", " + CountText.Of(plan.newMenus.Count, "menu") + (moved > 0 ? ", " + moved + " moved (menu only)" : "");
             ActionLog.Add("Apply with VRC build", "Applied. Toggles: " + plan.members.Count + ", presets: " + plan.presets.Count + ", menus: " + plan.newMenus.Count + (moved > 0 ? ", moved: " + moved : "") + ".", ActionLevel.Ok);
             return new BuildApplyResult { status = BuildApplyStatus.Applied, message = done };
         }

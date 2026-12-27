@@ -144,7 +144,13 @@ namespace Sildar.ToggleTweak.Editor
             Undo.CollapseUndoOperations(group);
             AssetDatabase.SaveAssets();
             ok = true;
-            return plan.newRows.Count + " rows added, " + plan.replaced.Count + " replaced, " + (plan.extraFloats.Count + plan.extraRefs.Count) + " extra curves added.";
+            return ResultText(plan.newRows.Count, plan.replaced.Count, plan.extraFloats.Count + plan.extraRefs.Count);
+        }
+
+        // The words of the action log line.
+        internal static string ResultText(int rows, int replaced, int curves)
+        {
+            return CountText.Of(rows, "row") + " added, " + replaced + " replaced, " + CountText.Of(curves, "extra curve") + " added.";
         }
 
         // ---------------------------------------------------------------- rows

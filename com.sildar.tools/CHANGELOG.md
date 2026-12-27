@@ -4,6 +4,13 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.5.0 (2026-12-27)
+
+- Toggle Tweak: when **Apply with VRC build** stops a build, the message now has the buttons **Open Toggle Tweak** (stops the build and opens the window on that avatar) and **Stop build**. Before, OK and Cancel did the same.
+- Toggle Tweak: messages with a count read right for one, for example "1 file" and "1 row added" instead of "1 files" and "1 rows added".
+- Texture Extractor, Mask from Mesh: change a mask you made before. Pick it in the new field **Made mask** and the card gets back all its settings, the picked vertices and the painted pixels. **Replace this file** then draws it again into the same file, so materials keep using it and its import settings stay. It asks before the first replace of a file, and when something would be lost. Masks made before this version have no settings in them.
+- Saved data: new masks keep their settings in their `.meta` file; older Avatar Data loads unchanged, nothing to re-apply. Not clicked: build-dialog-counts.
+
 ## 0.4.1 (2026-12-27)
 
 - Toggle Tweak: the Check tab warns when the avatar's view point is not at the height of its eyes, and says which View Position Y to set. This happens when you scale an avatar, because the view point does not scale with it. No saved-data change.
