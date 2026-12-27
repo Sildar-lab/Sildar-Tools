@@ -23,7 +23,7 @@ namespace Sildar.ComponentTweak.Editor
                 case "shapes":
                     return "Every blendshape of the avatar's meshes, face first. A slider changes the weight in the scene. Ctrl+Z undoes it. Hover the Filter, Compare, Save... and Load... for more.";
                 case "settings":
-                    return "The avatar, its data asset, and what Component Tweak did (Recent actions, Change history).";
+                    return "The avatar, its data files, and what Component Tweak did (Recent actions, Change history).";
                 default:
                     return "Every PhysBone and collider and its cost. Check rows to edit them together; Organize puts the rows in their groups. Ctrl+Z undoes any change.";
             }

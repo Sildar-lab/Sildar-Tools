@@ -9,10 +9,10 @@ namespace Sildar.ComponentTweak.Editor
 {
     // The Component Tweak window (menu Tools/Sildar/Component Tweak, Open) for PhysBones and colliders: life cycle,
     // CreateGUI, header, tab content (RebuildContent) and footer. Every ComponentTweakWindow*.cs file is a part of it.
-    public partial class ComponentTweakWindow : EditorWindow
+    public partial class ComponentTweakWindow : EditorWindow, IAvatarWindow
     {
         // Tool version shown in the header. Change it here only.
-        internal const string ToolVersion = "0.3.1";
+        internal const string ToolVersion = "0.4.0";
 
         // Title of every Component Tweak dialog (STYLE.md "Texts": title = tool name). DialogTitleTests keeps it so.
         internal const string DialogTitle = "Component Tweak";
@@ -38,15 +38,41 @@ namespace Sildar.ComponentTweak.Editor
         {
             Undo.undoRedoPerformed += OnUndoRedo;
             HookScanEvents();
+            AvatarPick.Changed += FollowAvatar;
             ResolveAvatarFromProject();
         }
 
         private void OnDisable()
         {
             EndBodyEditIfOpen();
+            AvatarPick.Changed -= FollowAvatar;
             Undo.undoRedoPerformed -= OnUndoRedo;
             UnhookScanEvents();
             SaveData();
+        }
+
+        GameObject IAvatarWindow.ShownAvatar { get { return avatarRoot; } }
+
+        // Another window picked an avatar or changed the Setup section (AvatarPick): this one only looks. It shows the avatar's own data
+        // or none, never gives data to an avatar (that stays for a pick by hand) and writes no file. The Copy tab keeps its avatars.
+        private void FollowAvatar(object sender, GameObject avatar)
+        {
+            if (ReferenceEquals(sender, this))
+                return;
+            if (avatar != null && (avatar != avatarRoot || projectData == null))
+            {
+                System.Collections.Generic.List<ComponentTweakProjectData> own = ToggleAssetManager.FindDataFor<ComponentTweakProjectData>(avatar);
+                ComponentTweakProjectData next = projectData != null && own.Contains(projectData) ? projectData
+                    : own.Count > 0 ? own[0] : null;
+                if (avatar != avatarRoot || next != projectData)
+                {
+                    EndBodyEditIfOpen(); // a hand placement is saved into the data it was made in, as on a tab switch
+                    avatarRoot = avatar;
+                    projectData = next;
+                    RebuildContent();
+                }
+            }
+            setupBox?.Refresh();
         }
 
         // Writes the project data to disk now, so an editor crash does not lose a choice. Only this one asset: other changed
@@ -130,11 +156,12 @@ namespace Sildar.ComponentTweak.Editor
         {
             if (avatarRoot == null && projectData != null)
                 avatarRoot = AvatarReference.FromId(projectData.avatarGlobalId);
-            // First open with no avatar and no data: the one avatar that has Toggle Tweak data, silently (audit C7).
+            // First open with no avatar and no data: the avatar of the open Toggle Tweak window, else the one avatar that has Toggle Tweak
+            // data, silently (audit C7).
             if (avatarRoot == null && projectData == null && !EditorApplication.isPlayingOrWillChangePlaymode
                 && !skipFirstOpenPick && !newWindowSkipsFirstOpenPick)
             {
-                avatarRoot = PickAvatarWithToggleTweakData(ActiveSceneAvatars());
+                avatarRoot = AvatarPick.Shown(this) ?? PickAvatarWithToggleTweakData(ActiveSceneAvatars());
                 if (avatarRoot != null)
                 {
                     System.Collections.Generic.List<ComponentTweakProjectData> own = ToggleAssetManager.FindDataFor<ComponentTweakProjectData>(avatarRoot);
@@ -191,8 +218,7 @@ namespace Sildar.ComponentTweak.Editor
 
         // The Settings tab's Avatar and Data Asset fields: made once, reused by every redraw (a new field cut off Unity's
         // object picker still open on the old one, and the pick was lost; dcain 2026-11-10).
-        private ObjectField settingsAvatarField;
-        private ObjectField settingsDataField;
+        private SetupBox setupBox;
 
         // Builds the tab bar and the content of the open tab again.
         internal void RebuildContent()
@@ -285,7 +311,7 @@ namespace Sildar.ComponentTweak.Editor
             // Copy and Shapes work with no data asset (their own Avatar row), so they show their own help.
             bool needsData = projectData == null && currentTab != "copy" && currentTab != "shapes";
             HelpBox footer = ToolWindowChrome.MakeClosableHelpBox(needsData
-                ? "To begin, choose the avatar and create (or pick) a data asset in Settings. Ctrl+Z undoes every change; add-ons stay unchanged unless you turn on their Edit box."
+                ? "To begin, choose the avatar and create (or pick) its Component Tweak data in Settings. Ctrl+Z undoes every change; add-ons stay unchanged unless you turn on their Edit box."
                 : TabHelp(),
                 "d_winbtn_win_close", () =>
                 {

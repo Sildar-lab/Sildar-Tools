@@ -293,7 +293,7 @@ namespace Sildar.ToggleTweak.Editor
             List<PreviewItem> items, List<string> notes)
         {
             if (project == null || preset == null)
-                return "No Avatar Data.";
+                return "No Toggle Tweak data.";
 
             bool hasRows = preset.rows != null && preset.rows.Any(r => r != null);
             List<ToggleConfiguration> turnOff = GetTurnOffTargets(project, preset, true);

@@ -8,17 +8,79 @@ using VRC.SDK3.Avatars.Components;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // Avatar and Avatar Data asset of the window: Detect avatar (DetectAvatar), SetAvatar, SetProject, CreateDataAsset,
-    // the avatar folder under Assets/Sildar/TT (MoveProjectFolder) and the menu field of a group (BuildGroupMenuField).
-    public partial class ToggleTweakWindow : EditorWindow
+    // Avatar and Avatar Data asset of the window: Detect avatar (DetectAvatar), SetAvatar, SetProject, the pick of the Component Tweak
+    // window (FollowAvatar), the avatar folder under Assets/Sildar/TT (MoveProjectFolder) and the menu field of a group (BuildGroupMenuField).
+    public partial class ToggleTweakWindow : EditorWindow, IAvatarWindow
     {
+        GameObject IAvatarWindow.ShownAvatar { get { return avatarRoot; } }
+
+        // True while the window follows another one: drawing an older data file then does not upgrade it (RebuildContent).
+        [NonSerialized] private bool following;
+
+        // OnEnable: follows the other window from now on; a window that shows nothing takes its avatar.
+        private void JoinAvatarPick()
+        {
+            AvatarPick.Changed += FollowAvatar;
+            if (avatarRoot == null && projectData == null)
+                FollowAvatar(null, AvatarPick.Shown(this));
+        }
+
+        private void LeaveAvatarPick()
+        {
+            AvatarPick.Changed -= FollowAvatar;
+        }
+
+        // Another window picked an avatar or changed the Setup section (AvatarPick): this one only looks. It shows the avatar's own data
+        // or none, never gives data to an avatar (that stays for a pick by hand) and writes no file.
+        private void FollowAvatar(object sender, GameObject avatar)
+        {
+            if (ReferenceEquals(sender, this))
+                return;
+            // Toggle Tweak can do nothing with an avatar without a Descriptor: the window keeps its own.
+            if (avatar != null && AvatarDescriptorUtility.GetDescriptor(avatar) != null && (avatar != avatarRoot || projectData == null))
+            {
+                List<ToggleTweakProjectData> own = ToggleAssetManager.FindDataFor<ToggleTweakProjectData>(avatar);
+                ToggleTweakProjectData next = projectData != null && own.Contains(projectData) ? projectData
+                    : own.Count > 0 ? own[0] : null;
+                if (avatar != avatarRoot || next != projectData)
+                {
+                    TogglePreview.Stop();
+                    avatarRoot = avatar;
+                    projectData = next;
+                    avatarField?.SetValueWithoutNotify(avatar);
+                    dataField?.SetValueWithoutNotify(next);
+                    if (next != null)
+                        next.EnsureIds();
+                    // A window that opens has nothing drawn yet: CreateGUI does it.
+                    if (content != null)
+                    {
+                        OpenSettingIfNeeded();
+                        UpdateStatus();
+                        UpdateActionBarAvatar();
+                        following = true;
+                        try { RebuildContent(); }
+                        finally { following = false; }
+                        ImportTargetChanged();
+                    }
+                }
+            }
+            setupBox?.Refresh();
+        }
+
         private void DetectAvatar()
         {
             AvatarDescriptorUtility.DetectAvatar(SetAvatar, text => { if (statusLabel != null) { statusLabel.text = text; statusLabel.style.display = DisplayStyle.Flex; } },
                 "No avatar found. Select the avatar or one of its children in the Hierarchy.");
         }
 
+        // A pick by hand (Avatar field, Detect avatar): the other window follows.
         private void SetAvatar(GameObject avatar)
+        {
+            ShowAvatar(avatar);
+            AvatarPick.Pick(this, avatarRoot);
+        }
+
+        private void ShowAvatar(GameObject avatar)
         {
             TogglePreview.Stop();
             // Another avatar (or no data yet): use THAT avatar's own data, or none. The data of one avatar is never pointed
@@ -105,47 +167,9 @@ namespace Sildar.ToggleTweak.Editor
             RebuildContent();
             UpdateStatus();
             ImportTargetChanged();
-        }
-
-        private void CreateDataAsset()
-        {
-            if (avatarRoot == null)
-                avatarRoot = AvatarDescriptorUtility.FindAvatarRoot(Selection.activeGameObject);
-
-            if (avatarRoot == null)
-            {
-                RequireAvatar(AvatarSetMessage);
-                return;
-            }
-
-            // The folder is fixed: "Assets/Sildar/TT/<avatar name>" (a used folder gets a number). No folder dialog.
-            string projectFolder = ToggleAssetManager.NewProjectFolder(avatarRoot);
-            if (projectFolder == null)
-            {
-                EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "The avatar has no name that can be used for a folder. Rename the avatar first.", "OK");
-                return;
-            }
-
-            // Ask first; when the avatar already has data, offer that instead (dcain, Nov 9: clicks made several folders).
-            List<ToggleTweakProjectData> existing = ToggleAssetManager.FindDataFor<ToggleTweakProjectData>(avatarRoot);
-            if (existing.Count > 0)
-            {
-                // Only "Use existing" (dcain, 2026-11-10): "Create new" made a numbered second folder ("... 1") that the FX
-                // then used. A second project for the same avatar needs a renamed (or duplicated) avatar.
-                if (EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle,
-                        avatarRoot.name + " already has Toggle Tweak data:\n" + AssetDatabase.GetAssetPath(existing[0]) +
-                        (existing.Count > 1 ? "\n(and " + (existing.Count - 1) + " more)" : "") +
-                        "\n\nUse it? For a second project, duplicate or rename the avatar first.",
-                        "Use existing", "Cancel"))
-                    SetProject(existing[0]);
-                return;
-            }
-            else if (!EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle,
-                         "Create Toggle Tweak data for " + avatarRoot.name + " in:\n" + projectFolder, "Create", "Cancel"))
-                return;
-
-            avatarField?.SetValueWithoutNotify(avatarRoot);
-            SetProject(ToggleAssetManager.CreateProjectDataInFolder(projectFolder, avatarRoot));
+            // A cleared field is an empty pick: the other window keeps its avatar.
+            if (data != null)
+                AvatarPick.Pick(this, avatarRoot);
         }
 
         // The folder "<parent>/<avatar name>" of a project (Create new data asset and Move Project Folder use the same rule).
@@ -248,7 +272,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             if (projectData == null)
             {
-                EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "Select or create Avatar Data in the Settings tab first.", "OK");
+                EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "Select or create Toggle Tweak data in the Settings tab first.", "OK");
                 return;
             }
 

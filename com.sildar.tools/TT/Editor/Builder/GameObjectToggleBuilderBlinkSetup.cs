@@ -102,7 +102,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             error = null;
             if (project == null)
-                error = "No Avatar Data.";
+                error = "No Toggle Tweak data.";
             else if (loop == null)
                 error = "Pick the blink animation (.anim).";
             else if (!AnimationUtility.GetAnimationClipSettings(loop).loopTime)

@@ -4,6 +4,12 @@ One package, `com.sildar.tools`. Version 0.0.1 is the first release of the one p
 listed below. The history of each tool before the merge is kept in its own part (Toggle Tweak 0.53.0, Component Tweak
 0.28.1, Texture Extractor 0.16.0 were the last separate releases).
 
+## 0.4.0 (2026-12-27)
+
+- Toggle Tweak: PC and Quest on the Check tab says when two avatars in the open scenes have the same Blueprint ID and neither names the other in its Per-Platform Overrides. That is fine for a PC and Quest pair, but uploading a copy (Ctrl+D) replaces the first avatar on VRChat. No saved-data change.
+- Toggle Tweak and Component Tweak: new button **Duplicate avatar...** in Settings. It makes a second version of an avatar with its own cards, FX, parameters, menus, clips, icons and Component Tweak settings, so a change on one never reaches the other. Materials, textures and an add-on's empty menu stay shared. A copy made with Ctrl+D still shares all files. No saved-data change.
+- Toggle Tweak and Component Tweak: the **Setup** section in Settings is the same in both windows, and both always show the same avatar. **New** makes the data files that are missing, for both tools. **Apply before build** is now called **Apply with VRC build**; "Avatar Data" and "Data Asset" are now called Toggle Tweak data and Component Tweak data. No saved-data change.
+
 ## 0.3.1 (2026-12-26)
 
 - Toggle Tweak: a **Reaction** card shows a yellow note when it can never react, because **Allow Grabbing** or **Allow Posing** is off on its PhysBone, or when only you see it, because its contact is **Local Only** and its parameter is not synced. No saved-data change.

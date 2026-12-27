@@ -212,7 +212,7 @@ namespace Sildar.ToggleTweak.Editor
             {
                 importScan = null;
                 importExternalPicked.Clear();
-                EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "Nothing was imported: the avatar or the Avatar Data changed after the scan. The list was read again: check it, then click Import.", "OK");
+                EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "Nothing was imported: the avatar or the Toggle Tweak data changed after the scan. The list was read again: check it, then click Import.", "OK");
                 RescanImportLater();
                 return;
             }

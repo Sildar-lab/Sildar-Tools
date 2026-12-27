@@ -63,6 +63,7 @@ namespace Sildar.ToggleTweak.Editor
 
         // The note in Settings: null when no sharing avatar has cards of its own. Without cards in `project` (or without
         // Avatar Data) the toggles belong to the other avatar, so the note sends the user there.
+        // The way out is the button in the same section.
         public static string SettingsNote(ToggleTweakProjectData project, VRCAvatarDescriptor descriptor)
         {
             Share owner = Find(descriptor).FirstOrDefault(s => s.HasCards(project));
@@ -70,7 +71,8 @@ namespace Sildar.ToggleTweak.Editor
                 return null;
             bool ownCards = project != null && project.toggles.Any(t => t != null);
             return "Shares its " + owner.files + " with '" + owner.Name + "'. " +
-                   (ownCards ? "A toggle made here changes those files for both." : "Make and change toggles there.");
+                   (ownCards ? "A toggle made here changes those files for both." : "Make and change toggles there.") +
+                   " 'Duplicate avatar...' makes a new avatar with its own files.";
         }
 
         // One "Careful" note per avatar for the Clean up window and its question (at most 3, then a count).

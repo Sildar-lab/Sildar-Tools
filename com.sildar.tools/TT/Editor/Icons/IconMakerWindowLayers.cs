@@ -491,7 +491,7 @@ namespace Sildar.ToggleTweak.Editor
                 IconRecipes recipes = IconRecipes.Load(projectFolder, true);
                 if (folder == null || recipes == null)
                 {
-                    SetMessage("Make the Avatar Data first: there is no folder to save the icon in.");
+                    SetMessage("Make the Toggle Tweak data first: there is no folder to save the icon in.");
                     return;
                 }
                 Texture2D saved = IconFiles.Save(folder, target.Name + " Off", FinalPixels(true), OutputSize, recipe.offOutput, recipes, recipe);

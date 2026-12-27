@@ -714,7 +714,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             if (!sameTarget())
             {
-                EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "The avatar or its Avatar Data changed while this window was open. Nothing was changed.", "OK");
+                EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "The avatar or its Toggle Tweak data changed while this window was open. Nothing was changed.", "OK");
                 Close();
                 return;
             }

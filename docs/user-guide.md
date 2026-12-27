@@ -58,7 +58,7 @@ The three tools are one package. You install it once and get all three.
 4. Paste this line and click **Add**. It installs the newest version, and your project stays on that version until you [update](#update):
 
    ```
-   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.3.1
+   https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.4.0
    ```
 
 5. Wait until Unity has downloaded the package. It shows as **Sildar Tools** in the Package Manager list.
@@ -77,7 +77,7 @@ The three tools are one package. You install it once and get all three.
 3. Add this line right after `"dependencies": {`. It ends with a comma, so it goes before the lines that are already there. Like the line above, it installs the newest version.
 
    ```
-   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.3.1",
+   "com.sildar.tools": "https://github.com/Sildar-lab/Sildar-Tools.git?path=/com.sildar.tools#st-0.4.0",
    ```
 
 4. Save the file and go back to Unity. Unity downloads the package.
@@ -115,7 +115,7 @@ All three tools are made so that you can try things without fear.
 - **Toggle Tweak works on copies.** It makes `TT_` copies of your avatar's FX controller, Expression Parameters and Menu, and changes only those. The files your avatar came with never change. You can switch back to them at any time.
 - **An avatar without these files can start too.** **Make new files** (Settings and Check) fills only the empty ones with new, empty `TT_` files. The avatar then stops using VRChat's default files for them.
 - **Nothing is deleted.** When **Toggle Tweak** cleans up unused files, they go to a **Trash** folder in your project, and you can restore them. **Texture Extractor**'s Cleaner never deletes a texture file.
-- **Each tool keeps its own data.** **Toggle Tweak** keeps its files in an **Avatar Data** folder, and **Component Tweak** keeps its settings in a **Data Asset**. You make them once per avatar, in each tool's Settings tab, before you start.
+- **Each tool keeps its own data.** **Toggle Tweak** and **Component Tweak** each keep a data file per avatar. **New** in the Settings tab of either tool makes both, once per avatar, before you start.
 - **Toggle Tweak makes `Assets/Sildar/TT/Templates` by itself.** It holds the shader templates. You only need it in version control if you edited a file in it.
 
 <a id="what-ctrlz-does-not-undo"></a>
@@ -135,7 +135,8 @@ Unity's Undo does not cover files that are moved or overwritten.
 | **Toggle Tweak** | Make an icon for a card you removed and made again | The new picture replaces the old one. If you undo the removal, the old card shows the new picture: make its icon again. |
 | **Toggle Tweak** | Import a menu again | A menu copy with the same name is overwritten. The creator's menu is not changed. |
 | **Toggle Tweak** | Let a Validation fix unlock a material and lock it again | The look does not change. You can unlock the material in its shader inspector. |
-| **Toggle Tweak** | Move the Avatar Data to the standard folder | Links stay. Move the folder back in the Project window. |
+| **Toggle Tweak** | Move the Toggle Tweak data to the standard folder | Links stay. Move the folder back in the Project window. |
+| **Toggle Tweak** | **Duplicate avatar...** | Ctrl+Z removes the new avatar, but its files stay. If you do not want them, delete its folder in `Assets/Sildar/TT` and its Component Tweak data file in `Assets/Sildar/CT` in the Project window. |
 
 > [!TIP]
 > Use version control or a backup of your project anyway. It is the best way to keep your work safe.
@@ -201,11 +202,10 @@ For a bug, these help a lot:
 | Word | Meaning |
 |---|---|
 | **Apply** | Writes what you built in **Toggle Tweak** onto the avatar. Until you press it, nothing on the avatar changes. |
-| **Avatar Data** | The folder where **Toggle Tweak** keeps every file it makes for one avatar. |
 | **Card** | One button of your avatar menu in **Toggle Tweak**: a toggle, a Choice, a Radial, a Puppet, a Preset or a sub-menu. |
 | **Choice card** | One menu control with several options, where one option is on at a time, like outfit colours. |
 | **Collision checks** | How much work VRChat does to test PhysBones against colliders. Fewer is better. |
-| **Data Asset** | The file where **Component Tweak** keeps its settings for one avatar. |
+| **Data files** | One file per tool and avatar. **Toggle Tweak** keeps your cards in it, and its folder holds every file it makes for the avatar. **Component Tweak** keeps its settings in it. |
 | **DBT (Direct Blend Tree)** | A way to put many simple toggles into one animator layer. **Toggle Tweak** can do it for you. It is off by default. |
 | **FX controller** | The animator of your avatar that plays toggles and other effects. |
 | **Mask** | A black and white texture that tells a shader where an effect shows. |

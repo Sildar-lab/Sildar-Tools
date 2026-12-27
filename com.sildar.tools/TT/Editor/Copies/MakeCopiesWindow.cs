@@ -62,7 +62,7 @@ namespace Sildar.ToggleTweak.Editor
             root.Add(scroll);
 
             scroll.Add(Text("Toggle Tweak works on TT_ copies of the avatar's files. The originals are never changed. " +
-                            "The copies go into the Duplicates folder of the Avatar Data and the avatar uses them (Ctrl+Z undoes it).", true));
+                            "The copies go into the Duplicates folder of the Toggle Tweak data and the avatar uses them (Ctrl+Z undoes it).", true));
 
             scroll.Add(Title("Files"));
             scroll.Add(FileLine("FX Controller", summary.fx, summary.copyFx, "full copy, same layer order"));

@@ -33,70 +33,39 @@ namespace Sildar.ComponentTweak.Editor
             return area;
         }
 
-        // The "Setup" section: the avatar and the data asset (a section like the Toggle Tweak Settings tab).
+        // The "Setup" section, the same one as in Toggle Tweak (SetupBox).
         private VisualElement BuildAvatarAndDataBox()
         {
-            VisualElement box = ToggleTweakUi.MakeSettingsSection("Setup", null);
+            if (setupBox == null)
+                setupBox = new SetupBox(new SetupBox.Host
+                {
+                    dialogTitle = DialogTitle,
+                    ownType = typeof(ComponentTweakProjectData),
+                    avatar = () => avatarRoot,
+                    data = () => projectData,
+                    pickAvatar = PickAvatar,
+                    pickData = data => SetProjectData(data as ComponentTweakProjectData),
+                    detect = DetectAvatar,
+                    moveButton = MakeMoveButton
+                });
+            return setupBox.Build(null);
+        }
 
-            if (settingsAvatarField == null)
-            {
-            var avatarField = settingsAvatarField = new ObjectField("Avatar") { objectType = typeof(GameObject), allowSceneObjects = true };
-            avatarField.RegisterValueChangedCallback(evt =>
-            {
-                GameObject chosen = evt.newValue as GameObject;
-                if (chosen != null && !AvatarDescriptorUtility.IsSceneObject(chosen))
-                {
-                    // A prefab file: Anchor Override and Bounds would change the file itself (audit SET-1).
-                    avatarField.SetValueWithoutNotify(evt.previousValue);
-                    EditorUtility.DisplayDialog(DialogTitle, "Choose an avatar in the scene (not a prefab asset).", "OK");
-                    return;
-                }
-                GameObject root = AvatarDescriptorUtility.FindAvatarRoot(chosen);
-                if (chosen != null && root == null)
-                {
-                    // A clean avatar without a Descriptor: offer to add an empty one, or to use it as it is.
-                    avatarField.SetValueWithoutNotify(evt.previousValue);
-                    OfferAvatarWithoutDescriptor(chosen);
-                    return;
-                }
+        private void PickAvatar(GameObject chosen)
+        {
+            GameObject root = AvatarDescriptorUtility.FindAvatarRoot(chosen);
+            if (chosen != null && root == null)
+                OfferAvatarWithoutDescriptor(chosen); // a clean avatar without a Descriptor: add an empty one, or use it as it is
+            else
                 SetAvatar(root);
-            });
-            }
-            settingsAvatarField.SetValueWithoutNotify(avatarRoot);
-            // Detect avatar right of the field it fills (same place as in Toggle Tweak).
-            var avatarRow = new VisualElement();
-            ToggleTweakUi.Row(avatarRow);
-            ToggleTweakUi.Flex(settingsAvatarField, 1, 1);
-            settingsAvatarField.style.minWidth = 0;
-            avatarRow.Add(settingsAvatarField);
-            avatarRow.Add(ToggleTweakUi.WithLucide(ToggleTweakUi.MakeSmallButton("Detect avatar", null, DetectAvatar), "scan-search", "Detect avatar"));
-            box.Add(avatarRow);
+        }
 
-            if (settingsDataField == null)
-            {
-                settingsDataField = new ObjectField("Data Asset") { objectType = typeof(ComponentTweakProjectData), allowSceneObjects = false };
-                settingsDataField.RegisterValueChangedCallback(evt => SetProjectData(evt.newValue as ComponentTweakProjectData));
-            }
-            settingsDataField.SetValueWithoutNotify(projectData);
-            box.Add(settingsDataField);
-
-            var dataButtons = new VisualElement();
-            dataButtons.style.flexDirection = FlexDirection.Row;
-            Button create = ToggleTweakUi.MakeSmallButton("Create new data asset",
-                "Creates it in '" + ToggleAssetManager.CtRoot + "'. Needs an avatar.", CreateDataAsset);
-            create.style.flexGrow = 1;
-            dataButtons.Add(create);
-            // Only for older data assets that live somewhere else: one move into the fixed place.
-            if (projectData != null && !IsInCtFolder(projectData))
-            {
-                Button move = ToggleTweakUi.MakeSmallButton("Move asset",
-                    "Moves it to '" + ToggleAssetManager.CtRoot + "'. Links are kept.", MoveDataAsset);
-                move.style.flexGrow = 1;
-                dataButtons.Add(move);
-            }
-            box.Add(dataButtons);
-
-            return box;
+        // Only for older data assets that live somewhere else: one move into the fixed place.
+        private Button MakeMoveButton()
+        {
+            if (projectData == null || IsInCtFolder(projectData))
+                return null;
+            return ToggleTweakUi.MakeSmallButton("Move asset", "Moves it to '" + ToggleAssetManager.CtRoot + "'. Links are kept.", MoveDataAsset);
         }
 
         // The object is not an avatar yet (no VRC Avatar Descriptor on it or above it). Its top object is the avatar root.
@@ -218,6 +187,7 @@ namespace Sildar.ComponentTweak.Editor
             }
             ActionLog.Add("Avatar", avatar != null ? avatar.name : "(none)", ActionLevel.Ok);
             RebuildContent();
+            AvatarPick.Pick(this, avatarRoot); // by hand (Avatar field, Detect avatar): the Toggle Tweak window follows
         }
 
         private void SetProjectData(ComponentTweakProjectData data)
@@ -231,51 +201,10 @@ namespace Sildar.ComponentTweak.Editor
                 // Data without an avatar keeps the current one.
                 avatarRoot = fromData != null || !string.IsNullOrEmpty(data.avatarGlobalId) ? fromData : previous;
             }
-            ActionLog.Add("Data asset", data != null ? data.name : "(none)", ActionLevel.Ok);
+            ActionLog.Add("Component Tweak data", data != null ? data.name : "(none)", ActionLevel.Ok);
             RebuildContent();
-        }
-
-        private void CreateDataAsset()
-        {
-            if (avatarRoot == null)
-            {
-                EditorUtility.DisplayDialog(DialogTitle, "Choose the avatar first (or click Detect avatar).", "OK");
-                return;
-            }
-
-            // Ask first; when the avatar already has data, offer that instead.
-            List<ComponentTweakProjectData> existing = ToggleAssetManager.FindDataFor<ComponentTweakProjectData>(avatarRoot);
-            if (existing.Count > 0)
-            {
-                int choice = EditorUtility.DisplayDialogComplex(DialogTitle,
-                    avatarRoot.name + " already has Component Tweak data:\n" + AssetDatabase.GetAssetPath(existing[0]) +
-                    (existing.Count > 1 ? "\n(and " + (existing.Count - 1) + " more)" : "") + "\n\nUse it, or make another one?",
-                    "Use existing", "Cancel", "Create new");
-                if (choice == 1)
-                    return;
-                if (choice == 0)
-                {
-                    SetProjectData(existing[0]);
-                    return;
-                }
-            }
-            else if (!EditorUtility.DisplayDialog(DialogTitle,
-                         "Create Component Tweak data for " + avatarRoot.name + " in:\n" + ToggleAssetManager.CtRoot, "Create", "Cancel"))
-                return;
-
-            // The place is fixed: "Assets/Sildar/CT/CT<avatar>.asset" (a used name gets a number). No file dialog.
-            string folder = ToggleAssetManager.EnsureFolder(ToggleAssetManager.CtRoot);
-            string avatarName = ToggleAssetManager.AvatarFolderName(avatarRoot);
-            string path = AssetDatabase.GenerateUniqueAssetPath(folder + "/" + (avatarName == null ? "ComponentTweakProject.asset" : "CT" + avatarName + ".asset"));
-
-            var data = CreateInstance<ComponentTweakProjectData>();
-            data.avatarGlobalId = AvatarReference.ToId(avatarRoot);
-            AssetDatabase.CreateAsset(data, path);
-            AssetDatabase.SaveAssets();
-
-            projectData = data;
-            ActionLog.Add("Create data asset", path, ActionLevel.Ok);
-            RebuildContent();
+            if (data != null) // a cleared field is an empty pick
+                AvatarPick.Pick(this, avatarRoot);
         }
 
         private static bool IsInCtFolder(ComponentTweakProjectData data)
@@ -291,13 +220,13 @@ namespace Sildar.ComponentTweak.Editor
             string from = AssetDatabase.GetAssetPath(projectData);
             string folder = ToggleAssetManager.EnsureFolder(ToggleAssetManager.CtRoot);
             string to = AssetDatabase.GenerateUniqueAssetPath(folder + "/" + System.IO.Path.GetFileName(from));
-            if (!EditorUtility.DisplayDialog(DialogTitle, "Move the data asset?\n\nFrom: " + from + "\nTo:   " + to + "\n\nLinks are kept.", "Move", "Cancel"))
+            if (!EditorUtility.DisplayDialog(DialogTitle, "Move the Component Tweak data?\n\nFrom: " + from + "\nTo:   " + to + "\n\nLinks are kept.", "Move", "Cancel"))
                 return;
             string error = AssetDatabase.MoveAsset(from, to);
             if (!string.IsNullOrEmpty(error))
-                EditorUtility.DisplayDialog(DialogTitle, "Move data asset failed: " + error, "OK");
+                EditorUtility.DisplayDialog(DialogTitle, "The Component Tweak data was not moved: " + error, "OK");
             else
-                ActionLog.Add("Move data asset", to, ActionLevel.Ok);
+                ActionLog.Add("Move Component Tweak data", to, ActionLevel.Ok);
             RebuildContent();
         }
     }

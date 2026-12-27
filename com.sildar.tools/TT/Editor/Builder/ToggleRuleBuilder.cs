@@ -213,7 +213,7 @@ namespace Sildar.ToggleTweak.Editor
                 report.oldLayerCount = CountRuleLayers(controller);
             if (project == null)
             {
-                report.problems.Add("No Avatar Data.");
+                report.problems.Add("No Toggle Tweak data.");
                 return report;
             }
             if (project.rules == null)

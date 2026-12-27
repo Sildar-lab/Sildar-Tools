@@ -99,7 +99,7 @@ namespace Sildar.ToggleTweak.Editor
             {
                 SelectTab(tab);
                 RebuildContent();
-            }, enabled, disabledTip ?? "Create or pick Avatar Data in Settings first.");
+            }, enabled, disabledTip ?? "Create or pick Toggle Tweak data in Settings first.");
         }
     }
 

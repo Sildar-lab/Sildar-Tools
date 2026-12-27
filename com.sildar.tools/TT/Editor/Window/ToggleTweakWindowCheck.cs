@@ -65,7 +65,7 @@ namespace Sildar.ToggleTweak.Editor
 
             if (projectData == null || avatarRoot == null)
             {
-                area.Add(MakeEmptyState(projectData == null ? (avatarRoot == null ? "Pick the avatar and Avatar Data in Settings (\"Change...\" in the bar above) first." : "Pick Avatar Data in Settings (\"Change...\" in the bar above) first.") : "Pick the avatar in Settings (\"Change...\" in the bar above) first."));
+                area.Add(MakeEmptyState(projectData == null ? (avatarRoot == null ? "Pick the avatar and Toggle Tweak data in Settings (\"Change...\" in the bar above) first." : "Pick Toggle Tweak data in Settings (\"Change...\" in the bar above) first.") : "Pick the avatar in Settings (\"Change...\" in the bar above) first."));
                 if (avatarRoot == null)
                 {
                     // Same Detect avatar as in Settings (selection first, then the open scenes).
@@ -409,6 +409,8 @@ namespace Sildar.ToggleTweak.Editor
             {
                 VRCAvatarDescriptor other = found.Key;
                 string who = "'" + other.gameObject.name + "' " + found.Value;
+                if (found.Value == SameBlueprint)
+                    section.lines.Add(Line(CheckLevel.Warning, SameBlueprintText(other.gameObject.name)));
                 if (other.expressionParameters == null)
                 {
                     section.lines.Add(Line(CheckLevel.Warning, who + ", but it has no Expression Parameters asset."));
@@ -430,16 +432,18 @@ namespace Sildar.ToggleTweak.Editor
         }
 
         // The other versions of this avatar among the scene avatars, each once, with how it was found: named by this
-        // avatar's Per-Platform Overrides, naming this one in its own (both work before the first upload), or with the same
-        // Blueprint ID.
+        // avatar's Per-Platform Overrides, naming this one in its own (both work before the first upload), named together with
+        // this one by a third avatar's overrides (Android and iOS of one PC avatar), or only with the same Blueprint ID
+        // (SameBlueprint: a PC / Quest pair, or a copy that would replace this avatar when it is uploaded).
         internal static List<KeyValuePair<VRCAvatarDescriptor, string>> OtherVersions(VRCAvatarDescriptor self,
             IEnumerable<VRCAvatarDescriptor> scene, Func<GameObject, string> blueprintId,
             Func<GameObject, List<KeyValuePair<UnityEngine.Object, BuildTarget>>> overridesOf)
         {
             var result = new List<KeyValuePair<VRCAvatarDescriptor, string>>();
+            List<VRCAvatarDescriptor> avatars = scene.ToList();
             string blueprint = blueprintId(self.gameObject);
             List<KeyValuePair<UnityEngine.Object, BuildTarget>> mine = overridesOf(self.gameObject);
-            foreach (VRCAvatarDescriptor other in scene)
+            foreach (VRCAvatarDescriptor other in avatars)
             {
                 if (other == null || other == self)
                     continue;
@@ -452,11 +456,27 @@ namespace Sildar.ToggleTweak.Editor
                         if (how == null && named.Key == self)
                             how = "uses this avatar as its " + PlatformName(named.Value) + " version";
                 if (how == null && !string.IsNullOrEmpty(blueprint) && blueprintId(other.gameObject) == blueprint)
-                    how = "has the same Blueprint ID";
+                    how = avatars.Any(third => third != null && NamesBoth(overridesOf(third.gameObject), self, other))
+                        ? "is another platform version of the same avatar" : SameBlueprint;
                 if (how != null)
                     result.Add(new KeyValuePair<VRCAvatarDescriptor, string>(other, how));
             }
             return result;
+        }
+
+        private const string SameBlueprint = "has the same Blueprint ID";
+
+        private static bool NamesBoth(List<KeyValuePair<UnityEngine.Object, BuildTarget>> overrides, VRCAvatarDescriptor a, VRCAvatarDescriptor b)
+        {
+            return overrides.Any(o => o.Key == a) && overrides.Any(o => o.Key == b);
+        }
+
+        // Something to check, not an error: a real PC / Quest pair can share the ID without overrides too.
+        private static string SameBlueprintText(string otherName)
+        {
+            return "'" + otherName + "' " + SameBlueprint + ", and neither avatar names the other in its Per-Platform Overrides. " +
+                   "Fine for a PC and Quest pair. If one is a copy (Ctrl+D), uploading it replaces the other one on VRChat: " +
+                   "detach the copy's Blueprint ID in its Pipeline Manager first.";
         }
 
         private static string PlatformName(BuildTarget platform)

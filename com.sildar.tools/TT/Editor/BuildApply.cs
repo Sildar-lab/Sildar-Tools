@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // What "Apply before build" did for one avatar.
+    // What "Apply with VRC build" did for one avatar.
     internal enum BuildApplyStatus
     {
         NoData,         // no avatar, or the avatar has no Toggle Tweak data: nothing to do, the build goes on
@@ -21,7 +21,7 @@ namespace Sildar.ToggleTweak.Editor
         public bool AllowsBuild { get { return status != BuildApplyStatus.Blocked; } }
     }
 
-    // "Apply before build": when the avatar is built (Build & Publish, Build & Test), everything that is not applied yet
+    // "Apply with VRC build": when the avatar is built (Build & Publish, Build & Test), everything that is not applied yet
     // is applied first, like Apply all, without a window or a confirm dialog. If something cannot be applied the build is
     // stopped, so half-applied data is never uploaded. The hook that calls it is in Sildar.ToggleTweak.BuildHook.
     internal static class BuildApply
@@ -55,8 +55,8 @@ namespace Sildar.ToggleTweak.Editor
             if (own.Count == 0)
                 return new BuildApplyResult { status = BuildApplyStatus.NoData, message = "'" + avatar.name + "' has no Toggle Tweak data." };
             if (own.Count > 1)
-                Debug.LogWarning("Toggle Tweak (Apply before build): '" + avatar.name + "' has " + own.Count +
-                                 " Toggle Tweak data assets. Using '" + own[0].name + "', the first one.");
+                Debug.LogWarning("Toggle Tweak (Apply with VRC build): '" + avatar.name + "' has " + own.Count +
+                                 " Toggle Tweak data files. Using '" + own[0].name + "', the first one.");
             return Run(own[0], avatar);
         }
 
@@ -72,7 +72,7 @@ namespace Sildar.ToggleTweak.Editor
             catch (System.Exception exception)
             {
                 Debug.LogException(exception);
-                ActionLog.Add("Apply before build", "Build stopped: " + exception.Message, ActionLevel.Error);
+                ActionLog.Add("Apply with VRC build", "Build stopped: " + exception.Message, ActionLevel.Error);
                 return Blocked("Apply failed with an error.", new List<string> { exception.Message });
             }
         }
@@ -88,14 +88,14 @@ namespace Sildar.ToggleTweak.Editor
             if (plan.HasProblems)
             {
                 List<string> lines = BatchApply.ProblemLines(plan.toggleProblems.Concat(plan.presetProblems).Concat(plan.menuProblems));
-                ActionLog.Add("Apply before build", "Build stopped: " + lines.Count + " problem(s).", ActionLevel.Warning);
+                ActionLog.Add("Apply with VRC build", "Build stopped: " + lines.Count + " problem(s).", ActionLevel.Warning);
                 return Blocked("Nothing was changed.", lines);
             }
 
-            BatchResult result = BatchApply.Execute(project, avatar, plan, "Toggle Tweak: Apply before build", true);
+            BatchResult result = BatchApply.Execute(project, avatar, plan, "Toggle Tweak: Apply with VRC build", true);
             if (result.Crashed)
             {
-                ActionLog.Add("Apply before build", "Stopped at '" + result.crashedToggle + "'. Nothing was changed.", ActionLevel.Error);
+                ActionLog.Add("Apply with VRC build", "Stopped at '" + result.crashedToggle + "'. Nothing was changed.", ActionLevel.Error);
                 return Blocked("Apply stopped at '" + result.crashedToggle + "' and was undone: nothing was changed.",
                     new List<string> { result.crashMessage ?? "" });
             }
@@ -103,13 +103,13 @@ namespace Sildar.ToggleTweak.Editor
             List<KeyValuePair<string, string>> failures = result.Failures;
             if (failures.Count > 0)
             {
-                ActionLog.Add("Apply before build", failures.Count + " item(s) could not be applied.", ActionLevel.Error);
+                ActionLog.Add("Apply with VRC build", failures.Count + " item(s) could not be applied.", ActionLevel.Error);
                 return Blocked("Some items could not be applied. The rest was applied.", BatchApply.ProblemLines(failures));
             }
 
             int moved = plan.menuMoves.Count + plan.presetMenuMoves.Count;
             string done = "applied " + plan.members.Count + " toggle(s), " + plan.presets.Count + " preset(s), " + plan.newMenus.Count + " menu(s)" + (moved > 0 ? ", " + moved + " moved (menu only)" : "");
-            ActionLog.Add("Apply before build", "Applied. Toggles: " + plan.members.Count + ", presets: " + plan.presets.Count + ", menus: " + plan.newMenus.Count + (moved > 0 ? ", moved: " + moved : "") + ".", ActionLevel.Ok);
+            ActionLog.Add("Apply with VRC build", "Applied. Toggles: " + plan.members.Count + ", presets: " + plan.presets.Count + ", menus: " + plan.newMenus.Count + (moved > 0 ? ", moved: " + moved : "") + ".", ActionLevel.Ok);
             return new BuildApplyResult { status = BuildApplyStatus.Applied, message = done };
         }
 
@@ -121,7 +121,7 @@ namespace Sildar.ToggleTweak.Editor
             if (lines.Count > MessageLineLimit)
                 text.Append("\n... and ").Append(lines.Count - MessageLineLimit).Append(" more (see the Console).");
             foreach (string line in lines)
-                Debug.LogWarning("Toggle Tweak (Apply before build): " + line);
+                Debug.LogWarning("Toggle Tweak (Apply with VRC build): " + line);
             return new BuildApplyResult { status = BuildApplyStatus.Blocked, message = text.ToString() };
         }
     }

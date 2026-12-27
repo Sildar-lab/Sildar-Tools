@@ -14,7 +14,7 @@ namespace Sildar.ToggleTweak.Editor
     public partial class ToggleTweakWindow : EditorWindow
     {
         // Tool version shown in the header. Change it here only.
-        internal const string ToolVersion = "0.3.1";
+        internal const string ToolVersion = "0.4.0";
 
         // Serialized so the window keeps its state when scripts reload.
         [SerializeField] private ToggleTweakProjectData projectData;
@@ -65,6 +65,7 @@ namespace Sildar.ToggleTweak.Editor
             EditorApplication.update -= TickLiveNumbers;
             EditorApplication.update += TickLiveNumbers;
             ResolveAvatarFromProject();
+            JoinAvatarPick();
         }
 
         // Only when the window really closes (not on a script reload): the Import Menu and Clean up windows go with it.
@@ -78,6 +79,7 @@ namespace Sildar.ToggleTweak.Editor
 
         private void OnDisable()
         {
+            LeaveAvatarPick();
             Undo.undoRedoPerformed -= OnUndoRedo;
             EditorApplication.hierarchyChanged -= OnHierarchyChanged;
             EditorApplication.update -= TickLiveNumbers;
@@ -171,7 +173,7 @@ namespace Sildar.ToggleTweak.Editor
             GameObject found = AvatarReference.FromId(projectData.avatarGlobalId);
             if (found == null)
                 return false;
-            SetAvatar(found);
+            ShowAvatar(found); // not a pick by hand: the other window keeps its avatar
             return true;
         }
 
@@ -361,7 +363,7 @@ namespace Sildar.ToggleTweak.Editor
                     return;
                 }
                 content.Add(MakeEmptyState(
-                    "Create or select a Toggle Tweak Project Data asset to begin. Choose the avatar and the Avatar Data below."));
+                    "To begin, choose the avatar below, then click New or pick a Toggle Tweak file."));
                 content.Add(BuildSettingTab());
                 return;
             }
@@ -369,7 +371,8 @@ namespace Sildar.ToggleTweak.Editor
             if (projectData.EnsureIds())
                 EditorUtility.SetDirty(projectData);
             // Editor upgrades (a backup copy first): version 2 merges Choice rows into one row per property.
-            if (GameObjectToggleBuilder.UpgradeData(projectData))
+            // Not while following another window (that writes no file): the next redraw here, e.g. a tab click, upgrades.
+            if (!following && GameObjectToggleBuilder.UpgradeData(projectData))
                 ActionLog.Add("Data upgrade", "Data upgraded to version " + projectData.dataVersion +
                     " (Choice rows: one row per property with a value per option; backup in Trash).", ActionLevel.Ok);
 

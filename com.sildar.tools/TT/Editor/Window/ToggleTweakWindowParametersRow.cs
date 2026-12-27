@@ -34,7 +34,7 @@ namespace Sildar.ToggleTweak.Editor
             else
             {
                 // Read only rows keep the same cells: disabled checkboxes at the same width.
-                string why = hasProject ? "Read only: " + ParameterOwners.Label(row.owner) + " owns it." : "Read only: no Avatar Data for this avatar.";
+                string why = hasProject ? "Read only: " + ParameterOwners.Label(row.owner) + " owns it." : "Read only: no Toggle Tweak data for this avatar.";
                 cells[4] = ParameterFlagCell(row.saved, why, null);
                 cells[5] = ParameterFlagCell(row.synced, why, null);
                 cells[4].SetEnabled(false);
@@ -102,7 +102,7 @@ namespace Sildar.ToggleTweak.Editor
             string tip = null; // why the button is greyed
             System.Action click = null;
             if (projectData == null)
-                tip = "Read only: no Avatar Data for this avatar.";
+                tip = "Read only: no Toggle Tweak data for this avatar.";
             else if ((row.owner == ParameterOwner.TtCard || row.owner == ParameterOwner.Dbt) && row.card != null)
             {
                 ToggleConfiguration card = row.card;
@@ -309,7 +309,7 @@ namespace Sildar.ToggleTweak.Editor
             if (ParameterEdit.CanEditFlags(row, hasProject))
                 return null;
             if (!hasProject)
-                return "Read only: no Avatar Data for this avatar.";
+                return "Read only: no Toggle Tweak data for this avatar.";
             switch (row != null ? row.owner : ParameterOwner.BuiltIn)
             {
                 case ParameterOwner.TtPreset: return "A preset owns it: change it in the Presets tab.";
@@ -614,7 +614,7 @@ namespace Sildar.ToggleTweak.Editor
         private VisualElement LeftoverDeleteCell(CleanItem item)
         {
             System.Action click = null;
-            string tip = "Read only: no Avatar Data for this avatar.";
+            string tip = "Read only: no Toggle Tweak data for this avatar.";
             if (projectData != null)
                 click = () => RemoveLeftover(item);
             Button button = ToggleTweakUi.MakeRemoveButton(click, click == null ? tip : null);

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Sildar.ToggleTweak.Editor
 {
-    // What a batch Apply (Apply all, Apply menu, Apply before build) is going to do: the pending cards, presets and
+    // What a batch Apply (Apply all, Apply menu, Apply with VRC build) is going to do: the pending cards, presets and
     // menus, and the problems that stop it. Built by BatchApply.Collect. No dialog, no window.
     internal sealed class BatchPlan
     {

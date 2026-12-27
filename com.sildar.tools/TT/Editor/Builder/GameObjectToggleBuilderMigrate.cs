@@ -158,7 +158,7 @@ namespace Sildar.ToggleTweak.Editor
             string folder = ToggleAssetManager.EnsureFolder(folderPath);
             string target = AssetDatabase.GenerateUniqueAssetPath(folder + "/" + System.IO.Path.GetFileName(source));
             // After Ctrl+Z of an Apply the controller has unsaved changes and CopyAsset refuses it (audit T1: the next Apply
-            // and Apply before build failed once). Save it first, so the backup is the state the user sees.
+            // and Apply with VRC build failed once). Save it first, so the backup is the state the user sees.
             AssetDatabase.SaveAssetIfDirty(controller);
             // Inside an asset batch the copy is only imported at the end, so the file on disk decides, not the return value.
             if (!AssetDatabase.CopyAsset(source, target) && (string.IsNullOrEmpty(target) || !System.IO.File.Exists(System.IO.Path.GetFullPath(target))))

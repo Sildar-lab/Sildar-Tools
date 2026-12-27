@@ -55,7 +55,7 @@ namespace Sildar.ToggleTweak.Editor
         private static string SetFlag(ToggleTweakProjectData project, VRCExpressionParameters asset, ParameterRow row, bool value, bool saved)
         {
             if (project == null)
-                return "No Avatar Data: the tab is read only.";
+                return "No Toggle Tweak data: the tab is read only.";
             if (!CanEditFlags(row, true))
                 return "This row is read only.";
             string refusal = AssetRefusal(asset);
@@ -103,7 +103,7 @@ namespace Sildar.ToggleTweak.Editor
         public static string SetMany(ToggleTweakProjectData project, VRCExpressionParameters asset, IList<ParameterRow> rows, bool saved, bool value)
         {
             if (project == null)
-                return "No Avatar Data: the tab is read only.";
+                return "No Toggle Tweak data: the tab is read only.";
             string refusal = AssetRefusal(asset);
             if (refusal != null)
                 return refusal;

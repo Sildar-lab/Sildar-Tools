@@ -200,7 +200,7 @@ namespace Sildar.ToggleTweak.Editor
             if (avatarRoot == null || projectData == null)
             {
                 camera.SetEnabled(false);
-                camera.tooltip = "Needs an avatar with Avatar Data.";
+                camera.tooltip = "Needs an avatar with Toggle Tweak data.";
             }
             else if (string.IsNullOrEmpty(target.Key))
             {

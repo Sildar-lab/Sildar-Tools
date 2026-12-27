@@ -77,7 +77,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             if (projectData == null)
             {
-                return MakeEmptyState("Select Avatar Data in the Settings tab first.");
+                return MakeEmptyState("Select Toggle Tweak data in the Settings tab first.");
             }
             return BuildCleanTab();
         }

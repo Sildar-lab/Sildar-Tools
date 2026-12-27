@@ -171,7 +171,7 @@ namespace Sildar.ToggleTweak.Editor
             IconRecipes recipes = Recipes(true);
             if (recipes == null)
             {
-                status.text = "Make the Avatar Data first: there is no folder to save the icons in.";
+                status.text = "Make the Toggle Tweak data first: there is no folder to save the icons in.";
                 return;
             }
             queue.Clear();

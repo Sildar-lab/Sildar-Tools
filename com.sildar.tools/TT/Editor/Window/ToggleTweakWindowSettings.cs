@@ -21,10 +21,7 @@ namespace Sildar.ToggleTweak.Editor
         private Button newFilesButton;
         private Label newFilesText;
         private VisualElement baseLayerWarning;
-        // The warning that another avatar shares the files: the icon left of New and the line under it.
-        private VisualElement sharedFilesIcon;
-        private VisualElement sharedFilesRow;
-        private Label sharedFilesText;
+        private SetupBox setupBox;
 
         private enum AvatarFileKind
         {
@@ -42,7 +39,7 @@ namespace Sildar.ToggleTweak.Editor
 
         private void ClearSettingFields()
         {
-            // avatarField and dataField stay: they are reused (see BuildAvatarAndDataBox).
+            // avatarField and dataField stay: they are reused (see SetupBox).
             fxFileField = null;
             parametersFileField = null;
             menuFileField = null;
@@ -50,9 +47,6 @@ namespace Sildar.ToggleTweak.Editor
             newFilesButton = null;
             newFilesText = null;
             baseLayerWarning = null;
-            sharedFilesIcon = null;
-            sharedFilesRow = null;
-            sharedFilesText = null;
             dbtSyncLabel = null;
             dbtSyncDot = null;
             dbtListBox = null;
@@ -86,88 +80,33 @@ namespace Sildar.ToggleTweak.Editor
 
         private VisualElement BuildAvatarAndDataBox()
         {
-            VisualElement box = MakeSettingsSection("Setup", null);
-            box.Add(statusLabel);
-
-            // The Avatar and Avatar Data fields are made once and reused by every redraw: a new field would cut off Unity's
-            // object picker that is still open on the old one, and the pick was lost (dcain, 2026-11-10).
-            if (avatarField == null)
+            if (setupBox == null)
             {
-                avatarField = new ObjectField("Avatar") { objectType = typeof(GameObject), allowSceneObjects = true };
-                avatarField.RegisterValueChangedCallback(evt =>
+                setupBox = new SetupBox(new SetupBox.Host
                 {
-                    var chosen = evt.newValue as GameObject;
-                    if (chosen != null && !AvatarDescriptorUtility.IsSceneObject(chosen))
-                    {
-                        // A prefab file: TT would change the file itself (CT audit SET-1, same gap here).
-                        avatarField.SetValueWithoutNotify(evt.previousValue);
-                        EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "Choose an avatar in the scene (not a prefab asset).", "OK");
-                        return;
-                    }
-                    SetAvatar(chosen);
+                    dialogTitle = ToggleTweakUi.DialogTitle,
+                    ownType = typeof(ToggleTweakProjectData),
+                    avatar = () => avatarRoot,
+                    data = () => projectData,
+                    pickAvatar = SetAvatar,
+                    pickData = data => SetProject(data as ToggleTweakProjectData),
+                    detect = DetectAvatar,
+                    moveButton = MakeMoveButton
                 });
+                avatarField = setupBox.AvatarField;
+                dataField = setupBox.DataField(typeof(ToggleTweakProjectData));
             }
-            avatarField.SetValueWithoutNotify(avatarRoot);
-            // Detect avatar right of the field it fills.
-            var avatarRow = new VisualElement();
-            ToggleTweakUi.Row(avatarRow);
-            ToggleTweakUi.Flex(avatarField, 1, 1);
-            avatarField.style.minWidth = 0;
-            avatarRow.Add(avatarField);
-            avatarRow.Add(ToggleTweakUi.WithLucide(MakeSmallButton("Detect avatar", null, DetectAvatar), "scan-search", "Detect avatar"));
-            box.Add(avatarRow);
+            return setupBox.Build(statusLabel);
+        }
 
-            if (dataField == null)
-            {
-                dataField = new ObjectField("Avatar Data") { objectType = typeof(ToggleTweakProjectData), allowSceneObjects = false };
-                dataField.RegisterValueChangedCallback(evt => SetProject(evt.newValue as ToggleTweakProjectData));
-            }
-            dataField.SetValueWithoutNotify(projectData);
-            // New sits right of the field it fills (like Detect avatar), not on a row of its own.
-            var dataRow = new VisualElement();
-            ToggleTweakUi.Row(dataRow);
-            ToggleTweakUi.Flex(dataField, 1, 1);
-            dataField.style.minWidth = 0;
-            dataRow.Add(dataField);
-            sharedFilesIcon = MakeWarningIcon("");
-            dataRow.Add(sharedFilesIcon);
-            dataRow.Add(MakeSmallButton("New",
-                "Creates '" + ToggleAssetManager.TtRoot + "/<avatar name>' for all files Toggle Tweak makes.", CreateDataAsset));
-            box.Add(dataRow);
-
-            // Filled by RefreshSharedFiles: only shown when another avatar with cards uses the same files.
-            sharedFilesRow = new VisualElement();
-            ToggleTweakUi.Row(sharedFilesRow);
-            sharedFilesRow.style.marginTop = 2;
-            sharedFilesRow.Add(MakeWarningIcon(""));
-            sharedFilesText = new Label();
-            ToggleTweakUi.Flex(sharedFilesText, 1, 1);
-            sharedFilesText.style.minWidth = 0;
-            sharedFilesText.style.marginLeft = 4;
-            sharedFilesText.style.whiteSpace = WhiteSpace.Normal;
-            sharedFilesText.style.color = ToggleTweakStyle.WarningText;
-            sharedFilesRow.Add(sharedFilesText);
-            box.Add(sharedFilesRow);
-
-            var dataButtons = new VisualElement();
-            dataButtons.style.flexDirection = FlexDirection.Row;
-            // Only for older projects that live somewhere else: one move into the fixed place.
-            if (projectData != null && !ToggleAssetManager.IsInStandardPlace(projectData))
-            {
-                Button moveButton = MakeSmallButton("Move to " + ToggleAssetManager.DataRoot,
-                    "Moves '" + projectData.assetRoot + "' there. Links are kept.",
-                    MoveProjectFolder);
-                dataButtons.Add(moveButton);
-            }
-            if (dataButtons.childCount > 0)
-                box.Add(dataButtons);
-
-            // On by default: Build & Publish (and Build & Test) first applies what is not applied yet, like Apply all.
-            Toggle applyBeforeBuild = ToggleTweakUi.MakeLabeledCheck("Apply before build", BuildApply.Enabled,
-                "Also applies everything when you build or publish with the VRChat SDK. If something cannot be applied, the build stops.");
-            applyBeforeBuild.RegisterValueChangedCallback(evt => BuildApply.Enabled = evt.newValue);
-            box.Add(applyBeforeBuild);
-            return box;
+        // Only for older projects that live somewhere else: one move into the fixed place.
+        private Button MakeMoveButton()
+        {
+            if (projectData == null || ToggleAssetManager.IsInStandardPlace(projectData))
+                return null;
+            return MakeSmallButton("Move to " + ToggleAssetManager.DataRoot,
+                "Moves '" + projectData.assetRoot + "' there. Links are kept.",
+                MoveProjectFolder);
         }
 
         // The "Tools" section: Import Menu (bring toggles from an older menu) and Clean up, side by side.
@@ -303,7 +242,7 @@ namespace Sildar.ToggleTweak.Editor
             RefreshNewFiles(descriptor);
             if (baseLayerWarning != null)
                 baseLayerWarning.style.display = FxCopyLacksBaseLayer(descriptor) ? DisplayStyle.Flex : DisplayStyle.None;
-            RefreshSharedFiles(descriptor);
+            setupBox?.Refresh();
         }
 
         private const string NewFilesTip = "Fills the empty fields only, with new, empty TT_ files.";
@@ -377,20 +316,6 @@ namespace Sildar.ToggleTweak.Editor
             return null;
         }
 
-        // The warning by Avatar Data. It stays after New: an empty Avatar Data next to shared files is when Clean up and new
-        // toggles would change the other avatar.
-        private void RefreshSharedFiles(VRCAvatarDescriptor descriptor)
-        {
-            if (sharedFilesRow == null)
-                return;
-            string note = SharedAvatarFiles.SettingsNote(projectData, descriptor);
-            DisplayStyle shown = note != null ? DisplayStyle.Flex : DisplayStyle.None;
-            sharedFilesIcon.style.display = shown;
-            sharedFilesRow.style.display = shown;
-            sharedFilesIcon.tooltip = note ?? "";
-            sharedFilesText.text = note ?? "";
-        }
-
         private static Object GetAvatarFile(VRCAvatarDescriptor descriptor, AvatarFileKind kind)
         {
             if (descriptor == null)
@@ -433,7 +358,7 @@ namespace Sildar.ToggleTweak.Editor
                     return;
                 if (avatarRoot != openedFor || projectData != openedData)
                 {
-                    EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "The avatar or its Avatar Data changed while the window was open. Nothing was made. " +
+                    EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "The avatar or its Toggle Tweak data changed while the window was open. Nothing was made. " +
                                                 "Press Make TT copies again.", "OK");
                     return;
                 }
@@ -491,7 +416,7 @@ namespace Sildar.ToggleTweak.Editor
         {
             if (!CanOpenBlinkSetup())
             {
-                EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "Select the avatar and its Avatar Data first.", "OK");
+                EditorUtility.DisplayDialog(ToggleTweakUi.DialogTitle, "Select the avatar and its Toggle Tweak data first.", "OK");
                 return;
             }
             GameObject openedFor = avatarRoot;

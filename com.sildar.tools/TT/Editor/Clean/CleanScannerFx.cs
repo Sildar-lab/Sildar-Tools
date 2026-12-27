@@ -281,7 +281,7 @@ namespace Sildar.ToggleTweak.Editor
                 });
             }
             foreach (string name in owners.Take(3))
-                scan.notes.Add("Careful: the Avatar Data '" + name + "' still has cards for some leftovers here (an avatar in another scene, or older data). " +
+                scan.notes.Add("Careful: the Toggle Tweak data '" + name + "' still has cards for some leftovers here (an avatar in another scene, or older data). " +
                                "They are under 'Other or unknown'.");
         }
 

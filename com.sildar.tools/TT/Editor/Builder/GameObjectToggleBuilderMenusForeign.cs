@@ -142,7 +142,7 @@ namespace Sildar.ToggleTweak.Editor
             return false;
         }
 
-        private static bool PointsAt(MonoBehaviour component, Object target, string guid)
+        internal static bool PointsAt(MonoBehaviour component, Object target, string guid)
         {
             using (var so = new SerializedObject(component))
             {

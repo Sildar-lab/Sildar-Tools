@@ -27,7 +27,7 @@ namespace Sildar.ComponentTweak.Editor
                 {
                     currentTab = "settings";
                     RebuildContent();
-                }, "Choose another avatar or data asset in the Settings tab.", out right);
+                }, "Choose another avatar or Component Tweak data in the Settings tab.", out right);
 
             // The scan state sits at the right end of the bar.
             actionDot = ToggleTweakUi.MakeStatusDot(ToggleTweakStyle.Grey);
@@ -45,10 +45,10 @@ namespace Sildar.ComponentTweak.Editor
         {
             if (actionBar == null)
                 return;
-            actionAvatarLabel.text = avatarRoot != null ? avatarRoot.name : projectData != null ? "No avatar" : "No data asset";
+            actionAvatarLabel.text = avatarRoot != null ? avatarRoot.name : projectData != null ? "No avatar" : "No Component Tweak data";
             actionAvatarLabel.tooltip = avatarRoot != null ? "Select '" + avatarRoot.name + "' in the Hierarchy."
                 : projectData != null ? "No avatar is set. Use Change... to pick one."
-                : "Create or pick a data asset in Settings first.";
+                : "Create or pick Component Tweak data in Settings first.";
             if (avatarRoot != null)
                 actionAvatarLabel.style.color = StyleKeyword.Null;
             else

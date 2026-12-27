@@ -15,7 +15,7 @@ namespace Sildar.ToggleTweak.Editor
             if (checkMode)
                 return "Checks the toggles, menus and the sync budget, and lists what Toggle Tweak did in this session.";
             if (settingMode)
-                return "Avatar, data asset, the avatar's FX, Parameters and Menu, import an old menu, DBT, and Clean up for leftover files.";
+                return "Avatar, data files, the avatar's FX, Parameters and Menu, import an old menu, DBT, and Clean up for leftover files.";
             if (ParametersTabOpen())
                 return "Every expression parameter with its owner, type, default, Saved, Synced and sync cost. Search, sort, group by menu, or click an owner chip to hide its rows.";
             if (FxLayersTabOpen())

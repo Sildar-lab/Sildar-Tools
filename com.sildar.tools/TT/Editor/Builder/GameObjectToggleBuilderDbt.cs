@@ -41,7 +41,7 @@ namespace Sildar.ToggleTweak.Editor
         public static string GetDbtBlocker(ToggleTweakProjectData project, ToggleConfiguration toggle)
         {
             if (project == null || toggle == null)
-                return "No Avatar Data.";
+                return "No Toggle Tweak data.";
 
             if (toggle.liveSetup)
                 return "A live value drives it, so it keeps its own FX layer.";

@@ -90,7 +90,7 @@ namespace Sildar.ToggleTweak.Editor
             }
         }
 
-        private static VisualElement MakeWarningIcon(string tooltip)
+        internal static VisualElement MakeWarningIcon(string tooltip)
         {
             var icon = new Label("!");
             icon.tooltip = tooltip;

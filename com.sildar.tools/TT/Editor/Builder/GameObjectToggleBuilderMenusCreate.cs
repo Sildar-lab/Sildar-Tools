@@ -51,7 +51,7 @@ namespace Sildar.ToggleTweak.Editor
                 return problems;
 
             string first = menus[0].groupName;
-            if (project == null) { problems.Add(new KeyValuePair<string, string>("No Avatar Data.", first)); return problems; }
+            if (project == null) { problems.Add(new KeyValuePair<string, string>("No Toggle Tweak data.", first)); return problems; }
             if (avatar == null) { problems.Add(new KeyValuePair<string, string>("Select the avatar in the Settings tab first.", first)); return problems; }
             VRC.SDK3.Avatars.Components.VRCAvatarDescriptor descriptor = AvatarDescriptorUtility.GetDescriptor(avatar);
             if (descriptor == null) { problems.Add(new KeyValuePair<string, string>("Add a VRC Avatar Descriptor to the avatar.", first)); return problems; }

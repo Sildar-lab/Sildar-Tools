@@ -44,7 +44,7 @@ namespace Sildar.ToggleTweak.Editor
                 {
                     SelectTab("setting");
                     RebuildContent();
-                }, "Choose another avatar or Avatar Data in the Settings tab.", out right);
+                }, "Choose another avatar or Toggle Tweak data in the Settings tab.", out right);
 
             applyAllDot = MakeStatusDot(ToggleTweakStyle.Grey);
             right.Add(applyAllDot);
@@ -76,10 +76,10 @@ namespace Sildar.ToggleTweak.Editor
             if (actionBar == null)
                 return;
             bool usable = projectData != null && avatarRoot != null;
-            actionAvatarLabel.text = avatarRoot != null ? avatarRoot.name : projectData != null ? "No avatar" : "No Avatar Data";
+            actionAvatarLabel.text = avatarRoot != null ? avatarRoot.name : projectData != null ? "No avatar" : "No Toggle Tweak data";
             actionAvatarLabel.tooltip = avatarRoot != null ? "Select '" + avatarRoot.name + "' in the Hierarchy."
                 : projectData != null ? "No avatar is set. Use Change... to pick one."
-                : "Create or pick Avatar Data in Settings first.";
+                : "Create or pick Toggle Tweak data in Settings first.";
             if (avatarRoot != null)
                 actionAvatarLabel.style.color = StyleKeyword.Null;
             else

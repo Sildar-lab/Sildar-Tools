@@ -43,14 +43,14 @@ Open it from **Tools > Sildar > Component Tweak**.
 
 1. Open **Tools > Sildar > Component Tweak** and go to the **Settings** tab.
 2. Press **Detect avatar**. It uses the selected avatar, or the only one in the scene. The **Avatar** field shows the object with the VRC Avatar Descriptor.
-3. Press **Create new data asset**. **Component Tweak** keeps its settings for this avatar there, like your group picks and add-on choices. The **Colliders** tab stays locked until it exists.
+3. Press **New**, then **Create**. This makes the data files of this avatar, one for **Component Tweak** and one for **Toggle Tweak**. **Component Tweak** keeps its settings for this avatar in its file, like your group picks and add-on choices. The **Colliders** tab stays locked until it exists.
 4. Go to the **Find** tab. The four costs at the top fill in. Press **Rescan** in the header after you change a pose or a blend shape.
 
 ![Settings tab](images/ct-settings.png)
 
 <!-- marks -->
 1. **Detect avatar**
-2. **Create new data asset**
+2. **New**: makes the data files of this avatar
 3. **Move asset**
 4. **Anchor Override**
 5. **Set all Bounds**
@@ -67,13 +67,13 @@ Open it from **Tools > Sildar > Component Tweak**.
 | <span style="white-space:nowrap"><img src="images/icons/circle-dot.svg" width="16" height="16" alt=""> **Colliders**</span> | Add body colliders. Drop colliders a PhysBone cannot reach. |
 | <span style="white-space:nowrap"><img src="images/icons/copy.svg" width="16" height="16" alt=""> **Copy**</span> | Copy PhysBones, contacts and add-ons from another avatar. |
 | <span style="white-space:nowrap"><img src="images/icons/shapes.svg" width="16" height="16" alt=""> **Shapes**</span> | Edit blend shapes and bones. Move bone changes onto an outfit. |
-| <span style="white-space:nowrap"><img src="images/icons/settings.svg" width="16" height="16" alt=""> **Settings**</span> | Pick the avatar and its data asset. See what **Component Tweak** did. |
+| <span style="white-space:nowrap"><img src="images/icons/settings.svg" width="16" height="16" alt=""> **Settings**</span> | Pick the avatar and its data files. See what **Component Tweak** did. |
 
 <a id="quick-start"></a>
 
 ## <img src="images/icons/rocket.svg" width="22" height="22" alt=""> Quick start
 
-1. Do the [Settings setup](#start-here-the-settings-tab) above: **Detect avatar** and **Create new data asset**.
+1. Do the [Settings setup](#start-here-the-settings-tab) above: **Detect avatar** and **New**.
 2. Open the **Find** tab and read the four costs at the top: PhysBones, affected transforms, colliders and collision checks.
 3. Open the **Clean** tab and press **Check all safe**.
 4. Press **Clean (n)**.
@@ -356,7 +356,9 @@ The bones of the avatar.
 The setup steps are in [Start here: the Settings tab](#start-here-the-settings-tab).
 
 - **Detect avatar** uses the selected avatar, or the only one in the scene. **Avatar** is the object with the VRC Avatar Descriptor.
-- **Data Asset** is where **Component Tweak** keeps its settings for this avatar. **Create new data asset** makes one. **Move asset** moves it to the **Component Tweak** folder, and links stay.
+- **Setup** is the same section as in **Toggle Tweak**, and both windows always show the same avatar: pick another one in one window, and the other follows.
+- **Component Tweak** is the file with this tool's settings for this avatar. **New** makes the data files that are missing, never a second one. **Move asset** moves the file to the **Component Tweak** folder, and links stay.
+- **Apply with VRC build** and **Duplicate avatar...** are explained in the [Toggle Tweak guide](tt.md#setup).
 - **Skinned Mesh Renderer**: **Anchor Override** and **Set all Bounds**. See [Bounds and Anchor Override](#bounds-and-anchor-override).
 - **Recent actions** lists what **Component Tweak** did in this Unity session: time, action and result.
 

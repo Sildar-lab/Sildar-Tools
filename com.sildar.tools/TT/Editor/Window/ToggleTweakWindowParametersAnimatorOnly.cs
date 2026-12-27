@@ -48,7 +48,7 @@ namespace Sildar.ToggleTweak.Editor
             costLabel.style.flexShrink = 0;
             costLabel.tooltip = over ? "Over the VRChat limit: Add all refuses." : "The sync bits of every row below, added to the bits used now.";
             bar.Add(costLabel);
-            Button addAll = ToggleTweakUi.MakeSmallButton("Add all", "Add every parameter below to the Expression Parameters. Needs Avatar Data.", AddAllAnimatorOnly, 6f);
+            Button addAll = ToggleTweakUi.MakeSmallButton("Add all", "Add every parameter below to the Expression Parameters. Needs Toggle Tweak data.", AddAllAnimatorOnly, 6f);
             addAll.SetEnabled(projectData != null);
             bar.Add(addAll);
             box.Add(bar);
@@ -97,7 +97,7 @@ namespace Sildar.ToggleTweak.Editor
             AddParameterCell(cells, paramAnimatorOnlySynced ? item.bits.ToString() : "-", ParamBitsWidth, TextAnchor.MiddleRight);
             foreach (VisualElement cell in cells)
                 line.Add(cell);
-            Button add = ToggleTweakUi.MakeSmallButton("Add", "Add it to the Expression Parameters. Needs Avatar Data.", () => AddAnimatorOnly(new[] { item }), 6f);
+            Button add = ToggleTweakUi.MakeSmallButton("Add", "Add it to the Expression Parameters. Needs Toggle Tweak data.", () => AddAnimatorOnly(new[] { item }), 6f);
             add.SetEnabled(projectData != null);
             line.Add(add);
             return line;

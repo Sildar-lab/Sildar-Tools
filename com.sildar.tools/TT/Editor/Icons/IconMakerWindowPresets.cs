@@ -84,7 +84,7 @@ namespace Sildar.ToggleTweak.Editor
             IconRecipes recipes = IconRecipes.Load(projectFolder, true);
             if (recipes == null)
             {
-                SetMessage("Make the Avatar Data first: there is no folder to keep the preset in.");
+                SetMessage("Make the Toggle Tweak data first: there is no folder to keep the preset in.");
                 return;
             }
             IconStylePreset made = IconStylePreset.From(name, recipe);

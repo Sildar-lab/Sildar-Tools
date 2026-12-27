@@ -99,7 +99,7 @@ namespace Sildar.ToggleTweak.Editor
             box.Add(BuildParameterFilterBar(chips));
 
             if (projectData == null)
-                box.Add(ToggleTweakUi.MakeLabel("Read only: no Avatar Data for this avatar.", ToggleTweakStyle.LightGrey, null, true, null, null, null, null, null, 2f));
+                box.Add(ToggleTweakUi.MakeLabel("Read only: no Toggle Tweak data for this avatar.", ToggleTweakStyle.LightGrey, null, true, null, null, null, null, null, 2f));
 
             List<ParameterRow> hinted = HintedUnsyncRows();
             List<ParameterRow> removable = ParameterEdit.UnusedRows(paramRows, projectData != null, paramUnused);

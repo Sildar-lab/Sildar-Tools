@@ -203,7 +203,7 @@ namespace Sildar.ToggleTweak.Editor
             dbtListBox.Clear();
             if (projectData == null)
             {
-                dbtListBox.Add(MakeDbtLine("No Avatar Data", ToggleTweakStyle.Grey, FontStyle.Normal));
+                dbtListBox.Add(MakeDbtLine("No Toggle Tweak data", ToggleTweakStyle.Grey, FontStyle.Normal));
                 return;
             }
 

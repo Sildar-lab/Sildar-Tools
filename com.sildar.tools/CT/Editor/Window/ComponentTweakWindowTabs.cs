@@ -33,7 +33,7 @@ namespace Sildar.ComponentTweak.Editor
         {
             bool enabled = TabEnabled(tab, projectData != null);
             return ToolWindowChrome.MakeTab(text, iconName, currentTab == tab, () => SwitchTab(tab), enabled,
-                "Create or pick a data asset in Settings first.");
+                "Create or pick Component Tweak data in Settings first.");
         }
 
         // Shows another tab. The Scene view preview of Balance (By PhysBone) stops when the tab changes (dcain, Nov 9).
@@ -107,7 +107,7 @@ namespace Sildar.ComponentTweak.Editor
             if (projectData != null && projectData.cleanReports != null && projectData.cleanReports.Count > 0)
             {
                 bool historyOpen;
-                VisualElement history = MakeFoldSection("Change history", "What Clean, Balance and Make changed, saved in the data asset.", "SettingsHistory", out historyOpen);
+                VisualElement history = MakeFoldSection("Change history", "What Clean, Balance and Make changed, saved in the Component Tweak data.", "SettingsHistory", out historyOpen);
                 foreach (CleanReport report in projectData.cleanReports)
                 {
                     if (!historyOpen)

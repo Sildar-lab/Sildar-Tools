@@ -14,7 +14,7 @@ namespace Sildar.ToggleTweak.Editor
         // Project, avatar and descriptor; with checkAssetRoot also the asset folder. Null = stop (the error is added).
         private static VRCAvatarDescriptor ResolveBase(ToggleTweakProjectData project, GameObject avatar, List<string> errors, bool checkAssetRoot)
         {
-            if (project == null) { errors.Add("No Avatar Data."); return null; }
+            if (project == null) { errors.Add("No Toggle Tweak data."); return null; }
             ToggleAssetManager.RepairRoot(project); // the folder may have been renamed or moved
             if (avatar == null) { errors.Add("Select the avatar in the Settings tab first."); return null; }
             VRCAvatarDescriptor descriptor = AvatarDescriptorUtility.GetDescriptor(avatar);
@@ -82,6 +82,10 @@ namespace Sildar.ToggleTweak.Editor
                 errors.Add(chainError);
             else
                 chain = found;
+            foreach (ToggleGroup chainGroup in chain)
+                if (AvatarDuplicateFiles.IsShared(chainGroup.subMenu))
+                    errors.Add("The menu '" + chainGroup.groupName + "' is used by several avatars, because an add-on fills it. Put this " + noun +
+                               " in another menu.");
             foreach (ToggleGroup chainGroup in chain)
                 if (string.IsNullOrWhiteSpace(chainGroup.groupName))
                     errors.Add("A menu of this " + noun + " needs a name. The menu name becomes the sub-menu name.");

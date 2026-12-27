@@ -50,20 +50,20 @@ The heart of the tool is the **Menus** tab: that is where you make your toggles.
 
 1. Open **Tools > Sildar > Toggle Tweak** and go to the **Settings** tab.
 2. Press **Detect avatar**. It uses the avatar selected in the Hierarchy, or the one in the open scene. You can also drag the avatar into the **Avatar** field. All other tabs work on this avatar.
-3. Press **New** next to **Avatar Data**. This makes the folder where **Toggle Tweak** keeps every file it makes for this avatar: clips, menus, icons. Without it, the Parameters tab is read only.
+3. Press **New**, then **Create**. This makes the data files of this avatar, one for **Toggle Tweak** and one for **Component Tweak**. The folder of the **Toggle Tweak** file is where every file it makes for this avatar goes: clips, menus, icons. Without it, the Parameters tab is read only.
 4. Press **Make TT copies** in the **Avatar files** card, then **Make copies** in the window that opens. The avatar now uses `TT_` copies of its FX controller, Expression Parameters and Menu, so the creator's files never change. Until you do this, the FX Layers tab is read only. If the avatar has no FX controller, parameters or menu at all, press **Make new files** (shown only then): it makes new, empty `TT_` files for the empty fields. The avatar then stops using VRChat's default files for them.
-5. Optional: leave **Apply before build** checked, so everything is applied when you upload.
+5. Optional: leave **Apply with VRC build** checked, so everything is applied when you upload.
 
 ![Settings tab](images/tt-settings.png)
 
 <!-- marks -->
 1. **Detect avatar**
-2. **New**: makes the Avatar Data folder
+2. **New**: makes the data files of this avatar
 3. **Make TT copies**
 4. **Import Menu...**
 5. **Clean up**
 6. **Combined DBT** and **Sync DBT**
-7. **Apply before build**
+7. **Apply with VRC build**
 
 Your avatar came with a menu from its creator? After these steps, see [Take over a creator's menu](#take-over-a-creators-menu).
 
@@ -84,7 +84,7 @@ Your avatar came with a menu from its creator? After these steps, see [Take over
 
 ## <img src="images/icons/rocket.svg" width="22" height="22" alt=""> Quick start
 
-1. Do the [Settings setup](#start-here-the-settings-tab) above: **Detect avatar**, **New** Avatar Data, **Make TT copies**.
+1. Do the [Settings setup](#start-here-the-settings-tab) above: **Detect avatar**, **New**, **Make TT copies**.
 2. Go to the **Menus** tab, press **+** and pick **Toggle**.
 3. Press **+ GameObject** and pick an object.
 4. Press **Apply** on the card.
@@ -183,7 +183,7 @@ At the end, the window also lists the toggles that VRCFury and Modular Avatar ad
 
 The **Icon Maker** takes a photo of your avatar and makes a menu icon from it.
 
-1. Make sure the avatar has **Avatar Data** (see [Start here](#start-here-the-settings-tab)). The icons are saved there.
+1. Make sure the avatar has its **Toggle Tweak** data (see [Start here](#start-here-the-settings-tab)). The icons are saved there.
 2. In the **Menus** tab, press the camera button next to a card's icon field.
 3. In the Icon Maker, pick what the photo shows:
    - **Kind**: **Part** shows the parts as they are. **Setting** shows the toggle switched on, or a slider at one value. Use it for effects like UV Tile Discard. **Range** shows two values in one picture.
@@ -555,7 +555,7 @@ Run this tab before every upload. **Check again** runs it again, and **Copy repo
 - **Sync budget**, **PC and Quest**, **All Toggles**, **Combined DBT**: the sync bits in use against the maximum. **Fit budget** offers fewer bits for some cards.
 - **Menus**: a menu has more controls than VRChat allows, or the same control is more than once on a page. **Select** shows the menu file.
 - **FX layers**: the Write Defaults of the layers, and a warning when they are mixed. It also lists a parameter that animations wait for but nothing on the avatar sets (no menu control, contact, PhysBone, driver or clip), with how many states may never run. It is information only: an OSC app can still set it. It also names a later layer that writes the same value as a card and so wins over it.
-- **PC and Quest**: shown when another version of the avatar is in the open scenes (named in the SDK's Per-Platform Overrides, or with the same Blueprint ID) and its parameter list differs. It also names a Reaction card that does nothing on another avatar with the same FX, because the PhysBone there has no parameter name or another one.
+- **PC and Quest**: shown when another version of the avatar is in the open scenes (named in the SDK's Per-Platform Overrides, or with the same Blueprint ID) and its parameter list differs. It also says when two avatars have the same Blueprint ID and neither names the other: fine for a PC and Quest pair, but a copy (Ctrl+D) would replace the first avatar when you upload it. It also names a Reaction card that does nothing on another avatar with the same FX, because the PhysBone there has no parameter name or another one.
 - **Avatar files**: which files the avatar uses, and whether they are `TT_` copies.
 - **Leftovers**: what the Clean up window would remove.
 - **Recent actions (n)**: what **Toggle Tweak** did in this Unity session. **Show** takes you there.
@@ -568,9 +568,27 @@ The setup steps are in [Start here: the Settings tab](#start-here-the-settings-t
 
 ### Setup
 
+This section is the same in **Toggle Tweak** and **Component Tweak**, and both windows always show the same avatar: pick another one in one window, and the other follows.
+
 - **Detect avatar** uses the avatar selected in the Hierarchy, or the one in the open scene. The **Avatar** field holds it.
-- **Avatar Data** is the folder for every file **Toggle Tweak** makes. **New** creates it. **Move to <folder>** moves it to the standard place, and links stay. A warning here says when another avatar in the open scenes uses the same files: a toggle you make then changes both.
-- **Apply before build**: **Toggle Tweak** applies everything before the VRChat SDK builds the avatar.
+- **Toggle Tweak** and **Component Tweak** hold the data file of each tool for this avatar. **New** makes the files that are missing, never a second one. Every file **Toggle Tweak** makes goes into the folder of its data file. **Move to <folder>** moves that folder to the standard place, and links stay. A warning here says when another avatar in the open scenes uses the same files: a toggle you make then changes both. **Duplicate avatar...** is the way out.
+- **Apply with VRC build**: **Toggle Tweak** applies everything before the VRChat SDK builds the avatar. A problem stops the build.
+- **Duplicate avatar...** makes a new version of the avatar with its own files. See below.
+
+### Duplicate an avatar
+
+Use this for a second version of your avatar, like a summer or a winter one. A copy made with Unity's Ctrl+D still uses the files of the first avatar, so a toggle you change on one changes the other too.
+
+1. Press **Duplicate avatar...** in the **Setup** section.
+2. Type a **Name**. The window shows what the new avatar gets of its own and what stays shared.
+3. Press **Duplicate**. The new avatar stands beside the first one, and both windows switch to it.
+4. Read the report. **Links to other avatars** should be 0. **Show** selects the new avatar.
+
+- **Its own:** the cards, FX controller, Expression Parameters, menus, the clips and icons **Toggle Tweak** made, and the **Component Tweak** settings.
+- **Shared:** materials, textures, and an empty menu that an add-on puts its buttons in. That menu goes into `Assets/Sildar/TT/Shared`, and **Toggle Tweak** takes no cards in it.
+- **Upload:** the new avatar has no Blueprint ID, so VRChat gets it as a new avatar. Its Per-Platform Overrides are empty.
+- **Add-ons** made with Modular Avatar or VRCFury come along unchanged. If one puts its buttons in a menu that has buttons of its own, the window names it and stops before it makes anything.
+- **Ctrl+Z** removes the new avatar (press it twice after **Show**). Its files stay (its folder in `Assets/Sildar/TT` and its **Component Tweak** data file in `Assets/Sildar/CT`), so the name stays used.
 
 ### Avatar files
 
@@ -628,7 +646,7 @@ The Unity menu **Tools > Sildar > Shader Templates [TT]** opens the shader templ
 | Message | What it means |
 |---|---|
 | No avatar assigned. Select an avatar and click Detect avatar. | Go to the Settings tab and pick the avatar. |
-| Read only: no Avatar Data for this avatar. | Press **New** next to **Avatar Data** in Settings. |
+| Read only: no Toggle Tweak data for this avatar. | Press **New** in Settings. |
 | Read only here: this controller is not a TT_ copy. | Press **Make TT copies** in Settings. |
 | Read only: **Toggle Tweak** only works on FX. | The drop-down in FX Layers shows another playable layer. |
 | DBT is out of date. | Press **Sync DBT**. |
@@ -640,6 +658,6 @@ The Unity menu **Tools > Sildar > Shader Templates [TT]** opens the shader templ
 | '...' is not on the avatar anymore. | The object a Reaction card reads is gone or renamed. Pick it again. |
 | Action 1: a card that follows a value cannot ... | Remove that row, or pick **Switches on and off** under **Moves**. |
 | Added at build (VRCFury / Modular Avatar) | Those tools add this when the avatar is built. **Toggle Tweak** lists it but does not change it. |
-| Make the Avatar Data first: there is no folder to save the icons in. | Press **New** next to **Avatar Data** in Settings. |
+| Make the Toggle Tweak data first: there is no folder to save the icons in. | Press **New** in Settings. |
 
 [Back to the top](#toggle-tweak-guide)
